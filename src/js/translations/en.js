@@ -238,7 +238,9 @@ export default {
         stats: 'Statistics',
         randomMovie: 'Random Movie',
         friends: 'Friends',
-        cineClub: 'CineClub'
+        cineClub: 'CineClub',
+        more: 'More',
+        language: 'Language'
     },
 
     view: {

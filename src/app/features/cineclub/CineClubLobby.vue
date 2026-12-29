@@ -192,5 +192,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
 .club-entry-form input { width: 100%; min-height: 46px; font-size: 1rem; }
 .club-directory-error p { margin-bottom: 12px; }
 .club-open:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; border-radius: 6px; }
+@media (min-width: 1400px) { .club-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .club-list { grid-template-columns: minmax(0, 1fr); } .club-entry-submit-row { width: 100%; } .club-entry-submit-row > .btn-primary { flex: 1; } }
 </style>

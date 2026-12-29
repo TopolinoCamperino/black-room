@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from 'vue';
 import type { RandomTicketReplay } from '../components/random-ticket';
 import { useSessionStore } from '../stores/session';
+import LanguageSwitcher from '../features/shell/LanguageSwitcher.vue';
 import SidebarNavigation from '../features/shell/SidebarNavigation.vue';
 import ShellHeader from '../features/shell/ShellHeader.vue';
 import HomeSpotlight from '../features/home/HomeSpotlight.vue';
@@ -34,7 +35,9 @@ const notice = ref('Anteprima locale: dati dimostrativi, nessun account collegat
 const language = ref('it');
 const homeTabs = ['recent', 'trending', 'upcoming', 'topDirectors'] as const;
 const activeTab = ref<(typeof homeTabs)[number]>('recent');
-const sidebar = ref<{ setActive(page: AppPage): void }>();
+const sidebar = ref<{ setActive(page: AppPage | 'cineclub'): void }>();
+const bar = ref<{ setActive(page: AppPage | 'cineclub'): void }>();
+const toggleMenu = () => document.querySelector('details.user-dropdown')?.toggleAttribute('open');
 const club = ref<{
   open(): Promise<void>; initialize(): Promise<void>; readonly clubs: CineClubSummary[]; readonly hasClubs: boolean;
   readonly activeClub: CineClubSummary | null;
@@ -419,7 +422,7 @@ async function openMovie(input: MovieSummary | number): Promise<void> {
 }
 watch(page, async next => {
   document.body.classList.toggle('cineclub-active', next === 'club');
-  if (next !== 'club') sidebar.value?.setActive(next);
+  for (const nav of [sidebar.value, bar.value]) nav?.setActive(next === 'club' ? 'cineclub' : next);
   await nextTick();
   await listPage.value?.load();
   if (next === 'club') await club.value?.open();
@@ -456,13 +459,16 @@ onBeforeUnmount(() => { previewRandom.hideRandomOverlay(); randomModal?.remove()
 <template>
   <div id="app">
     <header class="header">
-      <ShellHeader :on-go-home="() => navigate('home')" :on-open-movie="openMovie" :on-open-person="info" :on-language-changed="() => {}" :on-open-notification="openNotification">
+      <ShellHeader :on-go-home="() => navigate('home')" :on-open-movie="openMovie" :on-open-person="info" :on-open-notification="openNotification">
+        <template #navigation><SidebarNavigation ref="bar" variant="bar" :on-navigate="navigate" :on-open-cine-club="() => navigate('club')" :on-open-more="toggleMenu" /></template>
         <template #profile>
           <details class="user-dropdown">
             <summary class="user-menu-btn"><span class="user-name">Utente</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
             <div class="user-menu-content active" @click="($event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')">
               <SidebarNavigation ref="sidebar" :on-navigate="navigate" :on-open-cine-club="() => navigate('club')" />
               <button class="user-menu-item" type="button" @click="navigate('profile')"><i class="fas fa-user" aria-hidden="true"></i>Profilo</button>
+              <div class="user-menu-divider"></div>
+              <LanguageSwitcher />
               <div class="user-menu-divider"></div>
               <button id="bug-report-btn" class="user-menu-item" type="button" @click="info"><i class="fas fa-bug" aria-hidden="true"></i><span>{{ (language === 'en' ? en : it).buttons.reportIssue }}</span></button>
             </div>

@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
 .home-spotlight-carousel { position: absolute; inset-inline-end: 1.25rem; inset-block-end: 1.25rem; display: flex; align-items: center; gap: .65rem; color: var(--ivory-100, #f4eee4); }
 .home-spotlight-carousel button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--sand-300, #c5ae89); border-radius: 50%; color: inherit; background: rgb(2 10 13 / 72%); cursor: pointer; }
 .home-spotlight-carousel button:focus-visible { outline: 2px solid var(--sand-300, #c5ae89); outline-offset: 3px; }
-.home-spotlight-slide { position: relative; isolation: isolate; min-height: 250px; }
+.home-spotlight-slide { grid-area: 1 / 1 / span 2; position: relative; isolation: isolate; min-height: 250px; }
 .spotlight-enter-active, .spotlight-leave-active { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
 .spotlight-leave-active { position: absolute; inset: 0; }
 .spotlight-enter-from { opacity: 0; transform: translateX(12px); }
@@ -165,5 +165,6 @@ onBeforeUnmount(() => {
     .spotlight-enter-active, .spotlight-leave-active { transition: opacity 120ms var(--ease-out); transform: none; }
     .spotlight-enter-from, .spotlight-leave-to { transform: none; }
 }
-@media (max-width: 800px) { .home-spotlight-carousel { position: static; justify-content: flex-end; padding: 0 1rem 1rem; } }
+/* Su telefono i comandi restano sopra l'immagine, sotto il testo. */
+@media (max-width: 800px) { .home-spotlight-carousel { grid-area: 2 / 1; position: relative; inset: auto; justify-content: flex-end; padding: 0 1rem 1rem; } .home-spotlight-content { padding-bottom: 4rem; } }
 </style>

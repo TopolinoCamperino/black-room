@@ -509,6 +509,9 @@ defineExpose({ load, reset, openRequests, openFriends, showInvite, refresh });
 @container friends (min-width:960px) {
     .friend-directory { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+@container friends (min-width:1500px) {
+    .friend-directory { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
 .friend-directory__item {
     display:grid; grid-row:span 2; grid-template-rows:subgrid; min-width:0;
 }

@@ -16,7 +16,11 @@ const results = ref<ShellSearchResult[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const open = ref(false);
-const expanded = ref(false);
+const opened = ref(false);
+// Sui monitor larghi il campo resta sempre visibile.
+const wideScreen = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1400px)') : null;
+const pinned = ref(wideScreen?.matches ?? false);
+const expanded = computed(() => pinned.value || opened.value);
 const searchInput = ref<HTMLInputElement | null>(null);
 const searchToggle = ref<HTMLButtonElement | null>(null);
 const selectedIndex = ref(-1);
@@ -139,13 +143,13 @@ function onFocus(): void {
 }
 
 async function expandSearch(): Promise<void> {
-    expanded.value = true;
+    opened.value = true;
     await nextTick();
     searchInput.value?.focus();
 }
 
 function closeSearch(): void {
-    expanded.value = false;
+    opened.value = false;
     open.value = false;
 }
 
@@ -157,7 +161,8 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
     if (event.key === 'Escape' && expanded.value) {
         event.stopPropagation();
         closeSearch();
-        searchToggle.value?.focus();
+        if (pinned.value) searchInput.value?.blur();
+        else searchToggle.value?.focus();
         return;
     }
     if (!open.value) return;
@@ -181,8 +186,26 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
     }
 }
 
-onMounted(() => i18n?.addListener?.(onLanguageChange));
+function onScreenChange(event: MediaQueryListEvent): void {
+    pinned.value = event.matches;
+}
+
+function onShortcut(event: KeyboardEvent): void {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('.modal.show:not(#movie-modal), dialog[open]')) return;
+    event.preventDefault();
+    void expandSearch();
+}
+
+onMounted(() => {
+    i18n?.addListener?.(onLanguageChange);
+    wideScreen?.addEventListener?.('change', onScreenChange);
+    document.addEventListener('keydown', onShortcut);
+});
 onBeforeUnmount(() => {
+    wideScreen?.removeEventListener?.('change', onScreenChange);
+    document.removeEventListener('keydown', onShortcut);
     i18n?.removeListener?.(onLanguageChange);
     if (debounceTimer !== null) window.clearTimeout(debounceTimer);
     searchController?.abort();
@@ -215,6 +238,7 @@ onBeforeUnmount(() => {
             @focus="onFocus"
             @keydown="onKeydown"
         >
+        <kbd v-if="pinned && !query" class="search-shortcut" aria-hidden="true">/</kbd>
         <div id="global-search-results" class="search-results" :class="{ show: open }" role="listbox">
             <div v-if="status" class="search-status" :class="{ error: !!error }"
                 :role="error ? 'alert' : 'status'" aria-live="polite">

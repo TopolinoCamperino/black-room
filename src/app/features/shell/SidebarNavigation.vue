@@ -1,21 +1,26 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { legacyI18n, translate } from '../movies/movie-format';
-import type { AppPage } from './shell.contract';
+import type { AppPage, NavigationTarget } from './shell.contract';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     onNavigate: (page: AppPage) => void;
     onOpenCineClub: () => void;
-}>();
+    onOpenMore?: () => void;
+    /** `bar`: barra principale, in alto su PC e in basso su telefono. `menu`: voci nel menu del profilo. */
+    variant?: 'bar' | 'menu';
+}>(), { variant: 'menu', onOpenMore: undefined });
 
-const activePage = ref<AppPage>('home');
+const activePage = ref<NavigationTarget>('home');
 const languageVersion = ref(0);
-const items: Array<{ page: AppPage; icon: string; key: string; fallback: string }> = [
+const moreOpen = ref(false);
+const items: Array<{ page: NavigationTarget; icon: string; key: string; fallback: string; secondary?: boolean }> = [
     { page: 'home', icon: 'fa-clapperboard', key: 'navigation.home', fallback: 'Film' },
     { page: 'watchlist', icon: 'fa-bookmark', key: 'navigation.watchlist', fallback: 'Da Vedere' },
     { page: 'watched', icon: 'fa-eye', key: 'navigation.watched', fallback: 'Visti' },
-    { page: 'stats', icon: 'fa-chart-line', key: 'navigation.stats', fallback: 'Statistiche' },
-    { page: 'friendlist', icon: 'fa-user-group', key: 'navigation.friends', fallback: 'Amici' }
+    { page: 'cineclub', icon: 'fa-film', key: 'navigation.cineClub', fallback: 'CineClub' },
+    { page: 'stats', icon: 'fa-chart-line', key: 'navigation.stats', fallback: 'Statistiche', secondary: true },
+    { page: 'friendlist', icon: 'fa-user-group', key: 'navigation.friends', fallback: 'Amici', secondary: true }
 ];
 
 function t(key: string, fallback: string): string {
@@ -23,11 +28,12 @@ function t(key: string, fallback: string): string {
     return translate(key, fallback);
 }
 
-function navigate(page: AppPage): void {
-    props.onNavigate(page);
+function navigate(page: NavigationTarget): void {
+    if (page === 'cineclub') props.onOpenCineClub();
+    else props.onNavigate(page);
 }
 
-function setActive(page: AppPage): void {
+function setActive(page: NavigationTarget): void {
     activePage.value = page;
 }
 
@@ -35,31 +41,44 @@ function onLanguageChange(): void {
     languageVersion.value += 1;
 }
 
-onMounted(() => legacyI18n()?.addListener?.(onLanguageChange));
-onBeforeUnmount(() => legacyI18n()?.removeListener?.(onLanguageChange));
+function onMenuToggle(event: Event): void {
+    moreOpen.value = Boolean((event as CustomEvent<boolean>).detail);
+}
+
+onMounted(() => {
+    legacyI18n()?.addListener?.(onLanguageChange);
+    document.addEventListener('userMenuToggle', onMenuToggle);
+});
+onBeforeUnmount(() => {
+    legacyI18n()?.removeListener?.(onLanguageChange);
+    document.removeEventListener('userMenuToggle', onMenuToggle);
+});
 defineExpose({ setActive });
 </script>
 
 <template>
-    <nav class="nav-menu" :aria-label="t('navigation.label', 'Navigazione film')">
+    <nav :class="variant === 'bar' ? 'shell-nav' : 'nav-menu'" :aria-label="t('navigation.label', 'Navigazione film')">
         <a
             v-for="item in items"
             :key="item.page"
             href="#"
-            class="nav-item user-menu-item"
-            role="menuitem"
-            :class="{ active: activePage === item.page }"
+            :class="[variant === 'bar' ? 'shell-nav-item' : 'nav-item user-menu-item', {
+                active: activePage === item.page,
+                'cineclub-btn': item.page === 'cineclub',
+                'nav-secondary': item.secondary
+            }]"
+            :role="variant === 'menu' ? 'menuitem' : undefined"
             :data-page="item.page"
-            :aria-label="t(item.key, item.fallback)"
-            :title="t(item.key, item.fallback)"
             :aria-current="activePage === item.page ? 'page' : undefined"
             @click.prevent="navigate(item.page)"
         >
             <i class="fas" :class="item.icon" aria-hidden="true"></i>
             <span>{{ t(item.key, item.fallback) }}</span>
         </a>
-        <button class="cineclub-btn nav-item user-menu-item" type="button" role="menuitem" :aria-label="t('navigation.cineClub', 'CineClub')" @click="onOpenCineClub">
-            <i class="fas fa-film" aria-hidden="true"></i><span>CineClub</span>
+        <button v-if="variant === 'bar'" class="shell-nav-item shell-nav-more" type="button" data-user-menu-trigger
+            :class="{ active: moreOpen || ['stats', 'friendlist', 'profile'].includes(activePage) }"
+            aria-haspopup="menu" aria-controls="user-menu-content" :aria-expanded="moreOpen" @click.stop="onOpenMore?.()">
+            <i class="fas fa-user" aria-hidden="true"></i><span>{{ t('navigation.more', 'Altro') }}</span>
         </button>
     </nav>
 </template>

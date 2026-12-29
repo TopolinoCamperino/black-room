@@ -238,7 +238,9 @@ export default {
         stats: 'Statistiche',
         randomMovie: 'Film Casuale',
         friends: 'Amici',
-        cineClub: 'CineClub'
+        cineClub: 'CineClub',
+        more: 'Altro',
+        language: 'Lingua'
     },
 
     view: {

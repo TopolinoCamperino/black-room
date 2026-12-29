@@ -1,6 +1,7 @@
 import { createApp, shallowRef, type ComponentPublicInstance } from 'vue';
 import { appDataLayer } from '../../data/app-data-layer';
 import { getMovieTracker } from '../../legacy/movie-tracker-bridge';
+import { markActivePage } from '../shell/mount-shell';
 import { useSessionStore } from '../../stores/session';
 import { appPinia } from '../../vue-runtime';
 import CineClubFeature from './CineClubFeature.vue';
@@ -72,8 +73,7 @@ function showCineClubShell(): void {
         home.style.display = '';
         home.classList.add('active');
     }
-    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-    document.querySelector('.cineclub-btn')?.classList.add('active');
+    markActivePage('cineclub');
     document.body.classList.add('cineclub-active');
 }
 
@@ -82,7 +82,6 @@ function updateSectionClass(section: CineClubSection): void {
 }
 
 function leaveCineClubShell(navigateHome: boolean): void {
-    document.querySelector('.cineclub-btn')?.classList.remove('active');
     document.body.classList.remove('cineclub-active', 'cineclub-subpage');
     document.querySelectorAll<HTMLElement>('.page-content .page').forEach(page => {
         page.style.display = '';

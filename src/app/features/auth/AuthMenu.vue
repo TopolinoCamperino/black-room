@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import { inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import defaultAvatarUrl from '../../../assets/icons/user.png';
 import { useSessionStore } from '../../stores/session';
 import { legacyI18n, translate } from '../movies/movie-format';
+import LanguageSwitcher from '../shell/LanguageSwitcher.vue';
 import {
     AUTH_FEATURE_SERVICE,
     AUTH_NOTIFICATION,
@@ -13,6 +14,7 @@ const props = defineProps<{
     onOpenProfile: () => void;
     onReportIssue: () => void;
     onShowLogin: () => void;
+    onLanguageChanged?: () => void;
 }>();
 
 const auth = inject(AUTH_FEATURE_SERVICE);
@@ -76,7 +78,12 @@ function dismiss(event: KeyboardEvent): void {
     if (!open.value) return;
     event.stopPropagation();
     close();
-    (event.currentTarget as HTMLElement).querySelector('button')?.focus();
+    const triggers = [
+        (event.currentTarget as HTMLElement).querySelector('button'),
+        document.querySelector<HTMLElement>('[data-user-menu-trigger]')
+    ];
+    // Su telefono il menu si apre da "Altro": il fuoco torna al comando visibile.
+    (triggers.find(trigger => trigger?.offsetParent) ?? triggers[0])?.focus();
 }
 
 function openProfile(): void {
@@ -105,6 +112,8 @@ async function logout(): Promise<void> {
 function onLanguageChange(): void {
     languageVersion.value += 1;
 }
+
+watch(open, value => document.dispatchEvent(new CustomEvent('userMenuToggle', { detail: value })));
 
 onMounted(() => {
     document.addEventListener('click', close);
@@ -142,6 +151,8 @@ defineExpose({ synchronize, reset });
             <button id="bug-report-btn" class="user-menu-item" type="button" role="menuitem" @click="reportIssue">
                 <i class="fas fa-bug" aria-hidden="true"></i><span>{{ t('buttons.reportIssue', 'Segnala bug o feedback') }}</span>
             </button>
+            <div class="user-menu-divider"></div>
+            <LanguageSwitcher :on-language-changed="onLanguageChanged" />
             <div class="user-menu-divider"></div>
             <a id="user-logout" href="#" class="user-menu-item" role="menuitem" @click.prevent="logout">
                 <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sign-out-alt'"></i>

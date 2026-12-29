@@ -89,7 +89,13 @@ export function mountAuthFeature(): AuthFeatureController | null {
         onReportIssue: () => void getMovieTracker()
             .then(tracker => tracker.showBugReportModal?.())
             .catch(error => console.error('Bug report load failed:', error)),
-        onShowLogin: () => featureController.showLogin()
+        onShowLogin: () => featureController.showLogin(),
+        onLanguageChanged: () => window.setTimeout(
+            () => void getMovieTracker()
+                .then(tracker => tracker.reloadMovieContent?.())
+                .catch(error => console.error('Movie content reload failed:', error)),
+            0
+        )
     });
     configure(menuApp);
     const menu = menuApp.mount(menuHost) as AuthMenuExposed;

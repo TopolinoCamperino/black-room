@@ -4,6 +4,7 @@ import { useSessionStore } from '../../stores/session';
 import CollectionSearch from '../../components/CollectionSearch.vue';
 import CollectionSort from '../../components/CollectionSort.vue';
 import RandomMovieButton from '../../components/RandomMovieButton.vue';
+import { onCollectionKeydown } from '../../components/collection-keyboard';
 import type { RandomTicketReplay } from '../../components/random-ticket';
 import MovieCard from '../movies/MovieCard.vue';
 import {
@@ -481,7 +482,8 @@ defineExpose({
         </div>
 
         <div class="collection-body" :class="viewMode === 'list' && selectedMovie && !loading && !error ? 'collection-body--list' : 'collection-body--grid'">
-            <div class="collection-main" :tabindex="viewMode === 'list' ? 0 : undefined" role="region" :aria-label="pageTitle">
+            <div class="collection-main" :tabindex="viewMode === 'list' ? 0 : undefined" role="region" :aria-label="pageTitle"
+                @keydown="viewMode === 'list' && onCollectionKeydown($event, openSelectedDetails)">
                 <div :id="`${listType}-movies`" :class="viewMode === 'list' ? 'movie-list' : 'movie-grid'">
                     <div v-if="loading" class="collection-loading" role="status">
                         <span class="collection-loading-label">{{ translate('common.loading', 'Caricamento...') }}</span>
@@ -543,6 +545,7 @@ defineExpose({
                                     :aria-selected="isSelected(movie)"
                                     :aria-busy="pendingMovieId === String(movie.id)"
                                     @click="handleMovieOpen(movie)"
+                                    @dblclick="openSelectedDetails"
                                 >
                                     <td class="collection-film-cell">
                                         <div class="collection-film">

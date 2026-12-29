@@ -3,6 +3,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import CollectionSearch from '../../components/CollectionSearch.vue';
 import CollectionSort from '../../components/CollectionSort.vue';
 import RandomMovieButton from '../../components/RandomMovieButton.vue';
+import { onCollectionKeydown } from '../../components/collection-keyboard';
 import MovieCard from '../movies/MovieCard.vue';
 import type { MovieSummary, MovieDetailModel } from '../movies/movie.contract';
 import { genreName, legacyI18n, MOVIE_POSTER_PLACEHOLDER, posterUrl, tmdbImageUrl, translate } from '../movies/movie-format';
@@ -66,6 +67,7 @@ function open(movie: MovieSummary): void {
     selectedId.value = Number(movie.id);
     if (props.view === 'grid' || window.matchMedia?.('(max-width: 1180px)').matches) emit('open', Number(movie.id));
 }
+function openSelected(): void { if (selected.value) emit('open', Number(selected.value.id)); }
 function languageChanged(): void { language.value = legacyI18n()?.getCurrentLanguage?.() || 'it'; }
 watch(() => `${language.value}:${visible.value.map(film => film.id).join(',')}`, async () => {
     if (!loadMovie) return;
@@ -110,7 +112,8 @@ onBeforeUnmount(() => { disposed = true; legacyI18n()?.removeListener?.(language
         </div>
         <div v-if="error && films.length" class="form-error" role="alert"><p>{{ error }}</p><button type="button" class="account-btn" @click="emit('retry')">{{ t('retry', 'Riprova') }}</button></div>
         <div class="collection-body" :class="view === 'list' && selected && !loading ? 'collection-body--list' : 'collection-body--grid'">
-            <div class="collection-main" :tabindex="view === 'list' ? 0 : undefined" role="region" :aria-label="title">
+            <div class="collection-main" :tabindex="view === 'list' ? 0 : undefined" role="region" :aria-label="title"
+                @keydown="view === 'list' && onCollectionKeydown($event, openSelected)">
                 <div :class="view === 'list' ? 'movie-list' : 'movie-grid'">
                     <div v-if="loading" class="collection-loading" role="status"><span class="collection-loading-label">{{ t('loading', 'Caricamento...') }}</span><div v-for="index in 4" :key="index" class="collection-skeleton" aria-hidden="true"><span class="collection-skeleton-poster"></span><span class="collection-skeleton-copy"></span></div></div>
                     <div v-else-if="error && !films.length" class="empty-state collection-empty" role="alert"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i><h3>{{ error }}</h3><button type="button" class="account-btn" @click="emit('retry')">{{ t('retry', 'Riprova') }}</button></div>
@@ -119,7 +122,7 @@ onBeforeUnmount(() => { disposed = true; legacyI18n()?.removeListener?.(language
                         <table v-if="view === 'list'" class="collection-table" :aria-label="title">
                             <colgroup><col class="collection-film-column"><col class="collection-year-column"><col class="collection-runtime-column"></colgroup>
                             <thead><tr><th scope="col">{{ translate('redesign.collection.columnFilm', 'Film') }}</th><th scope="col">{{ translate('redesign.collection.columnYear', 'Anno') }}</th><th scope="col">{{ translate('redesign.collection.columnRuntime', 'Durata') }}</th></tr></thead>
-                            <tbody><tr v-for="movie in visible" :key="movie.id" class="movie-list-item collection-row" :class="{ selected: isSelected(movie) }" :data-movie-id="movie.id" :aria-selected="isSelected(movie)" @click="open(movie)">
+                            <tbody><tr v-for="movie in visible" :key="movie.id" class="movie-list-item collection-row" :class="{ selected: isSelected(movie) }" :data-movie-id="movie.id" :aria-selected="isSelected(movie)" @click="open(movie)" @dblclick="openSelected">
                                 <td class="collection-film-cell"><div class="collection-film"><div class="movie-list-poster"><img :src="posterUrl(movie.posterPath)" :alt="movie.title" loading="lazy" decoding="async" @error="placeholder"></div><div class="movie-list-info">
                                     <button class="movie-list-title movie-list-title-button" type="button" :title="movie.title" :aria-pressed="isSelected(movie)" @click.stop="open(movie)">{{ movie.title }}</button>
                                     <slot name="row-meta" :movie="movie"></slot>

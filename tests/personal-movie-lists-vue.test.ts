@@ -592,4 +592,26 @@ describe('liste personali Vue', () => {
         expect(wrapper.findAll('.movie-list-item')).toHaveLength(1);
         expect(wrapper.get('.collection-inspector-title').text()).toBe('Blade Runner');
     });
+
+    it('in elenco scorre i film con le frecce e apre i dettagli con Invio o doppio clic', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
+        const { wrapper, onOpenMovie } = mountPage();
+        await loadPage(wrapper);
+        const inspected = () => wrapper.get('.collection-inspector').attributes('data-inspector-movie-id');
+        const first = inspected();
+        const list = wrapper.get('.collection-main');
+
+        await list.trigger('keydown', { key: 'ArrowDown' });
+        expect(inspected()).not.toBe(first);
+        await list.trigger('keydown', { key: 'ArrowDown' });
+        await list.trigger('keydown', { key: 'ArrowUp' });
+        expect(inspected()).toBe(first);
+        expect(onOpenMovie).not.toHaveBeenCalled();
+
+        await list.trigger('keydown', { key: 'Enter' });
+        expect(onOpenMovie).toHaveBeenCalledOnce();
+        await wrapper.get('.collection-row.selected').trigger('dblclick');
+        expect(onOpenMovie).toHaveBeenCalledTimes(2);
+        wrapper.unmount();
+    });
 });

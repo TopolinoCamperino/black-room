@@ -85,6 +85,8 @@ film, liste personali, autenticazione, profilo e shell sono gia migrati.
 | `editorial.css` | Navigazione superiore e composizione editoriale |
 | `collections.css` | Raccolte: tabella, griglia e inspector |
 | `collection-controls.css` | Toolbar e controlli condivisi dalle raccolte |
+| `navigation.css` | Barra principale: in alto su PC, in basso fino a 980 px |
+| `desktop.css` | Regole condivise per PC (da 1181 px): larghezze, finestre, movimento |
 
 Fuori da `app.css`: `random-movie.css` ed `expandable-search.css`, importati
 direttamente dai moduli che li usano.
@@ -93,7 +95,7 @@ direttamente dai moduli che li usano.
 avorio `#F4EEE4` · ambra rating `#F4BE62`. Shell, azioni play/successo e CineClub
 condividono i token `--sand-*` in `tokens.css`; non reintrodurre varianti lilla o menta.
 
-**Font**: `Fredoka` (display), `Nunito` (body) e Font Awesome sono dipendenze
+**Font**: `Nunito` (testo e controlli) e Font Awesome sono dipendenze
 locali incluse da Vite; `RRR Climax` (in `src/assets/fonts/rrr-climax/`) e usato per logo,
 hero e titoli principali. Non aggiungere CDN al renderer.
 
