@@ -1,20 +1,25 @@
-# Rollback e checkpoint
+# Rollback
 
 ## Codice applicativo
 
-I tag di fase sono checkpoint immutabili. Prima di un rollback conservare ogni
-modifica utile in un commit o in un branch; non usare `git reset --hard` su un
-working tree con lavoro non salvato.
+Prima di un rollback conservare ogni modifica utile in un commit o in un branch;
+non usare `git reset --hard` su un working tree con lavoro non salvato.
 
-Per ispezionare o ripartire da un checkpoint senza spostare il branch corrente:
+Per ispezionare una versione precedente senza spostare `main`, scegliere il
+commit e creare un branch da li:
 
 ```powershell
-git switch -c codex/recupero-fase-7 checkpoint-fase-7-hardening
+git log --oneline
+git switch -c recupero <commit>
 ```
 
 Per annullare una singola modifica gia condivisa, preferire `git revert <commit>`:
-crea una contro-modifica tracciabile. Il tag iniziale dell'intera riprogettazione
-resta `checkpoint-pre-riprogettazione-2026-07-31`.
+crea una contro-modifica tracciabile. Quando arriva su
+`main`, il sito viene ripubblicato.
+
+La cronologia di questo repository parte da dicembre 2026. I tag `checkpoint-*` e
+i branch `codex/*` citati nei documenti in `docs/archivio/` appartengono al
+precedente repository MovieTracker e qui non esistono.
 
 ## Migrazioni Supabase
 
@@ -28,7 +33,7 @@ resta `checkpoint-pre-riprogettazione-2026-07-31`.
 
 ## Edge Function
 
-Recuperare la versione della funzione dal checkpoint Git, provarla contro lo
+Recuperare la versione della funzione dal commit Git, provarla contro lo
 stack locale e distribuire soltanto quella funzione. Segreti e service role non
 si recuperano da Git: restano nella gestione secrets di Supabase.
 

@@ -33,9 +33,9 @@ describe('automazione e documentazione della release', () => {
 
     it('versiona le guide operative essenziali', () => {
         for (const path of [
-            'docs/DEVELOPMENT.md',
-            'docs/RELEASE_CHECKLIST.md',
-            'docs/operations/rollback.md',
+            'docs/guide/DEVELOPMENT.md',
+            'docs/guide/RELEASE_CHECKLIST.md',
+            'docs/guide/ROLLBACK.md',
             'docs/security/electron-hardening.md'
         ]) {
             expect(existsSync(resolve(root, path)), path).toBe(true);
