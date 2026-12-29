@@ -79,7 +79,7 @@ condividono i token `--sand-*` in `tokens.css`; non reintrodurre varianti lilla 
 locali incluse da Vite; `RRR Climax` (in `src/RRR-Climax/`) e usato per logo,
 hero e titoli principali. Non aggiungere CDN al renderer.
 
-Sul branch `codex/ui-redesign`, `editorial.css` e `collections.css` chiudono la
+Sul branch `main`, `editorial.css` e `collections.css` chiudono la
 cascata: navigazione superiore, scoperta cinematografica e archivio operativo.
 Newsreader (locale, OFL) serve i titoli editoriali; Nunito i controlli.
 Vedi `DESIGN.md` e `docs/UI_REDESIGN.md` per il checkpoint e il cambio branch.

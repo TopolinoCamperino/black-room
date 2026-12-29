@@ -1,7 +1,7 @@
 name: Cloudflare Pages
 on:
   push:
-    branches: [codex/ui-redesign]
+    branches: [main]
   workflow_dispatch:
 
 permissions: {}
