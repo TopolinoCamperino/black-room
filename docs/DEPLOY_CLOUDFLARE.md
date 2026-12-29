@@ -27,18 +27,7 @@ e usa:
 Le due variabili Supabase devono essere disponibili sia in **Production** sia
 in **Preview**. Non inserire mai la `service_role` key.
 
-### Protezione temporanea con password
-
-La middleware in `functions/_middleware.js` blocca tutte le pagine e gli asset
-prima che vengano serviti. Configura in Cloudflare Pages, senza inserirle nel
-repository, queste variabili per Production e Preview:
-
-- `BASIC_AUTH_USERNAME`
-- `BASIC_AUTH_PASSWORD`
-
-Se una delle due manca, il sito risponde intenzionalmente con `503` e resta
-chiuso. Le credenziali viaggiano solo su HTTPS. Per uscire, chiudi tutte le
-finestre del browser oppure cancella i dati del sito.
+Il sito è pubblico. Supabase Auth gestisce l’accesso agli account utente.
 
 ## 3. Autorizzare l'URL in Supabase
 
