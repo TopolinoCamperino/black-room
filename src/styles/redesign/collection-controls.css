@@ -77,7 +77,12 @@
 }
 
 @media (max-width: 720px) {
-    .collection-page-header--compact .collection-search-slot {
-        flex-basis: 100%;
-    }
+    /* Titolo, poi tutti i comandi su una riga; la ricerca aperta prende la riga sopra. */
+    .personal-movie-list-page .collection-page-header--compact { flex-direction: column; align-items: stretch; }
+    .personal-movie-list-page .collection-page-header--compact .collection-toolbar { width: 100%; justify-content: flex-start; }
+    .collection-page-header--compact .collection-search-slot { flex: 0 0 var(--collection-control-size); justify-content: flex-start; }
+    .collection-page-header--compact .collection-search-slot:has(.expandable-search--open) { flex-basis: 100%; }
+    .collection-page-header--compact .collection-search-slot .expandable-search--open { width: 100%; }
+    .personal-movie-list-page .collection-page-header--compact .collection-toolbar .collection-sort { flex: 1 1 0; width: auto; }
+    .personal-movie-list-page .collection-page-header--compact .collection-toolbar :is(.view-controls, .view-toggle) { flex: none; width: auto; }
 }

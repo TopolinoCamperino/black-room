@@ -94,8 +94,9 @@ describe('pagina Vue Statistiche', () => {
         expect(emptyMonth?.get('.statistics-month-bar').attributes('style')).toContain('height: 0%');
         expect(wrapper.get(`[data-month="${currentYear}-${currentMonth}"] .statistics-month-bar`).attributes('style')).toContain('height: 100%');
         expect(wrapper.get('[data-testid="undated-watched-notice"]').text()).toContain('6 film');
-        expect(wrapper.findAll('.statistics-ranking-tabs button').map(button => button.attributes('data-testid')))
-            .toEqual(['ranking-period-all', 'ranking-period-year']);
+        expect(wrapper.findAll('.statistics-period button').map(button => button.attributes('data-testid')))
+            .toEqual(['period-all', 'period-year']);
+        expect(wrapper.findAll('.stats-card .statistics-period')).toHaveLength(0);
         const director = wrapper.get('[data-director-name="Jane Campion"]');
         expect(director.text()).toContain('Jane Campion');
         expect(director.text()).toContain('3 / 20');
@@ -125,21 +126,20 @@ describe('pagina Vue Statistiche', () => {
         expect(wrapper.get('[data-testid="activity-empty"]').text()).toContain('Nessun film');
     });
 
-    it('applica in modo indipendente i periodi di riepilogo e analisi', async () => {
+    it('applica un solo periodo a tutti i riquadri', async () => {
         const { wrapper } = mountPage(true);
         await (wrapper.vm as unknown as { load(): Promise<void> }).load();
         await flushPromises();
-
-        await wrapper.get('[data-testid="watched-period-year"]').trigger('click');
-        await wrapper.get('[data-testid="runtime-period-year"]').trigger('click');
-        expect(wrapper.get('#total-watched').text()).toBe('2');
-        expect(wrapper.get('#total-runtime').text()).toBe('3h 30m');
-
-        await wrapper.get('[data-testid="activity-period-all"]').trigger('click');
+        expect(wrapper.get('[data-testid="period-all"]').attributes('aria-pressed')).toBe('true');
         expect(wrapper.get(`[data-month="${currentYear}-${currentMonth}"] strong`).text()).toBe('3');
 
-        await wrapper.get('[data-testid="decades-period-year"]').trigger('click');
+        await wrapper.get('[data-testid="period-year"]').trigger('click');
+        expect(wrapper.get('[data-testid="period-year"]').attributes('aria-pressed')).toBe('true');
+        expect(wrapper.get('#total-watched').text()).toBe('2');
+        expect(wrapper.get('#total-runtime').text()).toBe('3h 30m');
         expect(wrapper.get('.statistics-decade').text()).toContain('2 film');
+        expect(wrapper.get('#top-year-movies').attributes('style') ?? '').not.toContain('none');
+        expect(wrapper.get('#top-all-movies').attributes('style')).toContain('none');
     });
 
     it('limita a cinque elementi anche la classifica assoluta', async () => {
@@ -147,7 +147,7 @@ describe('pagina Vue Statistiche', () => {
         await (wrapper.vm as unknown as { load(): Promise<void> }).load();
         await flushPromises();
 
-        await wrapper.get('[data-testid="ranking-period-all"]').trigger('click');
+        await wrapper.get('[data-testid="period-all"]').trigger('click');
         expect(wrapper.findAll('#top-all-movies [data-movie-id]')).toHaveLength(5);
     });
 
@@ -163,7 +163,7 @@ describe('pagina Vue Statistiche', () => {
 
         expect(wrapper.get('#top-year-movies [data-movie-id="550"] .movie-title').text()).toBe('it:Fight Club');
         expect(wrapper.get('#top-year-movies [data-movie-id="550"] img').attributes('src')).toContain('/localized-it-550.jpg');
-        await wrapper.get('[data-testid="ranking-period-all"]').trigger('click');
+        await wrapper.get('[data-testid="period-all"]').trigger('click');
         expect(wrapper.get('#top-all-movies [data-movie-id="601"] .movie-title').text()).toBe('it:Movie 1');
         expect(wrapper.get('#top-all-movies [data-movie-id="601"] .movie-user-rating').text()).toContain('10');
         expect(wrapper.get('#top-all-movies [data-movie-id="601"] .movie-year').text()).toBe('2000');
@@ -186,14 +186,14 @@ describe('pagina Vue Statistiche', () => {
         const { wrapper } = mountPage(true, vi.fn().mockResolvedValue(dashboard), localize);
         await (wrapper.vm as unknown as { load(): Promise<void> }).load();
         await flushPromises();
-        await wrapper.get('[data-testid="ranking-period-all"]').trigger('click');
+        await wrapper.get('[data-testid="period-all"]').trigger('click');
 
         language = 'en';
         listener?.(language);
         await flushPromises();
 
         expect(wrapper.get('#top-all-movies [data-movie-id="601"] .movie-title').text()).toBe('en:Movie 1');
-        expect(wrapper.get('[data-testid="ranking-period-all"]').attributes('aria-selected')).toBe('true');
+        expect(wrapper.get('[data-testid="period-all"]').attributes('aria-pressed')).toBe('true');
         expect(wrapper.get('#total-watched').text()).toBe('12');
         wrapper.unmount();
         expect(listener).toBeUndefined();

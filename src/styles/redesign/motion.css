@@ -1,95 +1,7 @@
 /* ==========================================================================
-   MOTION — keyframes globali, supporto effects.js (aurora, breath, ripple),
+   MOTION — keyframes globali, supporto effects.js (pulviscolo, ripple),
    rispetto di prefers-reduced-motion
    ========================================================================== */
-
-/* ==========================================================================
-   AURORA ORBS (iniettati da effects.js injectAuroraOrbs)
-   ========================================================================== */
-
-.aurora-orb {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(90px);
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform;
-}
-
-.aurora-orb-1 {
-  width: 44vw;
-  height: 44vw;
-  left: -12vw;
-  top: -14vh;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.20) 0%, transparent 65%);
-  animation: orb-drift-1 26s var(--ease-in-out) infinite alternate;
-}
-.aurora-orb-2 {
-  width: 36vw;
-  height: 36vw;
-  right: -10vw;
-  top: 8vh;
-  background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.16) 0%, transparent 65%);
-  animation: orb-drift-2 32s var(--ease-in-out) infinite alternate;
-}
-.aurora-orb-3 {
-  width: 40vw;
-  height: 40vw;
-  left: 30vw;
-  bottom: -22vh;
-  background: radial-gradient(circle, rgba(var(--accent-bright-rgb), 0.10) 0%, transparent 65%);
-  animation: orb-drift-3 38s var(--ease-in-out) infinite alternate;
-}
-
-@keyframes orb-drift-1 {
-  from { transform: translate(0, 0) scale(1); }
-  to { transform: translate(6vw, 5vh) scale(1.12); }
-}
-@keyframes orb-drift-2 {
-  from { transform: translate(0, 0) scale(1.05); }
-  to { transform: translate(-5vw, 7vh) scale(0.94); }
-}
-@keyframes orb-drift-3 {
-  from { transform: translate(0, 0) scale(0.96); }
-  to { transform: translate(4vw, -6vh) scale(1.1); }
-}
-
-/* ==========================================================================
-   BREATH LAYERS (effects.js injectBreathLayers) — opacity animata via CSS
-   ========================================================================== */
-
-.breath-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-}
-.breath-layer-1 {
-  background: radial-gradient(50% 40% at 20% 15%, rgba(var(--accent-rgb), 0.10), transparent 70%);
-  animation: breathe 11s ease-in-out infinite;
-}
-.breath-layer-2 {
-  background: radial-gradient(42% 36% at 82% 20%, rgba(var(--accent-2-rgb), 0.09), transparent 70%);
-  animation: breathe 14s ease-in-out 2s infinite;
-}
-.breath-layer-3 {
-  background: radial-gradient(46% 40% at 75% 85%, rgba(var(--sand-rgb), 0.05), transparent 70%);
-  animation: breathe 17s ease-in-out 4s infinite;
-}
-.breath-layer-4 {
-  background: radial-gradient(38% 34% at 12% 82%, rgba(var(--accent-bright-rgb), 0.06), transparent 70%);
-  animation: breathe 13s ease-in-out 6s infinite;
-}
-.breath-layer-5 {
-  background: radial-gradient(34% 30% at 50% 50%, rgba(var(--accent-bright-rgb), 0.05), transparent 70%);
-  animation: breathe 19s ease-in-out 8s infinite;
-}
-
-@keyframes breathe {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 1; }
-}
 
 /* ==========================================================================
    PULVISCOLO DELLA BARRA (effects.js HeaderParticles)
@@ -131,18 +43,6 @@
 @keyframes ripple-wave {
   from { transform: scale(0.3); opacity: 1; }
   to { transform: scale(1.6); opacity: 0; }
-}
-
-/* ==========================================================================
-   CONTATORI (effects.js animateCounter)
-   ========================================================================== */
-
-.stat-number.counting { color: var(--accent-soft); }
-.stat-number.count-done { animation: count-pop 0.4s var(--ease-spring); }
-@keyframes count-pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-  100% { transform: scale(1); }
 }
 
 /* ==========================================================================
@@ -210,8 +110,6 @@ html.low-performance-mode {
   scroll-behavior: auto;
 }
 
-html.low-performance-mode .aurora-orb,
-html.low-performance-mode .breath-layer,
 html.low-performance-mode #sidebar-particle-canvas,
 html.low-performance-mode body::before,
 html.low-performance-mode body::after {
@@ -261,6 +159,5 @@ html.low-performance-mode .director-card {
   .anchored-popover-leave-to,
   .anchored-popover-enter-from .anchored-popover__body { transform: none; }
   body::after { animation: none; }
-  .aurora-orb, .breath-layer, #sidebar-particle-canvas { display: none; }
-  .movie-card.card-hidden, .director-card.card-hidden { opacity: 1; transform: none; }
+  #sidebar-particle-canvas { display: none; }
 }

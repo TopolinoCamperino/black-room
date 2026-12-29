@@ -13,51 +13,7 @@ const prefersReducedEffects = () =>
   prefersReducedMotion() || document.documentElement.classList.contains('low-performance-mode');
 
 /* ═══════════════════════════════════════════════════════════
-   1. AURORA — Orbe fisici iniettati nel body
-      Mossi SOLO via transform (GPU). Blur statico.
-   ═══════════════════════════════════════════════════════════ */
-
-function injectAuroraOrbs() {
-  if (prefersReducedEffects()) return;
-
-  // Evita duplicati
-  if (document.querySelector('.aurora-orb')) return;
-
-  const orbs = [
-    { cls: 'aurora-orb aurora-orb-1' },
-    { cls: 'aurora-orb aurora-orb-2' },
-    { cls: 'aurora-orb aurora-orb-3' },
-  ];
-
-  orbs.forEach(({ cls }) => {
-    const el = document.createElement('div');
-    el.className = cls;
-    el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el);
-  });
-}
-
-/* ═══════════════════════════════════════════════════════════
-   1b. COLOR BREATH — Layer di gradiente sovrapposti che respirano
-       Zero JS per frame: opacity animata solo via CSS @keyframes.
-       Ogni layer è un orbe colorato fisso; l'interazione crea
-       l'illusione di un background che cambia colore lentamente.
-   ═══════════════════════════════════════════════════════════ */
-
-function injectBreathLayers() {
-  if (prefersReducedEffects()) return;
-  if (document.querySelector('.breath-layer')) return;
-
-  for (let i = 1; i <= 5; i++) {
-    const el = document.createElement('div');
-    el.className = `breath-layer breath-layer-${i}`;
-    el.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(el);
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   2. CARD TILT — Lerp per moto organico e fluido
+   1. CARD TILT — Lerp per moto organico e fluido
       Nessuna transition CSS sul transform mentre il JS è attivo.
       Il lerp crea la fluidità in modo nativo.
    ═══════════════════════════════════════════════════════════ */
@@ -226,146 +182,27 @@ class TiltManager {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   3. SCROLL REVEAL — IntersectionObserver ottimizzato
-      Usa stagger con delay progressivo invece di setTimeout multipli
+   2. RIPPLE — un solo listener per tutti i pulsanti principali
    ═══════════════════════════════════════════════════════════ */
 
-class ScrollReveal {
-  constructor() {
-    if (prefersReducedEffects()) return;
+const rippleSelector = [
+  '.btn-primary', '.btn-save', '.auth-submit-btn',
+  '#bug-report-send', '#send-friend-request',
+  '#confirmation-confirm', '#watched-form-save',
+].join(',');
 
-    this.observer = new IntersectionObserver(
-      this._onIntersect.bind(this),
-      { threshold: 0.06, rootMargin: '0px 0px -20px 0px' }
-    );
-  }
-
-  observe(el) {
-    if (!this.observer) {
-      // Riduzione movimento: mostra subito
-      el.classList.add('card-visible');
-      return;
-    }
-    if (el.classList.contains('card-visible')) return;
-    el.classList.add('card-hidden');
-    this.observer.observe(el);
-  }
-
-  _onIntersect(entries) {
-    // Raggruppa per batch e assegna delay progressivo
-    const visible = entries.filter(e => e.isIntersecting);
-
-    visible.forEach((entry, i) => {
-      const el = entry.target;
-      // Max 6 elementi con stagger, il resto senza delay
-      const delay = Math.min(i, 6) * 50;
-
-      setTimeout(() => {
-        el.classList.remove('card-hidden');
-        el.classList.add('card-visible');
-      }, delay);
-
-      this.observer.unobserve(el);
-    });
-  }
-
-  destroy() {
-    this.observer?.disconnect();
-    document.querySelectorAll('.card-hidden').forEach(card => {
-      card.classList.remove('card-hidden');
-      card.classList.add('card-visible');
-    });
-  }
-}
+document.addEventListener('click', event => {
+  if (prefersReducedEffects() || !(event.target instanceof Element)) return;
+  const button = event.target.closest(rippleSelector);
+  if (!button) return;
+  button.classList.remove('ripple-active');
+  void button.offsetWidth; // riavvia l'animazione
+  button.classList.add('ripple-active');
+  button.addEventListener('animationend', () => button.classList.remove('ripple-active'), { once: true });
+});
 
 /* ═══════════════════════════════════════════════════════════
-   4. STAT COUNTER — Count-up fluido con easing
-   ═══════════════════════════════════════════════════════════ */
-
-function animateCounter(el) {
-  if (prefersReducedEffects()) return;
-
-  const original = el.textContent.trim();
-  // Estrae numero (gestisce: "142h", "1.240", "8.5", "0")
-  const match = original.match(/([\d.,]+)/);
-  if (!match) return;
-
-  const numStr = match[1].replace(/\./g, '').replace(',', '.');
-  const target = parseFloat(numStr);
-  if (isNaN(target) || target === 0) return;
-
-  // Determina formato
-  const prefix = original.substring(0, original.indexOf(match[1]));
-  const suffix = original.substring(original.indexOf(match[1]) + match[1].length);
-  const isFloat = match[1].includes(',') || (match[1].includes('.') && !match[1].replace('.','').includes(','));
-  const isThousands = target > 999;
-
-  const DURATION = 1100;
-  const startTime = performance.now();
-
-  el.classList.add('counting');
-
-  // Easing quadratico out
-  function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
-
-  function frame(now) {
-    const t = Math.min((now - startTime) / DURATION, 1);
-    const value = target * easeOutQuad(t);
-
-    if (isFloat) {
-      el.textContent = prefix + value.toFixed(1) + suffix;
-    } else if (isThousands) {
-      el.textContent = prefix + Math.round(value).toLocaleString('it-IT') + suffix;
-    } else {
-      el.textContent = prefix + Math.round(value) + suffix;
-    }
-
-    if (t < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      el.textContent = original;
-      el.classList.remove('counting');
-      el.classList.add('count-done');
-      setTimeout(() => el.classList.remove('count-done'), 400);
-    }
-  }
-
-  requestAnimationFrame(frame);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   5. BUTTON RIPPLE — Posizione dal click
-   ═══════════════════════════════════════════════════════════ */
-
-function attachRipple(btn) {
-  if (btn._rippleAttached) return;
-  btn._rippleAttached = true;
-
-  btn.addEventListener('click', function(e) {
-    // Rimuove la classe per resettare l'animazione
-    this.classList.remove('ripple-active');
-    void this.offsetWidth; // force reflow
-
-    this.classList.add('ripple-active');
-
-    this.addEventListener('animationend', () => {
-      this.classList.remove('ripple-active');
-    }, { once: true });
-  });
-}
-
-function initRipples() {
-  const sel = [
-    '.btn-primary', '.btn-save', '.auth-submit-btn',
-    '#bug-report-send', '#send-friend-request',
-    '#confirmation-confirm', '#watched-form-save',
-  ].join(',');
-
-  document.querySelectorAll(sel).forEach(attachRipple);
-}
-
-/* ═══════════════════════════════════════════════════════════
-   5b. Pulviscolo della barra superiore
+   3. Pulviscolo della barra superiore
    ═══════════════════════════════════════════════════════════ */
 
 const dustPointerRadius = 108;
@@ -553,106 +390,12 @@ class HeaderParticles {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   6. MUTATION OBSERVER — Nuove card aggiunte al DOM
+   4. INIT
    ═══════════════════════════════════════════════════════════ */
 
-let scrollReveal = null;
 let tiltManager = null;
 let headerParticles = null;
-let mutationObserver = null;
-let statsObserver = null;
-
-function processCards(root) {
-  const selector = '.movie-card, .director-card';
-  const cards = root.matches && root.matches(selector)
-    ? [root]
-    : [...(root.querySelectorAll ? root.querySelectorAll(selector) : [])];
-
-  cards.forEach(card => {
-    // Reveal
-    scrollReveal?.observe(card);
-  });
-
-  initRipples();
-}
-
-function initMutationObserver() {
-  if (mutationObserver || prefersReducedEffects()) return;
-  mutationObserver = new MutationObserver(mutations => {
-    mutations.forEach(mut => {
-      mut.addedNodes.forEach(node => {
-        if (node.nodeType !== Node.ELEMENT_NODE) return;
-        processCards(node);
-      });
-    });
-  });
-
-  // Container statici
-  const containers = [
-    '#recent-movies', '#trending-movies', '#upcoming-movies', '#top-directors',
-    '#watchlist-movies', '#watched-movies',
-    '#friend-watchlist-movies', '#friend-watched-movies',
-  ];
-
-  containers.forEach(sel => {
-    const el = document.querySelector(sel);
-    if (el) mutationObserver.observe(el, { childList: true });
-  });
-
-  // Page content per nuovi grid
-  const pc = document.querySelector('.page-content');
-  if (pc) mutationObserver.observe(pc, { childList: true, subtree: true });
-
-  for (const id of ['movie-modal', 'director-modal']) {
-    const modal = document.getElementById(id);
-    if (modal) mutationObserver.observe(modal, { childList: true, subtree: true });
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   7. STATS COUNTER OBSERVER
-   ═══════════════════════════════════════════════════════════ */
-
-function initStatsObserver() {
-  if (statsObserver || prefersReducedEffects()) return;
-
-  const statsPage = document.getElementById('stats-page');
-  if (!statsPage) return;
-
-  let triggered = false;
-
-  statsObserver = new MutationObserver(() => {
-    const isVisible =
-      statsPage.classList.contains('active') ||
-      (statsPage.style.display !== 'none' && statsPage.style.display !== '');
-
-    if (isVisible && !triggered) {
-      triggered = true;
-      setTimeout(() => {
-        statsPage.querySelectorAll('.stat-number').forEach(el => {
-          const val = el.textContent.trim();
-          if (val && val !== '0' && val !== '0h') {
-            animateCounter(el);
-          }
-        });
-      }, 250);
-    } else if (!isVisible) {
-      triggered = false; // permette ri-animazione se si torna alla pagina
-    }
-  });
-
-  statsObserver.observe(statsPage, { attributes: true, attributeFilter: ['class', 'style'] });
-}
-
-/* ═══════════════════════════════════════════════════════════
-   8. INIT
-   ═══════════════════════════════════════════════════════════ */
-
 let initialized = false;
-
-function removeAmbientLayers() {
-  document.querySelectorAll('.aurora-orb, .breath-layer').forEach(element => element.remove());
-}
 
 const desktopHeader = window.matchMedia('(min-width: 768px)');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -668,54 +411,17 @@ function synchronizeHeaderParticles() {
   if (header && !headerParticles) headerParticles = new HeaderParticles(header);
 }
 
-function synchronizePerformanceMode() {
+function synchronizeEffects() {
   if (!initialized) return;
   synchronizeHeaderParticles();
-
   tiltManager?.destroy();
-  tiltManager = null;
-  scrollReveal?.destroy();
-  scrollReveal = null;
-
-  if (prefersReducedEffects()) {
-    removeAmbientLayers();
-    mutationObserver?.disconnect();
-    mutationObserver = null;
-    statsObserver?.disconnect();
-    statsObserver = null;
-  } else {
-    scrollReveal = new ScrollReveal();
-    injectAuroraOrbs();
-    injectBreathLayers();
-    tiltManager = new TiltManager(document);
-    initMutationObserver();
-    initStatsObserver();
-    initRipples();
-  }
-
-  processCards(document);
+  tiltManager = prefersReducedEffects() ? null : new TiltManager(document);
 }
 
 function init() {
   if (initialized) return;
   initialized = true;
-
-  if (prefersReducedEffects()) {
-    removeAmbientLayers();
-    processCards(document);
-    return;
-  }
-
-  scrollReveal = new ScrollReveal();
-  injectAuroraOrbs();
-  injectBreathLayers();
-  tiltManager = new TiltManager(document);
-  processCards(document);
-  initMutationObserver();
-  initStatsObserver();
-  initRipples();
-
-  synchronizeHeaderParticles();
+  synchronizeEffects();
 }
 
 // DOM pronto
@@ -725,10 +431,8 @@ if (document.readyState === 'loading') {
   setTimeout(init, 200);
 }
 
-// Reinit dopo auth + load completo
-window.addEventListener('load', () => setTimeout(init, 400));
-window.addEventListener('black-room-performance-mode-changed', synchronizePerformanceMode);
-motionPreference.addEventListener?.('change', synchronizePerformanceMode);
+window.addEventListener('black-room-performance-mode-changed', synchronizeEffects);
+motionPreference.addEventListener?.('change', synchronizeEffects);
 desktopHeader.addEventListener?.('change', synchronizeHeaderParticles);
 
 // Debug

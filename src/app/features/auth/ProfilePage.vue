@@ -494,6 +494,7 @@ defineExpose({ load, reset });
     background-clip: padding-box;
     flex-wrap: wrap;
 }
+#profile-email, #profile-joined { color:var(--text-1); text-shadow:0 1px 3px rgba(2,10,13,.9); }
 .cover-edit { margin-inline-start:auto; align-self:flex-end; background:var(--bg-2); }
 .cover-options {
     display:grid;
@@ -511,6 +512,7 @@ defineExpose({ load, reset });
 .cover-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin:14px 0; }
 .cover-actions .account-btn { width:auto; justify-content:center; }
 @media (max-width: 760px) {
-    .profile-header.profile-cover { background-position:center, var(--friend-cover-mobile-position); }
+    .cover-edit { justify-content:center; }
+    .profile-header.profile-cover { background-image:linear-gradient(0deg, rgba(2,10,13,.92), rgba(2,10,13,.5) 75%, rgba(2,10,13,.25)), var(--friend-cover-image); background-position:center, var(--friend-cover-mobile-position); }
 }
 </style>

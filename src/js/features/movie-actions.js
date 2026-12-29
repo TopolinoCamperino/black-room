@@ -1357,6 +1357,18 @@ resetWatchedForm() {
         }
     },
 
+/** Coriandoli solo per i traguardi: 10, 50 e ogni 100 film visti. */
+    async celebrateWatchedMilestone() {
+        try {
+            const count = (await this.database.getWatchedMovies())?.length ?? 0;
+            if (count !== 10 && count !== 50 && (count === 0 || count % 100 !== 0)) return;
+            window.burstConfetti?.(window.innerWidth / 2, window.innerHeight * 0.35, 110);
+            this.showNotification(window.i18n.t('notifications.watchedMilestone', { count }));
+        } catch (error) {
+            console.error('Watched milestone check failed:', error);
+        }
+    },
+
 async saveWatchedForm() {
         if (!this.currentWatchedMovie) {
             console.error('No movie data available');
@@ -1459,6 +1471,7 @@ async saveWatchedForm() {
                 this.showNotification(`"${movieTitle}" valutazione modificata`);
             } else {
                 this.showNotification(`"${movieTitle}" aggiunto ai film visti`);
+                void this.celebrateWatchedMilestone();
                 // Mostra il modal di valutazione salvata dopo aver aggiunto il film
                 // Only show if currentWatchedMovie is still available
                 setTimeout(() => {

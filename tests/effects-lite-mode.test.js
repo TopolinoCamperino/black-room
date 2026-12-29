@@ -37,7 +37,6 @@ describe('inizializzazione effetti in modalità Lite', () => {
 
         expect(mutationObserver).not.toHaveBeenCalled();
         expect(intersectionObserver).not.toHaveBeenCalled();
-        expect(document.querySelector('.aurora-orb')).toBeNull();
         expect(document.getElementById('sidebar-particle-canvas')).toBeNull();
     });
 });

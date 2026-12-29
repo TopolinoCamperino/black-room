@@ -414,7 +414,7 @@ function cardAnimationDelay(step: number): string {
 
 #app .movie-card .movie-rating-caption {
     color: var(--text-1);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
 }

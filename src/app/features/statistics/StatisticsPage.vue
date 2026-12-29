@@ -27,11 +27,8 @@ const dashboard = ref<StatisticsDashboard>(EMPTY_STATISTICS);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const language = ref('it');
-const activeRanking = ref<'year' | 'all'>('year');
-const watchedPeriod = ref<'all' | 'year'>('all');
-const runtimePeriod = ref<'all' | 'year'>('all');
-const activityPeriod = ref<'all' | 'year'>('year');
-const decadesPeriod = ref<'all' | 'year'>('all');
+// Un solo periodo per tutta la pagina: i riquadri restano confrontabili.
+const period = ref<'all' | 'year'>('all');
 const failedPosters = ref(new Set<number>());
 const failedDirectorProfiles = ref(new Set<string>());
 const showingAllDirectors = ref(false);
@@ -151,11 +148,11 @@ const currentYearMovies = computed(() => currentYearWatching.value
 const currentYearRuntime = computed(() => currentYearWatching.value
     .reduce((total, month) => total + month.totalRuntimeMinutes, 0));
 
-const displayedWatched = computed(() => watchedPeriod.value === 'year'
+const displayedWatched = computed(() => period.value === 'year'
     ? currentYearMovies.value
     : dashboard.value.overview.totalWatched);
 
-const displayedRuntime = computed(() => runtimePeriod.value === 'year'
+const displayedRuntime = computed(() => period.value === 'year'
     ? currentYearRuntime.value
     : dashboard.value.overview.totalRuntimeMinutes);
 
@@ -182,7 +179,7 @@ const activityMonths = computed(() => {
         return {
             key,
             label: formatter.format(date).replace('.', ''),
-            moviesWatched: activityPeriod.value === 'all'
+            moviesWatched: period.value === 'all'
                 ? allTimeMovies / activityYears.value
                 : yearItem?.moviesWatched ?? 0
         };
@@ -201,7 +198,7 @@ const activityAveragePerMonth = computed(() => datedWatched.value
     / activityYears.value
     / 12);
 
-const activityHasData = computed(() => activityPeriod.value === 'all'
+const activityHasData = computed(() => period.value === 'all'
     ? datedWatched.value > 0
     : currentYearMovies.value > 0);
 
@@ -220,7 +217,7 @@ const decades = computed(() => {
         { key: '1980', label: '1980–1989', count: 0 },
         { key: 'older', label: translate('stats.before1980', 'Prima del 1980'), count: 0 }
     ];
-    const source = decadesPeriod.value === 'year'
+    const source = period.value === 'year'
         ? dashboard.value.currentYearReleaseYears
         : dashboard.value.releaseYears;
     source.forEach(({ releaseYear, moviesWatched }) => {
@@ -311,6 +308,10 @@ defineExpose({ load });
 
     <header v-else class="page-header">
         <h2>{{ translate('pages.stats.title', 'Statistiche') }}</h2>
+        <div v-if="session.authenticated && !loading && !error" class="statistics-period" role="group" :aria-label="translate('stats.period', 'Periodo visualizzato')">
+            <button type="button" data-testid="period-all" :aria-pressed="period === 'all'" @click="period = 'all'">{{ translate('stats.allTime', 'Sempre') }}</button>
+            <button type="button" data-testid="period-year" :aria-pressed="period === 'year'" @click="period = 'year'">{{ currentYear }}</button>
+        </div>
     </header>
 
     <div v-if="!session.authenticated" class="empty-state" data-testid="stats-auth-required">
@@ -337,10 +338,6 @@ defineExpose({ load });
                 <div class="stat-info">
                     <div class="stat-item-heading">
                         <span class="stat-label">{{ translate('stats.moviesWatched', 'Film visti') }}</span>
-                        <div class="statistics-inline-period" role="tablist" :aria-label="translate('stats.moviesWatchedPeriod', 'Periodo dei film visti')">
-                            <button type="button" role="tab" data-testid="watched-period-all" :aria-selected="watchedPeriod === 'all'" :class="{ active: watchedPeriod === 'all' }" @click="watchedPeriod = 'all'">{{ translate('stats.allTime', 'Sempre') }}</button>
-                            <button type="button" role="tab" data-testid="watched-period-year" :aria-selected="watchedPeriod === 'year'" :class="{ active: watchedPeriod === 'year' }" @click="watchedPeriod = 'year'">{{ currentYear }}</button>
-                        </div>
                     </div>
                     <span id="total-watched" class="stat-number">{{ displayedWatched }}</span>
                 </div>
@@ -350,10 +347,6 @@ defineExpose({ load });
                 <div class="stat-info">
                     <div class="stat-item-heading">
                         <span class="stat-label">{{ translate('stats.totalTime', 'Tempo totale') }}</span>
-                        <div class="statistics-inline-period" role="tablist" :aria-label="translate('stats.totalTimePeriod', 'Periodo del tempo totale')">
-                            <button type="button" role="tab" data-testid="runtime-period-all" :aria-selected="runtimePeriod === 'all'" :class="{ active: runtimePeriod === 'all' }" @click="runtimePeriod = 'all'">{{ translate('stats.allTime', 'Sempre') }}</button>
-                            <button type="button" role="tab" data-testid="runtime-period-year" :aria-selected="runtimePeriod === 'year'" :class="{ active: runtimePeriod === 'year' }" @click="runtimePeriod = 'year'">{{ currentYear }}</button>
-                        </div>
                     </div>
                     <span id="total-runtime" class="stat-number">{{ formatRuntime(displayedRuntime) }}</span>
                 </div>
@@ -385,7 +378,7 @@ defineExpose({ load });
                         <div>
                             <h3><i class="fas fa-chart-column" aria-hidden="true"></i> {{ translate('stats.activityByMonths', 'Attività per mese') }}</h3>
                             <span class="statistics-activity-meta" data-testid="activity-summary">
-                                <template v-if="activityPeriod === 'all'">
+                                <template v-if="period === 'all'">
                                     {{ translate('stats.averagePerMonth', `Media · ${formatActivityValue(activityAveragePerMonth)} film/mese`, { value: formatActivityValue(activityAveragePerMonth) }) }}
                                     · {{ translate('stats.datedMovies', `${datedWatched} con data`, { count: datedWatched }) }}
                                 </template>
@@ -393,10 +386,6 @@ defineExpose({ load });
                                     {{ currentYearMovies }} {{ translate('stats.movies', 'film') }} · {{ formatRuntime(currentYearRuntime) }}
                                 </template>
                             </span>
-                        </div>
-                        <div class="statistics-inline-period" role="tablist" :aria-label="translate('stats.activityPeriod', 'Periodo dell’attività mensile')">
-                            <button type="button" role="tab" data-testid="activity-period-all" :aria-selected="activityPeriod === 'all'" :class="{ active: activityPeriod === 'all' }" @click="activityPeriod = 'all'">{{ translate('stats.allTime', 'Sempre') }}</button>
-                            <button type="button" role="tab" data-testid="activity-period-year" :aria-selected="activityPeriod === 'year'" :class="{ active: activityPeriod === 'year' }" @click="activityPeriod = 'year'">{{ currentYear }}</button>
                         </div>
                     </div>
                     <div v-if="activityHasData" class="statistics-month-chart" role="img" :aria-label="translate('stats.monthlyActivity', 'Numero di film visti per mese')">
@@ -408,7 +397,7 @@ defineExpose({ load });
                                     :style="{ height: `${month.moviesWatched > 0 ? Math.max(5, (month.moviesWatched / maxMonthlyMovies) * 100) : 0}%` }"
                                 ></span>
                             </span>
-                            <small>{{ month.label }}</small>
+                            <small><span class="statistics-month-initial">{{ month.label.charAt(0) }}</span><span class="statistics-month-name">{{ month.label }}</span></small>
                         </div>
                     </div>
                     <div v-else class="statistics-activity-empty" data-testid="activity-empty">
@@ -420,10 +409,6 @@ defineExpose({ load });
                 <section class="stats-card statistics-decades-card">
                     <div class="statistics-card-heading">
                         <h3><i class="fas fa-layer-group" aria-hidden="true"></i> {{ translate('stats.moviesByDecade', 'Film per decennio') }}</h3>
-                        <div class="statistics-inline-period" role="tablist" :aria-label="translate('stats.decadesPeriod', 'Periodo dei film per decennio')">
-                            <button type="button" role="tab" data-testid="decades-period-all" :aria-selected="decadesPeriod === 'all'" :class="{ active: decadesPeriod === 'all' }" @click="decadesPeriod = 'all'">{{ translate('stats.allTime', 'Sempre') }}</button>
-                            <button type="button" role="tab" data-testid="decades-period-year" :aria-selected="decadesPeriod === 'year'" :class="{ active: decadesPeriod === 'year' }" @click="decadesPeriod = 'year'">{{ currentYear }}</button>
-                        </div>
                     </div>
                     <div class="statistics-decades">
                         <div v-for="decade in decades" :key="decade.key" class="statistics-decade">
@@ -437,27 +422,9 @@ defineExpose({ load });
             <section class="stats-card top-movies-card statistics-ranking-card">
                 <div class="statistics-card-heading">
                     <h3><i class="fas fa-trophy" aria-hidden="true"></i> {{ translate('stats.bestMovies', 'I tuoi film migliori') }}</h3>
-                    <div class="statistics-ranking-tabs" role="tablist" :aria-label="translate('stats.rankingPeriod', 'Periodo della classifica')">
-                        <button
-                            type="button"
-                            role="tab"
-                            data-testid="ranking-period-all"
-                            :aria-selected="activeRanking === 'all'"
-                            :class="{ active: activeRanking === 'all' }"
-                            @click="activeRanking = 'all'"
-                        >{{ translate('stats.allTime', 'Sempre') }}</button>
-                        <button
-                            type="button"
-                            role="tab"
-                            data-testid="ranking-period-year"
-                            :aria-selected="activeRanking === 'year'"
-                            :class="{ active: activeRanking === 'year' }"
-                            @click="activeRanking = 'year'"
-                        >{{ currentYear }}</button>
-                    </div>
                 </div>
 
-                <div id="top-year-movies" v-show="activeRanking === 'year'" class="top-movies-list">
+                <div id="top-year-movies" v-show="period === 'year'" class="top-movies-list">
                     <p v-if="visibleTopYear.length === 0" class="no-data">
                         {{ translate('stats.noRatedThisYear', 'Nessun film valutato quest’anno') }}
                     </p>
@@ -485,7 +452,7 @@ defineExpose({ load });
                     </div>
                 </div>
 
-                <div id="top-all-movies" v-show="activeRanking === 'all'" class="top-movies-list">
+                <div id="top-all-movies" v-show="period === 'all'" class="top-movies-list">
                     <p v-if="visibleTopAll.length === 0" class="no-data">
                         {{ translate('stats.noRatedMovies', 'Nessun film valutato') }}
                     </p>

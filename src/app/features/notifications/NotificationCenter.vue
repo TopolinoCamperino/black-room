@@ -484,16 +484,16 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
 }
 .notification-center__item.is-club .notification-center__icon { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); }
 .notification-center__copy { display: grid; min-width: 0; gap: 3px; }
-.notification-center__category { color: var(--sand-soft); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.notification-center__category { color: var(--sand-soft); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .notification-center__message { color: var(--text-1); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.notification-center__copy time { color: var(--text-3); font-size: 11px; }
+.notification-center__copy time { color: var(--text-3); font-size: 12px; }
 .notification-center__unread-dot { position: absolute; top: 11px; right: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--sand); }
 .notification-center__mark-read { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); }
 .notification-center__mark-read:disabled { opacity: .5; }
 .notification-center__load-more { display: block; width: 100%; min-height: 44px; color: var(--sand-soft); cursor: pointer; font-size: 12px; }
 .notification-center__load-more:disabled { opacity: .6; cursor: wait; }
 .notification-center__inline-error { padding: 12px 16px; font-size: 12px; text-align: center; }
-.notification-center__action-error { display: flex; align-items: center; gap: 4px; padding: 0 16px 9px 60px; font-size: 11px; }
+.notification-center__action-error { display: flex; align-items: center; gap: 4px; padding: 0 16px 9px 60px; font-size: 12px; }
 @media (max-width: 680px) {
     .notification-center__panel { position: fixed; inset: calc(var(--header-h) + 6px) 12px auto; width: auto; max-height: calc(100dvh - var(--header-h) - 18px - env(safe-area-inset-bottom)); }
 }
