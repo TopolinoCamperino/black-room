@@ -149,10 +149,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
 </template>
 
 <style scoped>
-.club-lobby { max-width: 1160px; margin: 0 auto; padding: 14px 0 48px; }
-.club-lobby-heading { max-width: 680px; margin-bottom: 40px; }
+.club-lobby { padding-bottom: 48px; }
+.club-lobby-heading { margin-bottom: 28px; }
 .club-eyebrow { color: var(--sand); font-size: .82rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.club-lobby-heading h1 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: clamp(2.5rem, 5vw, 4rem); margin: 8px 0 12px; }
+.club-lobby-heading h1 { font: var(--title-page); color: var(--sand-ivory); margin: 0; }
 .club-lobby-heading > p:last-child, .club-entry-form > p, .club-empty p { color: var(--text-secondary); line-height: 1.6; }
 .club-directory { margin-bottom: 36px; }
 .club-directory-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
@@ -192,5 +192,5 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', handleOutsideP
 .club-entry-form input { width: 100%; min-height: 46px; font-size: 1rem; }
 .club-directory-error p { margin-bottom: 12px; }
 .club-open:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; border-radius: 6px; }
-@media (max-width: 680px) { .club-list { grid-template-columns: minmax(0, 1fr); } .club-lobby-heading { margin-bottom: 28px; } .club-entry-submit-row { width: 100%; } .club-entry-submit-row > .btn-primary { flex: 1; } }
+@media (max-width: 680px) { .club-list { grid-template-columns: minmax(0, 1fr); } .club-entry-submit-row { width: 100%; } .club-entry-submit-row > .btn-primary { flex: 1; } }
 </style>

@@ -12,7 +12,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 24px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background:
     linear-gradient(var(--bg-3), var(--bg-3)) padding-box,
     var(--gradient-playful) border-box;
@@ -56,7 +56,7 @@
   flex: 0 0 auto;
   padding: 7px 11px;
   border: 1px solid rgba(255, 198, 91, 0.32);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: rgba(255, 198, 91, 0.08);
   color: var(--amber);
   font-weight: 900;
@@ -365,7 +365,7 @@
   padding: var(--sp-3) var(--sp-2);
   border: 1px solid transparent;
   border-bottom-color: var(--border-1);
-  border-radius: 14px 24px 14px 24px;
+  border-radius: var(--r-md);
   background: transparent;
   box-shadow: 0 0 0 transparent;
   isolation: isolate;
@@ -450,7 +450,7 @@
   min-height: 44px;
   padding: 9px 14px;
   border: 1px solid rgba(var(--sand-rgb), 0.34);
-  border-radius: 14px 24px 14px 24px;
+  border-radius: var(--r-sm);
   background: rgba(var(--sand-rgb), 0.08);
   color: var(--play);
   font-weight: 900;
@@ -554,7 +554,7 @@
   align-items: center;
   gap: var(--sp-5);
   padding: var(--sp-6);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-md);
   background:
     radial-gradient(120% 160% at 0% 0%, rgba(var(--accent-rgb), 0.22) 0%, transparent 55%),
     var(--bg-2);
@@ -578,7 +578,7 @@
 }
 .profile-avatar img:hover { transform: scale(1.06) rotate(2deg); }
 
-.profile-info h1 { font-size: var(--fs-2xl); }
+.profile-info h1 { font: var(--title-page); color: var(--sand-ivory); }
 .profile-info p { color: var(--text-3); font-weight: 700; margin-top: 4px; }
 
 .editable-nickname {
@@ -675,19 +675,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 20px;
-  border-radius: var(--r-pill);
-  background: var(--bg-4);
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
   border: 1px solid var(--border-2);
   color: var(--text-1);
   font-weight: 800;
   font-size: var(--fs-sm);
-  transition: all var(--dur-2);
+  transition: border-color var(--dur-2), background var(--dur-2);
   flex-shrink: 0;
 }
-.account-btn:hover { border-color: var(--border-accent); box-shadow: var(--glow-accent-soft); transform: translateY(-2px); }
+.account-btn:hover { border-color: var(--border-accent); background: var(--bg-4); }
 .account-btn.danger-btn { background: rgba(244, 80, 94, 0.12); border-color: rgba(244, 80, 94, 0.4); color: var(--danger); }
-.account-btn.danger-btn:hover { background: var(--danger); color: #fff; box-shadow: 0 8px 24px rgba(244, 80, 94, 0.35); }
+.account-btn.danger-btn:hover { background: var(--danger); color: var(--bg-1); }
 
 .export-buttons { display: flex; gap: var(--sp-2); }
 
@@ -718,7 +719,7 @@
   min-height: 46px;
   padding: 11px 17px;
   border: 1px solid rgba(var(--sand-rgb), 0.34);
-  border-radius: 15px 27px 15px 27px;
+  border-radius: var(--r-sm);
   background: linear-gradient(135deg, rgba(var(--sand-rgb), 0.14), rgba(var(--sand-dark-rgb), 0.07));
   color: var(--text-1);
   font-family: var(--font-body);
@@ -752,7 +753,7 @@
 .friends-lists-card {
   padding: var(--sp-5);
   border: 1px solid var(--border-1);
-  border-radius: 28px 54px 28px 54px;
+  border-radius: var(--r-lg);
   background: var(--bg-2);
 }
 
@@ -789,12 +790,11 @@
   flex-direction: column;
   padding: var(--sp-4);
   border: 1px solid var(--border-1);
-  border-radius: 20px 36px 20px 36px;
+  border-radius: var(--r-lg);
   background: rgba(var(--accent-soft-rgb), 0.028);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
   transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2), background var(--dur-2), box-shadow var(--dur-2);
 }
-.friend-card:nth-child(even) { border-radius: 36px 20px 36px 20px; }
 .friend-card:hover {
   transform: translateY(-3px);
   border-color: rgba(var(--accent-soft-rgb), 0.22);
@@ -836,7 +836,7 @@
   flex-direction: column;
   padding: 10px 11px;
   border: 1px solid var(--border-1);
-  border-radius: 13px 22px 13px 22px;
+  border-radius: var(--r-md);
   background: rgba(1, 6, 8, 0.3);
 }
 .friend-list-summary strong { color: var(--text-1); font-family: var(--font-display); font-size: var(--fs-lg); }
@@ -857,7 +857,7 @@
   margin: var(--sp-4) 0;
   padding: var(--sp-3);
   border: 1px dashed var(--border-2);
-  border-radius: 13px 22px 13px 22px;
+  border-radius: var(--r-md);
   color: var(--text-3);
   font-weight: 800;
 }
@@ -873,7 +873,7 @@
   min-height: 40px;
   padding: 9px 13px;
   border: 1px solid rgba(var(--sand-rgb), 0.28);
-  border-radius: 13px 22px 13px 22px;
+  border-radius: var(--r-sm);
   background: rgba(var(--sand-rgb), 0.09);
   color: var(--play);
   font-weight: 900;
@@ -906,7 +906,7 @@
   min-width: 190px;
   padding: 6px;
   border: 1px solid var(--border-2);
-  border-radius: 14px 24px 14px 24px;
+  border-radius: var(--r-md);
   background: var(--bg-glass-strong);
   box-shadow: var(--shadow-2);
 }
@@ -917,7 +917,7 @@
   align-items: center;
   gap: var(--sp-2);
   padding: 10px 12px;
-  border-radius: 10px 18px 10px 18px;
+  border-radius: var(--r-sm);
   color: var(--danger);
   font-weight: 800;
   text-align: left;
@@ -1015,11 +1015,7 @@
 .friend-lists-profile-copy h2 {
   overflow: hidden;
   color: var(--text-1);
-  font-family: var(--font-display);
-  font-size: clamp(1.65rem, 3vw, 2.45rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
+  font: var(--title-page);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1085,7 +1081,7 @@
 }
 .friend-movie-title-button:hover .movie-title { color: var(--accent-soft); }
 .friend-movie-title-button:focus-visible {
-  border-radius: var(--r-xs);
+  border-radius: var(--r-sm);
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1151,7 +1147,7 @@
   width: min(460px, 100%);
   margin-block: auto;
   padding: var(--sp-6);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   background: var(--bg-glass);
   backdrop-filter: blur(24px);
   border: 1px solid var(--border-2);
@@ -1170,7 +1166,7 @@
   display: flex;
   gap: 6px;
   padding: 5px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   background: var(--bg-3);
   margin-bottom: var(--sp-5);
 }
@@ -1178,7 +1174,7 @@
 .auth-gate-form { display: none; }
 .auth-gate-form.active { display: block; animation: page-in var(--dur-3) var(--ease-out); }
 
-.auth-submit-btn { width: 100%; margin-top: var(--sp-2); }
+.auth-submit-btn { width: 100%; font-weight: 700; margin-top: var(--sp-2); }
 
 .auth-gate .auth-links { margin-top: var(--sp-4); }
 

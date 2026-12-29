@@ -136,7 +136,7 @@ onBeforeUnmount(() => { disposed = true; epoch++; document.removeEventListener('
 .schedule-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .72); }
 .schedule-modal { width: min(100%, 520px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: 24px; color: var(--text-primary); background: var(--bg-3); border-radius: 12px; box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
 .schedule-modal header { display: flex; align-items: start; gap: 12px; justify-content: space-between; }
-.schedule-modal h2 { margin: 0; padding-top: 6px; font: 500 1.8rem/1.15 'Newsreader', Georgia, serif; }
+.schedule-modal h2 { margin: 0; padding-top: 6px; font: var(--title-dialog); }
 .schedule-modal button { min-height: 44px; min-width: 44px; padding: 10px 14px; color: inherit; background: transparent; border: 1px solid var(--border-color); border-radius: 8px; font: inherit; cursor: pointer; }
 .schedule-modal .schedule-close { flex-shrink: 0; border: 0; padding: 10px; }
 .schedule-modal button:disabled { opacity: .5; cursor: default; }

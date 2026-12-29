@@ -66,7 +66,7 @@ h4 {
 }
 
 .director-card {
-  border-radius: 30px 30px 18px 52px;
+  border-radius: var(--r-lg);
 }
 
 .director-photo {
@@ -179,7 +179,7 @@ h4 {
 .cineclub-top-film-item,
 .cineclub-visti-rating-row {
   border-color: var(--border-1);
-  border-radius: 15px 26px 15px 26px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.03);
 }
 
@@ -270,7 +270,7 @@ h4 {
 
 .cineclub-visti-modal {
   border-color: var(--border-2);
-  border-radius: 30px 62px 30px 62px;
+  border-radius: var(--r-lg);
   background: rgba(5, 19, 23, 0.97);
 }
 
@@ -317,7 +317,7 @@ h4 {
 .auth-gate-content {
   width: min(490px, calc(100vw - 32px));
   border-color: var(--border-2);
-  border-radius: 34px 68px 34px 68px;
+  border-radius: var(--r-lg);
   background: rgba(4, 17, 21, 0.84);
   box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
 }
@@ -329,18 +329,18 @@ h4 {
 
 .auth-gate-tabs {
   border-color: var(--border-1);
-  border-radius: 16px 28px 16px 28px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.035);
 }
 
 .auth-tab {
-  border-radius: 12px 24px 12px 24px;
+  border-radius: var(--r-sm);
 }
 
 .confirm-email-card {
   padding: 28px;
   border: 1px solid var(--border-1);
-  border-radius: 24px 44px 24px 44px;
+  border-radius: var(--r-lg);
   background: rgba(var(--accent-soft-rgb), 0.035);
 }
 
@@ -349,7 +349,7 @@ h4 {
   max-width: none;
   padding: 38px;
   border: 1px solid var(--border-2);
-  border-radius: 34px 66px 34px 66px;
+  border-radius: var(--r-lg);
   background: rgba(4, 17, 21, 0.9);
   box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
   color: var(--text-1);
@@ -379,7 +379,7 @@ h4 {
 
 .reset-container input {
   border: 1px solid var(--border-1);
-  border-radius: 15px 25px 15px 25px;
+  border-radius: var(--r-sm);
   background: rgba(var(--accent-soft-rgb), 0.04);
   color: var(--text-1);
 }
@@ -391,15 +391,14 @@ h4 {
 
 .reset-container .btn {
   border: 1px solid rgba(var(--accent-soft-rgb), 0.34);
-  border-radius: 15px 27px 15px 27px;
-  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+  background: var(--sand);
   color: var(--text-on-accent);
-  box-shadow: var(--glow-accent-soft);
 }
 
 .reset-container .error-message,
 .reset-container .success-message {
-  border-radius: 15px 25px 15px 25px;
+  border-radius: var(--r-sm);
 }
 
 /* ---------- Modali ---------- */
@@ -414,10 +413,8 @@ h4 {
 .random-movie-card,
 .cineclub-date-conflict-card {
   border-color: var(--border-2);
-  border-radius: 30px 64px 30px 64px;
-  background:
-    linear-gradient(145deg, rgba(11, 34, 39, 0.96), rgba(3, 14, 18, 0.98)),
-    var(--bg-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
   box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
 }
 
@@ -456,7 +453,7 @@ h4 {
 .view-rating-content,
 .auth-modal-content,
 .bug-report-content {
-  border-radius: 28px 58px 28px 58px;
+  border-radius: var(--r-lg);
 }
 
 .watched-form-header,
@@ -470,7 +467,7 @@ h4 {
 .view-rating-poster,
 .director-modal-photo img {
   border: 1px solid var(--border-1);
-  border-radius: 20px 20px 14px 34px;
+  border-radius: var(--r-md);
 }
 
 .rating-display,
@@ -478,7 +475,7 @@ h4 {
 .cineclub-conflict-dates,
 .comment-section {
   border-color: var(--border-1);
-  border-radius: 17px 28px 17px 28px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.04);
 }
 
@@ -496,7 +493,7 @@ input[type='range']::-webkit-slider-thumb {
   inset: 18px;
   z-index: -1;
   border: 1px solid rgba(var(--accent-soft-rgb), 0.06);
-  border-radius: 24px 54px 24px 54px;
+  border-radius: var(--r-lg);
   content: '';
   pointer-events: none;
 }
@@ -506,7 +503,7 @@ input[type='range']::-webkit-slider-thumb {
 }
 
 .random-movie-poster {
-  border-radius: 26px 26px 17px 44px;
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-3), 0 0 68px rgba(var(--accent-rgb), 0.18);
 }
 
@@ -514,7 +511,7 @@ input[type='range']::-webkit-slider-thumb {
 
 .notification {
   border-color: var(--border-2);
-  border-radius: 17px 29px 17px 29px;
+  border-radius: var(--r-md);
   background: rgba(3, 16, 20, 0.96);
 }
 
@@ -524,7 +521,7 @@ input[type='range']::-webkit-slider-thumb {
 .cineclub-da-vedere-empty,
 .cineclub-utenti-empty {
   border: 1px dashed var(--border-2);
-  border-radius: 26px 48px 26px 48px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.025);
 }
 
@@ -547,7 +544,7 @@ input[type='range']::-webkit-slider-thumb {
 .movie-card.skeleton,
 .director-card-skeleton {
   border: 1px solid var(--border-1);
-  border-radius: 28px 28px 18px 44px;
+  border-radius: var(--r-lg);
   background: var(--bg-2);
 }
 
@@ -676,7 +673,7 @@ input[type='range']::-webkit-slider-thumb {
   .modal-content,
   .random-movie-card {
     max-height: 94vh;
-    border-radius: 24px 42px 24px 42px;
+    border-radius: var(--r-lg);
   }
 
   .random-close-btn {

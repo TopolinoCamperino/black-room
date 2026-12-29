@@ -61,7 +61,7 @@ onBeforeUnmount(() => {
     width: min(100%, 460px);
     padding: clamp(24px, 6vw, 40px);
     border: 1px solid var(--border-2);
-    border-radius: 18px 36px 18px 36px;
+    border-radius: var(--r-lg);
     background: var(--bg-2);
     color: var(--text-1);
     box-shadow: var(--shadow-3);
@@ -114,6 +114,6 @@ onBeforeUnmount(() => {
 
 @media (max-width: 480px) {
     .email-confirmation-overlay { padding: 16px; }
-    .email-confirmation-dialog { border-radius: 14px 28px 14px 28px; }
+    .email-confirmation-dialog { border-radius: var(--r-lg); }
 }
 </style>

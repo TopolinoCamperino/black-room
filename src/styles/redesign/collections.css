@@ -5,9 +5,8 @@
 .personal-movie-list-page .collection-main { min-width: 0; }
 .personal-movie-list-page .collection-page-header { flex-direction: column; align-items: stretch; gap: 24px; margin: 0 0 16px; }
 .personal-movie-list-page .collection-heading { min-width: 0; }
-.personal-movie-list-page .collection-heading h2 { display: block; margin: 0 0 3px; padding: 0; color: var(--sand-ivory); font: 800 48px/1.1 var(--font-body); letter-spacing: -.025em; }
-.personal-movie-list-page .collection-heading h2::before { display: none; }
-.personal-movie-list-page .collection-description { margin: 0; color: var(--text-2); font: 600 18px/1.45 var(--font-body); }
+.personal-movie-list-page .collection-heading h2 { display: block; margin: 0 0 4px; }
+.personal-movie-list-page .collection-description { margin: 0; color: var(--text-2); font: 600 16px/1.45 var(--font-body); }
 .personal-movie-list-page .collection-toolbar { display: flex; flex-wrap: nowrap; gap: 12px; width: 100%; }
 .personal-movie-list-page .list-search-container { flex: 1; min-width: 160px; }
 .personal-movie-list-page .list-search-container > i { left: 14px; font-size: 17px; color: var(--text-2); }
@@ -163,8 +162,6 @@
   .personal-movie-list-page .collection-table thead { position: sticky; top: 0; z-index: var(--z-base); background: var(--bg-1); }
 }
 @media (max-width: 720px) {
-  .personal-movie-list-page .collection-heading h2 { font-size: 36px; }
-  .personal-movie-list-page .collection-description { font-size: 16px; }
   .personal-movie-list-page .collection-toolbar { flex-wrap: wrap; }
   .personal-movie-list-page .list-search-container { flex-basis: 100%; }
   .personal-movie-list-page .collection-sort { flex: 1; }

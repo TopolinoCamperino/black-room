@@ -1,13 +1,7 @@
 /* Sala editoriale: shell condivisa e scoperta. I contratti legacy restano attivi. */
 :root {
-  --font-display: var(--font-body);
-  --font-editorial: 'Newsreader', Georgia, serif;
   --header-h: 76px;
   --content-pad: 32px;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 24px;
   --dur-2: 180ms;
 }
 
@@ -69,13 +63,12 @@ body::before, body::after { display: none; }
 .home-spotlight-image { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 72% 40%; }
 .home-spotlight-slide::before { position: absolute; inset: 0; z-index: -1; content: ''; background: linear-gradient(90deg, rgba(2,10,13,.99) 0%, rgba(2,10,13,.92) 34%, rgba(2,10,13,.35) 75%, rgba(2,10,13,.12)); }
 .home-spotlight-content { max-width: 660px; padding: 26px 30px; }
-.home-spotlight h1 { margin: 0 0 10px; font-family: var(--font-editorial); font-size: 44px; font-weight: 400; line-height: 1.2; letter-spacing: -.025em; color: var(--sand-ivory); }
-.home-spotlight h2 { font-family: var(--font-body); font-size: 25px; font-weight: 800; line-height: 1.3; margin: 0 0 8px; overflow-wrap: anywhere; }
+.home-spotlight h1 { margin: 0 0 8px; font: 800 15px/1.3 var(--font-body); letter-spacing: 0; color: var(--sand); }
+.home-spotlight h2 { font: var(--title-page); margin: 0 0 10px; color: var(--sand-ivory); overflow-wrap: anywhere; }
 .home-spotlight-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-2); font-size: 14px; }
 .home-spotlight-meta strong { color: var(--amber); }
 .home-spotlight-actions { display: flex; margin-top: 20px; }
-.home-spotlight-actions .btn-primary { min-height: 44px; padding: 10px 18px; border-radius: 8px; font-family: var(--font-body); font-size: 15px; font-weight: 800; box-shadow: none; }
-.home-spotlight-actions .btn-primary { background: var(--sand); color: var(--text-on-accent); }
+.home-spotlight-actions .btn-primary { min-height: 44px; padding: 10px 18px; font-size: 15px; font-weight: 800; }
 .spotlight-save:disabled { opacity: .75; }
 #hero-spotlight[hidden] { display: none; }
 #app .home-tabs { display: flex; width: 100%; gap: 24px; padding: 0; margin: 24px 0; border: 0; border-bottom: 1px solid var(--border-2); border-radius: 0; background: transparent; box-shadow: none; overflow-x: auto; }
@@ -107,7 +100,7 @@ body::before, body::after { display: none; }
 /* Anche il club conserva l'accesso alle destinazioni della raccolta. */
 #app .cineclub-navigation { margin-top: 0; position: static; }
 #app .cineclub-page-header { text-align: left; }
-#app .cineclub-page-header h1 { justify-content: flex-start; font-family: var(--font-editorial); font-weight: 400; font-size: 42px; }
+#app .cineclub-page-header h1 { justify-content: flex-start; font: var(--title-page); }
 #app .cineclub-dashboard-header { padding: 12px 0 20px; }
 #app .cineclub-propose-button { background: var(--sand); color: var(--text-on-accent); border: 0; border-radius: 8px; }
 #app .cineclub-section-header h2 { font-family: var(--font-body); font-size: 24px; }
@@ -140,15 +133,12 @@ body::before, body::after { display: none; }
   .home-spotlight { min-height: 244px; margin-top: 16px; }
   .home-spotlight-slide::before { background: linear-gradient(90deg,rgba(2,10,13,.98),rgba(2,10,13,.72)); }
   .home-spotlight-content { padding: 20px; }
-  .home-spotlight h1 { font-size: 28px; }
-  .home-spotlight h2 { font-size: 22px; }
   .home-spotlight-actions .btn-primary { padding-inline: 12px; font-size: 14px; }
   #app .home-tabs { gap: 20px; margin-block: 18px; }
   #app .section-header { flex-direction: column; align-items: stretch; gap: 12px; }
   #app .section-header h2 { font-size: 22px; }
   #app .home-filter { width: min(100%, 300px); }
   :is(#app .movie-grid, .movie-grid.person-movies) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 16px; }
-  #app .cineclub-page-header h1 { font-size: 32px; }
 }
 @media (max-width:520px) {
   #app .header:has(.search-container.expandable-search--open) .shell-brand { display: none; }
@@ -157,14 +147,12 @@ body::before, body::after { display: none; }
   #app *,#app *::before,#app *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 }
 
-/* Pagine operative: la stessa gerarchia editoriale della raccolta. */
-#app :is(.statistics-page-header,.friendlist-page-header) h2 { font: 400 32px/1.2 var(--font-editorial); padding-left: 0; }
-#app :is(.statistics-page-header,.friendlist-page-header) h2::before { display: none; }
+/* Pagine operative. */
 #app .stats-card:hover { box-shadow: none; }
 
 /* Il form di visione conserva i colori semantici della scheda film. */
-#watched-form-save { background: var(--status-watched); border-color: var(--status-watched-border); color: var(--bg-1); box-shadow: none; }
-#watched-form-save:hover, #watched-form-save:focus-visible { background: var(--status-watched-text); box-shadow: none; }
+#watched-form-save { background: var(--status-watched); border-color: var(--status-watched-border); color: var(--bg-1); }
+#watched-form-save:hover, #watched-form-save:focus-visible { background: var(--status-watched-text); }
 #watched-form-modal .cineclub-watched-toggle-row { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); }
 #watched-form-modal .cineclub-toggle-input:checked + .cineclub-toggle-slider { background: var(--action-club-border); }
 #watched-form-modal .cineclub-toggle-input:checked + .cineclub-toggle-slider::before { background: var(--action-club-text); }

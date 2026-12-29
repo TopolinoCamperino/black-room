@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .cineclub-picker-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .72); }
 .cineclub-picker { width: min(100%, 440px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: 24px; color: var(--text-1); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
-.cineclub-picker h2 { margin: 0 0 8px; font: 500 1.6rem/1.2 'Newsreader', Georgia, serif; }
+.cineclub-picker h2 { margin: 0 0 8px; font: var(--title-dialog); }
 .cineclub-picker p { color: var(--text-secondary); line-height: 1.5; }
 .cineclub-picker label { display: grid; gap: 8px; font-weight: 700; }
 .cineclub-picker select { width: 100%; min-width: 0; padding: 10px 12px; color: inherit; background: var(--bg-2); border: 1px solid var(--border-color); border-radius: 8px; font: inherit; }
