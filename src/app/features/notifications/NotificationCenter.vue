@@ -174,6 +174,7 @@ async function openNotification(notification: AppNotification): Promise<void> {
     const userId = session.userId;
     await markRead(notification);
     if (requestGeneration !== generation || !authenticated.value || session.userId !== userId) return;
+    if (notification.kind === 'club_screening_rating_request') closePanel();
     await props.onOpen(notification);
     if (requestGeneration !== generation || !authenticated.value || session.userId !== userId) return;
     closePanel();
@@ -235,7 +236,14 @@ function onOutside(event: PointerEvent): void {
     if (isOpen.value && !root.value?.contains(event.target as Node)) closePanel(false);
 }
 function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && isOpen.value) { event.stopPropagation(); closePanel(); }
+    if (event.key !== 'Escape' || !isOpen.value) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closePanel();
+}
+function disableLeavingPanel(element: Element): void {
+    (element as HTMLElement).inert = true;
+    element.setAttribute('aria-hidden', 'true');
 }
 function updateVisibility(): void { visible.value = document.visibilityState !== 'hidden'; if (visible.value) void load(true, true); }
 function updateOnline(): void { online.value = navigator.onLine !== false; if (online.value) void load(true, true); }
@@ -287,6 +295,7 @@ function eventTitle(kind: NotificationKind): string {
         club_screening_invite: ['notifications.clubScreeningInvite', '{{actor}} ti ha invitato a vedere {{movie}} con {{club}}'],
         club_screening_updated: ['notifications.clubScreeningUpdated', '{{actor}} ha aggiornato la visione di {{movie}} in {{club}}'],
         club_screening_cancelled: ['notifications.clubScreeningCancelled', '{{actor}} ha annullato la visione di {{movie}} in {{club}}'],
+        club_screening_rating_request: ['notifications.clubScreeningRatingRequest', 'Hai visto {{movie}} con {{club}}. Vuoi lasciare un voto?'],
         club_screening_response: ['notifications.clubScreeningResponse', '{{actor}} per {{movie}} in {{club}}: {{response}}']
     };
     return t(titles[kind][0], titles[kind][1]);
@@ -306,6 +315,7 @@ const eventTitleKeys: Record<NotificationKind, string> = {
     club_member_joined: 'notifications.clubMemberJoined', club_proposal: 'notifications.clubProposal',
     club_watched: 'notifications.clubWatched', club_review: 'notifications.clubReview',
     club_screening_invite: 'notifications.clubScreeningInvite', club_screening_updated: 'notifications.clubScreeningUpdated',
+    club_screening_rating_request: 'notifications.clubScreeningRatingRequest',
     club_screening_cancelled: 'notifications.clubScreeningCancelled', club_screening_response: 'notifications.clubScreeningResponse'
 };
 function relativeDate(value: string): string {
@@ -317,7 +327,10 @@ function relativeDate(value: string): string {
     try { return new Intl.RelativeTimeFormat(language.value === 'en' ? 'en' : 'it', { numeric: 'auto' }).format(Math.round(seconds / size), unit); }
     catch { return date.toLocaleDateString(language.value === 'en' ? 'en-GB' : 'it-IT'); }
 }
-function kindIcon(kind: NotificationKind): string { return kind.startsWith('club_screening_') ? 'fa-calendar-days' : kind.startsWith('club_') ? 'fa-users' : 'fa-user-group'; }
+function kindIcon(kind: NotificationKind): string {
+    if (kind === 'club_screening_rating_request') return 'fa-star';
+    return kind.startsWith('club_screening_') ? 'fa-calendar-days' : kind.startsWith('club_') ? 'fa-users' : 'fa-user-group';
+}
 function kindLabel(kind: NotificationKind): string { return kind.startsWith('club_') ? t('notifications.clubCategory', 'Club') : t('notifications.friendsCategory', 'Amicizie'); }
 </script>
 
@@ -329,94 +342,159 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
             <i class="fa-solid fa-bell" aria-hidden="true"></i>
             <span v-if="unreadCount" class="notification-center__badge" aria-hidden="true">{{ unreadLabel }}</span>
         </button>
-        <section v-if="isOpen" ref="panel" class="notification-center__panel" role="dialog" tabindex="-1"
-            :aria-label="t('notifications.title', 'Notifiche')" aria-modal="false">
-            <header class="notification-center__header">
-                <div><h2>{{ t('notifications.title', 'Notifiche') }}</h2><p>{{ t('notifications.unreadCount', `${unreadCount} non lette`, { count: unreadCount }) }}</p></div>
-                <button class="notification-center__close" type="button" :aria-label="t('notifications.close', 'Chiudi notifiche')" @click="closePanel()"><i class="fa-solid fa-times" aria-hidden="true"></i></button>
-            </header>
-            <div class="notification-center__toolbar">
-                <div class="notification-center__filters" role="tablist" :aria-label="t('notifications.filter', 'Filtra notifiche')">
-                    <button type="button" role="tab" :aria-selected="filter === 'all'" :class="{ active: filter === 'all' }" @click="setFilter('all')">{{ t('notifications.all', 'Tutte') }}</button>
-                    <button type="button" role="tab" :aria-selected="filter === 'unread'" :class="{ active: filter === 'unread' }" @click="setFilter('unread')">{{ t('notifications.unreadOnly', 'Non lette') }}</button>
-                </div>
-                <div class="notification-center__toolbar-actions">
-                    <button class="notification-center__refresh" type="button" :aria-label="t('notifications.refresh', 'Aggiorna')" :title="t('notifications.refresh', 'Aggiorna')" @click="load()"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
-                    <button class="notification-center__mark-all" type="button" :disabled="!unreadCount || markingAll" @click="markAllRead">{{ t('notifications.markAllRead', 'Segna tutte come lette') }}</button>
-                </div>
-            </div>
-            <div class="notification-center__feed" role="feed" :aria-busy="loading || loadingMore">
-                <div v-if="loading && !rows.length" class="notification-center__state" role="status">{{ t('notifications.loading', 'Caricamento notifiche…') }}</div>
-                <div v-else-if="error && !rows.length" class="notification-center__state notification-center__state--error" role="alert">
-                    <span>{{ t('notifications.loadError', 'Impossibile caricare le notifiche.') }}</span>
-                    <button type="button" @click="load()">{{ t('notifications.retry', 'Riprova') }}</button>
-                </div>
-                <div v-else-if="!rows.length" class="notification-center__state">{{ t('notifications.empty', 'Non ci sono notifiche da mostrare.') }}</div>
-                <article v-for="item in rows" :key="item.id" class="notification-center__item" :class="{ 'is-unread': !item.readAt, 'is-club': item.kind.startsWith('club_') }">
-                    <button class="notification-center__item-open" type="button" @click="openNotification(item)">
-                        <span class="notification-center__icon" aria-hidden="true"><i :class="['fa-solid', kindIcon(item.kind)]"></i></span>
-                        <span class="notification-center__copy"><span class="notification-center__category">{{ kindLabel(item.kind) }}</span><span class="notification-center__message">{{ eventDescription(item) }}</span><time :datetime="item.createdAt">{{ relativeDate(item.createdAt) }}</time></span>
-                        <span v-if="!item.readAt" class="notification-center__unread-dot" :aria-label="t('notifications.unread', 'Non letta')"></span>
-                    </button>
-                    <div v-if="actionErrors.has(item.id)" class="notification-center__action-error" role="alert">
-                        {{ t('notifications.markReadError', 'Impossibile segnare come letta.') }}
-                        <button type="button" :disabled="actionPending.has(item.id)" @click.stop="markRead(item, true)">{{ t('notifications.retry', 'Riprova') }}</button>
+        <Transition name="anchored-popover" @before-leave="disableLeavingPanel">
+            <section v-if="isOpen" ref="panel" class="notification-center__panel anchored-popover" role="dialog" tabindex="-1"
+                :aria-label="t('notifications.title', 'Notifiche')" aria-modal="false">
+                <header class="notification-center__header">
+                    <div><h2>{{ t('notifications.title', 'Notifiche') }}</h2><p>{{ t('notifications.unreadCount', `${unreadCount} non lette`, { count: unreadCount }) }}</p></div>
+                    <button class="notification-center__close" type="button" :aria-label="t('notifications.close', 'Chiudi notifiche')" @click="closePanel()"><i class="fa-solid fa-times" aria-hidden="true"></i></button>
+                </header>
+                <div class="notification-center__toolbar">
+                    <div class="notification-center__filters" role="tablist" :aria-label="t('notifications.filter', 'Filtra notifiche')">
+                        <button type="button" role="tab" :aria-selected="filter === 'all'" :class="{ active: filter === 'all' }" @click="setFilter('all')">{{ t('notifications.all', 'Tutte') }}</button>
+                        <button type="button" role="tab" :aria-selected="filter === 'unread'" :class="{ active: filter === 'unread' }" @click="setFilter('unread')">{{ t('notifications.unreadOnly', 'Non lette') }}</button>
                     </div>
-                    <button v-if="!item.readAt" class="notification-center__mark-read" type="button" :disabled="actionPending.has(item.id)" :aria-label="t(actionErrors.has(item.id) ? 'notifications.retryMarkRead' : 'notifications.markRead', actionErrors.has(item.id) ? 'Riprova a segnare come letta' : 'Segna come letta')" :title="t(actionErrors.has(item.id) ? 'notifications.retryMarkRead' : 'notifications.markRead', actionErrors.has(item.id) ? 'Riprova a segnare come letta' : 'Segna come letta')" @click.stop="markRead(item, true)"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                </article>
-                <div v-if="error && rows.length" class="notification-center__inline-error" role="alert">{{ t('notifications.loadError', 'Impossibile caricare le notifiche.') }} <button type="button" @click="load()">{{ t('notifications.retry', 'Riprova') }}</button></div>
-                <button v-if="nextBeforeId !== null" class="notification-center__load-more" type="button" :disabled="loadingMore" @click="load(false)">{{ loadingMore ? t('notifications.loading', 'Caricamento notifiche…') : t('notifications.loadMore', 'Carica altre') }}</button>
-            </div>
-        </section>
+                    <div class="notification-center__toolbar-actions">
+                        <button class="notification-center__refresh" type="button" :aria-label="t('notifications.refresh', 'Aggiorna')" :title="t('notifications.refresh', 'Aggiorna')" @click="load()"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+                        <button class="notification-center__mark-all" type="button" :disabled="!unreadCount || markingAll" @click="markAllRead">{{ t('notifications.markAllRead', 'Segna tutte come lette') }}</button>
+                    </div>
+                </div>
+                <div class="notification-center__feed anchored-popover__body" role="feed" :aria-busy="loading || loadingMore">
+                    <div v-if="loading && !rows.length" class="notification-center__state" role="status">{{ t('notifications.loading', 'Caricamento notifiche…') }}</div>
+                    <div v-else-if="error && !rows.length" class="notification-center__state notification-center__state--error" role="alert">
+                        <span>{{ t('notifications.loadError', 'Impossibile caricare le notifiche.') }}</span>
+                        <button type="button" @click="load()">{{ t('notifications.retry', 'Riprova') }}</button>
+                    </div>
+                    <div v-else-if="!rows.length" class="notification-center__state">{{ t('notifications.empty', 'Non ci sono notifiche da mostrare.') }}</div>
+                    <article v-for="item in rows" :key="item.id" class="notification-center__item" :class="{ 'is-unread': !item.readAt, 'is-club': item.kind.startsWith('club_') }">
+                        <button class="notification-center__item-open" type="button" @click="openNotification(item)">
+                            <span class="notification-center__icon" aria-hidden="true"><i :class="['fa-solid', kindIcon(item.kind)]"></i></span>
+                            <span class="notification-center__copy"><span class="notification-center__category">{{ kindLabel(item.kind) }}</span><span class="notification-center__message">{{ eventDescription(item) }}</span><time :datetime="item.createdAt">{{ relativeDate(item.createdAt) }}</time></span>
+                            <span v-if="!item.readAt" class="notification-center__unread-dot" :aria-label="t('notifications.unread', 'Non letta')"></span>
+                        </button>
+                        <div v-if="actionErrors.has(item.id)" class="notification-center__action-error" role="alert">
+                            {{ t('notifications.markReadError', 'Impossibile segnare come letta.') }}
+                            <button type="button" :disabled="actionPending.has(item.id)" @click.stop="markRead(item, true)">{{ t('notifications.retry', 'Riprova') }}</button>
+                        </div>
+                        <button v-if="!item.readAt" class="notification-center__mark-read" type="button" :disabled="actionPending.has(item.id)" :aria-label="t(actionErrors.has(item.id) ? 'notifications.retryMarkRead' : 'notifications.markRead', actionErrors.has(item.id) ? 'Riprova a segnare come letta' : 'Segna come letta')" :title="t(actionErrors.has(item.id) ? 'notifications.retryMarkRead' : 'notifications.markRead', actionErrors.has(item.id) ? 'Riprova a segnare come letta' : 'Segna come letta')" @click.stop="markRead(item, true)"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                    </article>
+                    <div v-if="error && rows.length" class="notification-center__inline-error" role="alert">{{ t('notifications.loadError', 'Impossibile caricare le notifiche.') }} <button type="button" @click="load()">{{ t('notifications.retry', 'Riprova') }}</button></div>
+                    <button v-if="nextBeforeId !== null" class="notification-center__load-more" type="button" :disabled="loadingMore" @click="load(false)">{{ loadingMore ? t('notifications.loading', 'Caricamento notifiche…') : t('notifications.loadMore', 'Carica altre') }}</button>
+                </div>
+            </section>
+        </Transition>
     </div>
 </template>
 
 <style scoped>
-.notification-center { position: relative; display: inline-flex; align-items: center; color: #f2eee5; }
-.notification-center button { font: inherit; color: inherit; }
-.notification-center__trigger { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #f2eee5; cursor: pointer; font-size: 18px; transition: background-color 140ms ease, color 140ms ease; }
-.notification-center__trigger:hover { background: #253634; color: #f6d4a1; }
-.notification-center__trigger:focus-visible, .notification-center button:focus-visible { outline: 2px solid #e5b876; outline-offset: 2px; }
-.notification-center__badge { position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border: 2px solid #172321; border-radius: 999px; background: #b87d54; color: #fffaf2; font: 700 10px/1 system-ui, sans-serif; }
-.notification-center__panel { position: absolute; z-index: var(--z-dropdown, 50); top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; width: min(420px, calc(100vw - 24px)); max-height: min(640px, calc(100dvh - 190px)); overflow: hidden; border: 1px solid #3a4c47; border-radius: 8px; background: #172321; color: #eee9de; box-shadow: 0 18px 50px #0008; }
-.notification-center__header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 18px 14px; border-bottom: 1px solid #30413c; }
-.notification-center__header h2 { margin: 0; color: #f3eee4; font-size: 18px; font-weight: 700; letter-spacing: .01em; }
-.notification-center__header p { margin: 4px 0 0; color: #b5b8ae; font-size: 12px; }
-.notification-center__close { width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; cursor: pointer; font-size: 28px !important; font-weight: 300 !important; line-height: 1; color: #c5c8bf !important; }
-.notification-center__close:hover { color: #fff !important; }
-.notification-center__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #30413c; }
-.notification-center__filters { display: flex; gap: 4px; }
-.notification-center__filters button { min-height: 34px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: #b9beb4; cursor: pointer; font-size: 12px; }
-.notification-center__filters button.active { background: #2b3c37; color: #f6d4a1; }
-.notification-center__toolbar-actions { display: flex; align-items: center; gap: 8px; }
-.notification-center__refresh { display: grid; flex: 0 0 34px; height: 34px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #b9beb4; cursor: pointer; }
-.notification-center__refresh:hover { background: #2b3c37; color: #f6d4a1; }
-.notification-center__mark-all { padding: 6px 0 6px 6px; border: 0; background: transparent; color: #e5bd88 !important; cursor: pointer; font-size: 11px !important; text-align: right; }
+.notification-center { position: relative; display: inline-flex; align-items: center; color: var(--text-1); }
+.notification-center button { font-family: inherit; }
+.notification-center__trigger, .notification-center__close, .notification-center__refresh, .notification-center__mark-read {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-sm);
+    color: var(--text-2);
+    cursor: pointer;
+}
+.notification-center__trigger { position: relative; color: var(--sand-ivory); font-size: 18px; }
+.notification-center button:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
+.notification-center__trigger:is(:hover, [aria-expanded="true"]),
+.notification-center__close:hover, .notification-center__refresh:hover, .notification-center__mark-read:hover {
+    background: var(--bg-3);
+    color: var(--sand-ivory);
+}
+.notification-center__badge {
+    position: absolute;
+    inset: 2px 0 auto auto;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding-inline: 4px;
+    border: 2px solid var(--bg-1);
+    border-radius: var(--r-pill);
+    background: var(--sand);
+    color: var(--text-on-accent);
+    font: 900 11px/1 var(--font-body);
+}
+.notification-center__panel {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    inset: calc(100% + 10px) 0 auto auto;
+    display: flex;
+    flex-direction: column;
+    width: min(420px, calc(100vw - 24px));
+    max-height: min(640px, calc(100dvh - var(--header-h) - 26px));
+    overflow: hidden;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-lg);
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(20px);
+    color: var(--text-1);
+    box-shadow: var(--shadow-3);
+}
+.notification-center__panel:focus { outline: none; }
+.notification-center__header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 16px 10px 20px; }
+.notification-center__header h2 { margin: 0; color: var(--sand-ivory); font: 800 21px/1.2 var(--font-body); }
+.notification-center__header p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
+.notification-center__close { margin: -5px -4px 0 0; font-size: 16px; }
+.notification-center__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 0 12px 10px; }
+.notification-center__filters {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-pill);
+    background: var(--bg-1);
+}
+.notification-center__filters button {
+    min-height: 34px;
+    padding-inline: 10px;
+    border-radius: var(--r-pill);
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+}
+.notification-center__filters button.active { background: var(--sand); color: var(--text-on-accent); }
+.notification-center__filters button:not(.active):hover { background: var(--bg-3); }
+.notification-center__toolbar-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.notification-center__mark-all { min-height: 44px; padding-inline: 4px; color: var(--sand-soft); cursor: pointer; font-size: 12px; text-align: start; }
 .notification-center__mark-all:disabled { opacity: .45; cursor: default; }
-.notification-center__feed { min-height: 90px; overflow: auto; overscroll-behavior: contain; }
-.notification-center__state { display: grid; place-items: center; gap: 10px; min-height: 110px; padding: 22px; color: #b9beb4; font-size: 13px; text-align: center; }
-.notification-center__state--error, .notification-center__inline-error { color: #e8b7a4; }
-.notification-center__state button, .notification-center__inline-error button { border: 0; background: transparent; color: #e5bd88; cursor: pointer; text-decoration: underline; }
-.notification-center__item { position: relative; border-bottom: 1px solid #2d3b37; }
-.notification-center__item.is-unread { background: #1c2a27; }
-.notification-center__item-open { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 78px; padding: 13px 48px 13px 15px; border: 0; background: transparent; text-align: left; cursor: pointer; }
-.notification-center__item-open:hover { background: #22332e; }
-.notification-center__icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 8px; background: #384039; color: #e3c397; font-size: 13px; }
-.notification-center__item.is-club .notification-center__icon { background: #42364c; color: #d3b2ed; }
+.notification-center__feed { min-height: 90px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--border-1); padding: 6px 8px 8px; }
+.notification-center__state { display: grid; place-items: center; gap: 10px; min-height: 110px; padding: 22px; color: var(--text-2); font-size: 13px; text-align: center; }
+.notification-center__state--error, .notification-center__inline-error, .notification-center__action-error { color: var(--danger-soft, var(--danger)); }
+.notification-center__state button, .notification-center__inline-error button, .notification-center__action-error button { color: var(--sand-soft); cursor: pointer; text-decoration: underline; }
+.notification-center__item { position: relative; margin-block: 2px; border-radius: var(--r-sm); }
+.notification-center__item.is-unread { background: rgba(var(--sand-rgb), .07); }
+.notification-center__item-open { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 76px; padding: 12px 52px 12px 12px; border-radius: inherit; text-align: start; cursor: pointer; }
+.notification-center__item-open:hover { background: var(--bg-3); }
+.notification-center__icon {
+    display: grid;
+    flex: 0 0 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-sm);
+    background: var(--bg-3);
+    color: var(--sand-soft);
+    font-size: 14px;
+}
+.notification-center__item.is-club .notification-center__icon { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); }
 .notification-center__copy { display: grid; min-width: 0; gap: 3px; }
-.notification-center__category { color: #c5a57c; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.notification-center__item.is-club .notification-center__category { color: #c9a5e8; }
-.notification-center__message { color: #f0eee7; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.notification-center__copy time { color: #9da69b; font-size: 11px; }
-.notification-center__unread-dot { position: absolute; top: 50%; right: 18px; width: 7px; height: 7px; transform: translateY(-50%); border-radius: 50%; background: #8bb5d7; }
-.notification-center__mark-read { position: absolute; top: 50%; right: 3px; display: grid; width: 44px; height: 44px; place-items: center; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: #aeb9ad; cursor: pointer; }
-.notification-center__mark-read:hover { background: #30413c; color: #f4ddb8; }
+.notification-center__category { color: var(--sand-soft); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.notification-center__message { color: var(--text-1); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.notification-center__copy time { color: var(--text-3); font-size: 11px; }
+.notification-center__unread-dot { position: absolute; top: 11px; right: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--sand); }
+.notification-center__mark-read { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); }
 .notification-center__mark-read:disabled { opacity: .5; }
-.notification-center__load-more { display: block; width: 100%; min-height: 44px; border: 0; background: transparent; color: #e5bd88 !important; cursor: pointer; font-size: 12px !important; }
+.notification-center__load-more { display: block; width: 100%; min-height: 44px; color: var(--sand-soft); cursor: pointer; font-size: 12px; }
 .notification-center__load-more:disabled { opacity: .6; cursor: wait; }
 .notification-center__inline-error { padding: 12px 16px; font-size: 12px; text-align: center; }
-.notification-center__action-error { display: flex; align-items: center; gap: 4px; padding: 0 16px 9px 61px; color: #e8b7a4; font-size: 11px; }
-.notification-center__action-error button { border: 0; background: transparent; color: #e5bd88; cursor: pointer; text-decoration: underline; }
-@media (max-width: 520px) { .notification-center__panel { position: fixed; top: max(8px, env(safe-area-inset-top)); right: 12px; width: calc(100vw - 24px); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
-@media (prefers-reduced-motion: reduce) { .notification-center__trigger { transition: none; } }
+.notification-center__action-error { display: flex; align-items: center; gap: 4px; padding: 0 16px 9px 60px; font-size: 11px; }
+@media (max-width: 680px) {
+    .notification-center__panel { position: fixed; inset: calc(var(--header-h) + 6px) 12px auto; width: auto; max-height: calc(100dvh - var(--header-h) - 18px - env(safe-area-inset-bottom)); }
+}
 </style>

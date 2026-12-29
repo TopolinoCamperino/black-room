@@ -41,12 +41,12 @@ function authService(overrides: Partial<AuthFeatureService> = {}): AuthFeatureSe
     };
 }
 
-function profileSource() {
+function profileSource(coverId?: string) {
     return {
         get: vi.fn().mockResolvedValue({
             display_name: 'Profilo remoto',
             avatar_data: 'data:image/png;base64,avatar',
-            privacy_settings: { public_lists: false, show_movie_details: true }
+            privacy_settings: { public_lists: false, show_movie_details: true, cover_id: coverId }
         }),
         update: vi.fn().mockImplementation(async changes => ({ ...changes })),
         updateAvatar: vi.fn().mockResolvedValue({ success: true }),
@@ -176,8 +176,9 @@ describe('feature Vue autenticazione e profilo', () => {
         useSessionStore(pinia).setSession(true, 'user-1');
         const profiles = profileSource();
         const onOpenProfile = vi.fn();
+        const onReportIssue = vi.fn();
         const wrapper = mount(AuthMenu, {
-            props: { onOpenProfile, onShowLogin: vi.fn() },
+            props: { onOpenProfile, onReportIssue, onShowLogin: vi.fn() },
             global: { plugins: [pinia], provide: {
                 [AUTH_FEATURE_SERVICE as symbol]: authService(),
                 [AUTH_PROFILE_DATA_SOURCE as symbol]: profiles,
@@ -191,14 +192,20 @@ describe('feature Vue autenticazione e profilo', () => {
         expect(wrapper.get('#header-user-avatar').attributes('src')).toContain('data:image/png');
         await wrapper.get('#user-menu-btn').trigger('click');
         expect(wrapper.get('#user-menu-content').classes()).toContain('active');
+        expect(wrapper.findAll('[role="menuitem"]').map(item => item.attributes('id')))
+            .toEqual(['user-profile', 'bug-report-btn', 'user-logout']);
         await wrapper.get('#user-profile').trigger('click');
         expect(onOpenProfile).toHaveBeenCalledOnce();
+        await wrapper.get('#user-menu-btn').trigger('click');
+        await wrapper.get('#bug-report-btn').trigger('click');
+        expect(onReportIssue).toHaveBeenCalledOnce();
+        expect(wrapper.get('#user-menu-btn').attributes('aria-expanded')).toBe('false');
     });
 
     it('carica e aggiorna le preferenze privacy dal repository', async () => {
         const pinia = createPinia();
         useSessionStore(pinia).setSession(true, 'user-1');
-        const profiles = profileSource();
+        const profiles = profileSource('orbita');
         const wrapper = mount(ProfilePage, {
             props: { onProfileChanged: vi.fn() },
             global: { plugins: [pinia], provide: {
@@ -213,6 +220,19 @@ describe('feature Vue autenticazione e profilo', () => {
         expect(wrapper.get('#profile-name').text()).toBe('Profilo remoto');
         expect((wrapper.get('#lists-visibility').element as HTMLInputElement).checked).toBe(false);
         expect((wrapper.get('#movie-details-visibility').element as HTMLInputElement).checked).toBe(true);
+
+        await wrapper.get('.cover-edit').trigger('click');
+        const options = wrapper.findAll('#cover-gallery .cover-options button');
+        expect(options).toHaveLength(26);
+        expect(options[0].attributes('aria-pressed')).toBe('true');
+        await options[1].trigger('click');
+        expect(profiles.update).not.toHaveBeenCalled();
+        await wrapper.get('.cover-actions .btn-primary').trigger('click');
+        await flushPromises();
+        expect(profiles.update).toHaveBeenCalledWith({ privacy_settings: { cover_id: 'poster-02' } });
+        expect(wrapper.find('#cover-gallery').exists()).toBe(false);
+
+        expect(wrapper.find('.poster-picker').exists()).toBe(false);
 
         await wrapper.get('#lists-visibility').setValue(true);
         await flushPromises();

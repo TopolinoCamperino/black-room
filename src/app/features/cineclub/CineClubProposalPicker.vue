@@ -11,6 +11,7 @@ const props = defineProps<{
     error: string | null;
     confirming: boolean;
     movieTitle: string;
+    likedClubIds?: string[];
 }>();
 const emit = defineEmits<{ confirm: [clubId: string]; cancel: []; retry: [] }>();
 const t = useCineClubI18n();
@@ -21,6 +22,8 @@ const availableClubs = () => props.clubs;
 
 function preferredClubId(): string {
     const clubs = availableClubs();
+    const liked = clubs.filter(club => props.likedClubIds?.includes(club.id));
+    if (liked.length) return liked.find(club => club.id === props.activeClubId)?.id ?? liked[0].id;
     if (props.activeClubId && clubs.some(club => club.id === props.activeClubId)) return props.activeClubId;
     return clubs.length === 1 ? clubs[0].id : '';
 }
@@ -70,7 +73,7 @@ onBeforeUnmount(() => {
             <label v-else for="cineclub-proposal-club">{{ t('selectClub', 'CineClub') }}
                 <select id="cineclub-proposal-club" ref="select" v-model="selectedId" :disabled="confirming">
                     <option value="" disabled>{{ t('chooseClubPlaceholder', 'Seleziona un CineClub') }}</option>
-                    <option v-for="club in clubs" :key="club.id" :value="club.id">{{ club.name }}</option>
+                    <option v-for="club in clubs" :key="club.id" :value="club.id">{{ club.name }}{{ likedClubIds?.includes(club.id) ? ' · ' + t('proposalAlreadyLiked', 'Like attivo') : '' }}</option>
                 </select>
             </label>
             <div class="cineclub-picker-actions">

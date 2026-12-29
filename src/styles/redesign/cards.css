@@ -58,15 +58,13 @@
 
 .movie-list-item,
 .director-card,
-.friend-movie-card,
-.person-movie-card {
+.friend-movie-card {
   content-visibility: auto;
 }
 
 .movie-list-item { contain-intrinsic-size: auto 150px; }
 .director-card { contain-intrinsic-size: auto 360px; }
-.friend-movie-card,
-.person-movie-card { contain-intrinsic-size: auto 300px; }
+.friend-movie-card { contain-intrinsic-size: auto 300px; }
 
 .collection-load-more {
   grid-column: 1 / -1;
@@ -122,21 +120,46 @@
   transition: border-color var(--dur-2), opacity var(--dur-2);
 }
 
-#home-page .movie-card[data-status="watched"] .movie-poster-visual {
+.person-movies .movie-card[data-status="watched"] .movie-poster-visual {
   box-shadow: var(--glow-watched);
 }
 
-#home-page .movie-card[data-status="watched"] .movie-poster-visual::after {
+.person-movies .movie-card[data-status="watched"] .movie-poster-visual::after {
   border-color: var(--status-watched);
   opacity: 1;
 }
 
-#home-page .movie-card[data-status="watchlist"] .movie-poster-visual {
+.person-movies .movie-card[data-status="watchlist"] .movie-poster-visual {
   box-shadow: var(--glow-watchlist);
 }
 
-#home-page .movie-card[data-status="watchlist"] .movie-poster-visual::after {
+.person-movies .movie-card[data-status="watchlist"] .movie-poster-visual::after {
   border-color: var(--status-watchlist);
+  opacity: 1;
+}
+
+#home-page .movie-card[data-status="watchlist"] { --poster-neon-personal: #80bdff; }
+#home-page .movie-card[data-status="watched"] { --poster-neon-personal: #79e8af; }
+#home-page .movie-card[data-cineclub-listed] { --poster-neon-club: #c79aff; }
+
+#home-page .movie-card:is([data-status="watchlist"], [data-status="watched"], [data-cineclub-listed]) {
+  --poster-neon-left: var(--poster-neon-personal, var(--poster-neon-club));
+  --poster-neon-right: var(--poster-neon-club, var(--poster-neon-personal));
+  overflow-clip-margin: 24px;
+}
+
+#home-page .movie-card:is([data-status="watchlist"], [data-status="watched"], [data-cineclub-listed]) .movie-poster {
+  box-shadow:
+    -5px 0 16px color-mix(in srgb, var(--poster-neon-left) 60%, transparent),
+    5px 0 16px color-mix(in srgb, var(--poster-neon-right) 60%, transparent);
+}
+
+#home-page .movie-card:is([data-status="watchlist"], [data-status="watched"], [data-cineclub-listed]) .movie-poster-visual::after {
+  border: 0;
+  padding: 2px;
+  background: linear-gradient(90deg, var(--poster-neon-left) 46%, var(--poster-neon-right) 54%);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
   opacity: 1;
 }
 
@@ -184,13 +207,6 @@
   color: var(--amber-soft);
 }
 .movie-rating i { color: var(--amber); font-size: 0.75rem; }
-
-/* Top Rated contiene più card delle altre sezioni: i pannelli restano opachi
-   ma non aprono un layer di backdrop blur per ogni badge e pulsante. */
-#top-rated-movies .movie-rating,
-#top-rated-movies .action-btn {
-  backdrop-filter: none;
-}
 
 /* Pulsante rimozione rapida */
 .card-remove-btn {
@@ -301,12 +317,11 @@
   --button-text: var(--action-club-text);
 }
 .action-btn.proponi-al-club-btn:hover { background: var(--action-club-hover); border-color: var(--action-club-border); color: var(--action-club-text); box-shadow: 0 6px 20px rgba(120, 98, 141, 0.2); }
-.action-btn.proponi-al-club-btn.proposto {
-  background: var(--action-club-bg);
-  border-color: var(--action-club-border);
-  color: var(--action-club-text);
-  opacity: 0.85;
-  cursor: default;
+.proponi-al-club-btn.proposto {
+  background: var(--action-club-hover);
+  border-color: var(--sand);
+  color: var(--sand-soft);
+  box-shadow: inset 0 0 0 1px var(--sand);
 }
 .action-btn:disabled { cursor: default; }
 

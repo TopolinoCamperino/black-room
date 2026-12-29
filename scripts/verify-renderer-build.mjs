@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
+import { isProfileCoverAsset, MAX_PROFILE_COVER_BYTES } from './profile-cover-budget.mjs';
 
 const projectDirectory = resolve(import.meta.dirname, '..');
 const rendererDirectory = resolve(projectDirectory, 'renderer-dist');
@@ -52,10 +53,24 @@ for (const file of requiredHostingFiles) {
 
 const forbiddenNames = new Set(['.env', 'server-logs.txt']);
 const files = walk(rendererDirectory);
-const rendererBytes = files.reduce((total, file) => total + statSync(file).size, 0);
+let rendererBytes = 0;
+let profileCoverBytes = 0;
+for (const file of files) {
+    const bytes = statSync(file).size;
+    if (isProfileCoverAsset(file)) {
+        profileCoverBytes += bytes;
+    } else {
+        rendererBytes += bytes;
+    }
+}
 if (rendererBytes > performanceBudgets.rendererBytes) {
     throw new Error(
         `Il renderer supera il budget di ${performanceBudgets.rendererBytes} byte: ${rendererBytes}.`
+    );
+}
+if (profileCoverBytes > MAX_PROFILE_COVER_BYTES) {
+    throw new Error(
+        `Le cover profilo superano il budget di ${MAX_PROFILE_COVER_BYTES} byte: ${profileCoverBytes}.`
     );
 }
 const appBundle = files.find(file => /[\\/]assets[\\/]app-[^\\/]+\.js$/i.test(file));
@@ -119,5 +134,5 @@ if (/https?:\/\/(?:localhost|127\.0\.0\.1):3000/.test(javascript)) {
 
 console.log(
     'Build renderer verificata: asset completi, nessun file vietato o server Express; ' +
-    `budget rispettati (${rendererBytes} byte totali, ${statSync(appBundle).size} byte app).`
+    `budget rispettati (${rendererBytes} byte renderer, ${profileCoverBytes} byte cover, ${statSync(appBundle).size} byte app).`
 );

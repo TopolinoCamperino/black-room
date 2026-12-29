@@ -1,5 +1,7 @@
+import { coverStyle } from '../../app/features/friends/friend-covers.ts';
 import { setSanitizedHtml } from '../utils/safe-dom.js';
 import { activateModalAccessibility, deactivateModalAccessibility } from '../utils/modal-accessibility.js';
+import { clearMovieCards, renderMovieCards } from '../../app/features/movies/render-movie-cards.ts';
 import { MOVIE_POSTER_PLACEHOLDER } from '../../app/features/movies/movie-format.ts';
 
 const friendPosterUrl = (posterPath) => {
@@ -19,18 +21,6 @@ function isEmbeddedAvatar(value) {
 
 function getFriendPageScroller() {
     return document.querySelector('.page-content');
-}
-
-function encodeFriendDetail(value) {
-    return encodeURIComponent(String(value ?? ''));
-}
-
-function decodeFriendDetail(value) {
-    try {
-        return decodeURIComponent(value || '');
-    } catch {
-        return '';
-    }
 }
 
 export const friendsFeatureMethods = {
@@ -60,15 +50,18 @@ export const friendsFeatureMethods = {
             activeTrigger = null;
         };
 
-        const openPopover = trigger => {
-            const rating = decodeFriendDetail(trigger.dataset.rating);
-            const date = decodeFriendDetail(trigger.dataset.date);
-            const platform = decodeFriendDetail(trigger.dataset.platform);
-            const review = decodeFriendDetail(trigger.dataset.review);
-            const ratingValue = rating && rating !== '–'
-                ? `${rating}/10`
+        this.closeFriendViewingDetails = closePopover;
+        this.toggleFriendViewingDetails = (movie, trigger) => {
+            if (activeTrigger === trigger && !tooltip.hidden) {
+                closePopover(false);
+                return;
+            }
+            const ratingValue = Number.isFinite(movie.userRating)
+                ? `${movie.userRating.toFixed(1)}/10`
                 : this.i18n.t('friends.lists.notRated');
-
+            const date = movie.watchDate ? this.formatFriendDate(movie.watchDate) : this.i18n.t('friends.unknownDate');
+            const { platform, review } = movie;
+            tooltip.setAttribute('aria-label', this.i18n.t('friends.lists.viewingDetails'));
             setSanitizedHtml(tooltip, `
                 <div class="friend-viewing-popover-content">
                     <dl class="friend-viewing-details-list">
@@ -113,15 +106,6 @@ export const friendsFeatureMethods = {
         };
 
         document.body.addEventListener('click', event => {
-            const trigger = event.target.closest('.js-friend-tooltip-trigger');
-            if (trigger) {
-                event.preventDefault();
-                event.stopPropagation();
-                if (activeTrigger === trigger && !tooltip.hidden) closePopover(false);
-                else openPopover(trigger);
-                return;
-            }
-
             if (!event.target.closest('#global-friend-tooltip')) closePopover(false);
         });
 
@@ -168,7 +152,7 @@ export const friendsFeatureMethods = {
         }
     },
 
-    async openFriendFromVue(friend, button) {
+    async openFriendFromVue(friend, button, tab = 'watchlist') {
         if (!friend?.userId) return;
         const authManager = window.authManager;
         const userId = authManager?.user?.id;
@@ -185,7 +169,7 @@ export const friendsFeatureMethods = {
             if (!isSameAuthenticatedUser()) return;
             this.friendlistFriends = response?.friends || [];
             this.friendListsTrigger = button || null;
-            this.showFriendListsModal(friend.userId, friend.displayName || '');
+            this.showFriendListsModal(friend.userId, friend.displayName || '', tab);
         } catch (error) {
             if (!isSameAuthenticatedUser()) return;
             console.error('Error loading the raw friend directory entry:', error);
@@ -376,7 +360,7 @@ export const friendsFeatureMethods = {
         const container = document.getElementById('pending-requests');
         const badge = document.getElementById('pending-request-count');
         const modalCount = document.getElementById('pending-modal-count');
-        if (!container) return;
+        if (!container || container.closest('[data-v-app]')) return;
 
         const count = requests.length;
         if (badge) {
@@ -434,7 +418,7 @@ export const friendsFeatureMethods = {
     loadFriendsList(friends) {
         const container = document.getElementById('friends-list');
         const countLabel = document.getElementById('friends-count');
-        if (!container) return;
+        if (!container || container.closest('[data-v-app]')) return;
 
         const countKey = friends.length === 1 ? 'friends.myFriends.countOne' : 'friends.myFriends.count';
         if (countLabel) countLabel.textContent = this.i18n.t(countKey, { count: friends.length });
@@ -558,7 +542,7 @@ export const friendsFeatureMethods = {
         }
     },
 
-    showFriendListsModal(friendId, friendName = '') {
+    showFriendListsModal(friendId, friendName = '', tab = 'watchlist') {
         const page = document.getElementById('friend-lists-modal');
         const overview = document.getElementById('friendlist-overview');
         const title = document.getElementById('friend-lists-modal-title');
@@ -573,7 +557,10 @@ export const friendsFeatureMethods = {
         this.currentFriendListFriend = friend || null;
         this.friendListsPageOpen = true;
 
-        title.textContent = this.i18n.t('pages.friendlist.friendListsOf', { name });
+        for (const [property, value] of Object.entries(coverStyle(friend?.friend_privacy_settings?.cover_id))) {
+            page.style.setProperty(property, value);
+        }
+        title.textContent = name;
         const memberSince = document.getElementById('friend-lists-member-since');
         if (memberSince) {
             memberSince.textContent = friend?.friendship_date
@@ -581,7 +568,7 @@ export const friendsFeatureMethods = {
                 : '';
         }
         this.updateFriendListsAvatar(friend);
-        this.switchFriendModalTab('watchlist');
+        this.switchFriendModalTab(tab);
         document.getElementById('friend-watchlist-count')?.replaceChildren('0');
         document.getElementById('friend-watched-count')?.replaceChildren('0');
         overview.hidden = true;
@@ -597,6 +584,7 @@ export const friendsFeatureMethods = {
         const overview = document.getElementById('friendlist-overview');
         if (!page || !overview || page.hidden) return;
 
+        this.closeFriendViewingDetails?.(false);
         page.hidden = true;
         page.setAttribute('aria-hidden', 'true');
         overview.hidden = false;
@@ -610,6 +598,7 @@ export const friendsFeatureMethods = {
     },
 
     switchFriendModalTab(tabName) {
+        this.closeFriendViewingDetails?.(false);
         this.currentFriendListTab = tabName;
         document.querySelectorAll('#friend-lists-modal .friend-tab').forEach(tab => {
             const active = tab.dataset.tab === tabName;
@@ -626,6 +615,11 @@ export const friendsFeatureMethods = {
     renderFriendListState(containerId, state) {
         const container = document.getElementById(containerId);
         if (!container) return;
+
+        if (containerId === 'friend-watched-movies') {
+            this.closeFriendViewingDetails?.(false);
+            clearMovieCards(container);
+        }
 
         const states = {
             loading: {
@@ -719,7 +713,7 @@ export const friendsFeatureMethods = {
                     return {
                         ...movie,
                         ...updated,
-                        userRating: movie.userRating || movie.user_rating,
+                        userRating: movie.userRating ?? movie.user_rating,
                         userReview: movie.userReview || movie.review,
                         addedAt: movie.addedAt || movie.date_added,
                         watchDate: movie.watchDate || movie.watch_date,
@@ -797,6 +791,35 @@ export const friendsFeatureMethods = {
             const container = document.getElementById(containerId);
             if (!container) return;
 
+            if (listType === 'watched') {
+                this.closeFriendViewingDetails?.(false);
+                if (movies?.length) {
+                    const cards = movies.map(movie => {
+                        const rating = showDetails ? movie.userRating ?? movie.user_rating : null;
+                        return {
+                            id: movie.id ?? movie.tmdb_id,
+                            title: movie.title,
+                            posterPath: movie.posterPath ?? movie.poster_path,
+                            releaseDate: movie.releaseDate ?? movie.release_date,
+                            userRating: rating == null || rating === '' ? null : Number(rating),
+                            watchDate: showDetails ? movie.watchDate ?? movie.watch_date : null,
+                            platform: showDetails ? movie.platform : null,
+                            review: showDetails ? movie.userReview ?? movie.review : null
+                        };
+                    });
+                    if (showDetails) this.initGlobalTooltip();
+                    renderMovieCards(container, cards, {
+                        currentListType: 'watched',
+                        sharedWatched: true,
+                        showRating: showDetails,
+                        onOpen: movie => this.showMovieDetail(String(movie.id)),
+                        onAction: showDetails ? (_action, movie, trigger) => this.toggleFriendViewingDetails(movie, trigger) : undefined
+                    });
+                    return;
+                }
+                clearMovieCards(container);
+            }
+
             if (!movies?.length) {
                 setSanitizedHtml(container, `
                     <div class="empty-state friend-list-state">
@@ -812,26 +835,6 @@ export const friendsFeatureMethods = {
                 const posterSrc = movie.posterPath
                     ? friendPosterUrl(movie.posterPath)
                     : MOVIE_POSTER_PLACEHOLDER;
-                let friendActivityHTML = '';
-
-                if (listType === 'watched' && showDetails) {
-                    const rating = movie.userRating != null ? Number(movie.userRating).toFixed(1) : '–';
-                    const date = movie.watchDate ? this.formatFriendDate(movie.watchDate) : this.i18n.t('friends.unknownDate');
-                    const platform = movie.platform || '';
-                    const review = movie.review || '';
-                    friendActivityHTML = `
-                        <button class="friend-info-icon js-friend-tooltip-trigger" type="button"
-                            data-rating="${encodeFriendDetail(rating)}"
-                            data-date="${encodeFriendDetail(date)}"
-                            data-platform="${encodeFriendDetail(platform)}"
-                            data-review="${encodeFriendDetail(review)}"
-                            aria-expanded="false" aria-controls="global-friend-tooltip"
-                            aria-label="${this.i18n.t('friends.lists.viewingDetails')}">
-                            <i class="fas fa-circle-info" aria-hidden="true"></i>
-                        </button>
-                    `;
-                }
-
                 return `
                     <article class="movie-card friend-movie-card" data-movie-id="${movie.id}">
                         <button class="friend-movie-poster-button js-open-friend-movie" type="button"
@@ -844,7 +847,6 @@ export const friendsFeatureMethods = {
                             <button class="friend-movie-title-button js-open-friend-movie" type="button">
                                 <h3 class="movie-title">${movie.title}</h3>
                             </button>
-                            ${friendActivityHTML}
                         </div>
                     </article>
                 `;

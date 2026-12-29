@@ -42,7 +42,7 @@ afterEach(() => {
 });
 async function create(dataSource = source(), invite = false) {
     wrapper = mount(CineClubMembersPopover, {
-        attachTo: document.body, props: { source: dataSource },
+        attachTo: document.body, props: { source: dataSource }, global: { stubs: { transition: false } },
         slots: invite ? { default: () => h(CineClubInvitePopover, { club: { id: 'club-1', name: 'Cinema', inviteCode: 'JOIN' } }) } : undefined
     });
     await flushPromises();
@@ -52,13 +52,14 @@ const closeButton = () => panel().querySelector<HTMLButtonElement>('.members-pop
 const names = () => [...panel().querySelectorAll('.member-name')].map(name => name.textContent);
 
 describe('CineClub members popover', () => {
-    it('lists admins first then six nicknames alphabetically without initial avatars', async () => {
-        const dataSource = source(dashboard([member('B', 9), member('anna', 1), member('Zoe', 0, 'admin'), member('C', 8), member('D', 7), member('E', 6), member('F', 5)]));
+    it('shows initials and total count while keeping admins first and limiting the preview to six', async () => {
+        const dataSource = source(dashboard([member('B', 9), member('anna', 1), member('Zoë Ruiz', 0, 'admin'), member('C', 8), member('D', 7), member('E', 6), member('F', 5)]));
         await create(dataSource);
         expect(dataSource.getDashboard).toHaveBeenCalledOnce();
-        expect(names()).toEqual(['Zoe', 'anna', 'B', 'C', 'D', 'E']);
+        expect(names()).toEqual(['Zoë Ruiz', 'anna', 'B', 'C', 'D', 'E']);
         expect(panel().querySelector('.cineclub-admin-badge')?.textContent).toBe('Admin');
-        expect(panel().querySelector('.cineclub-member-avatar')).toBeNull();
+        expect([...panel().querySelectorAll('.members-popover-initials')].map(initials => initials.textContent)).toEqual(['ZR', 'A', 'B', 'C', 'D', 'E']);
+        expect(panel().querySelector('.members-popover-count')?.textContent).toBe('7 persone');
         expect(panel().querySelector('.member-sessions')?.textContent).toBe('0 sessioni');
     });
     it('shows loading and then an empty state', async () => {

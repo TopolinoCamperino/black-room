@@ -10,7 +10,7 @@ beforeEach(() => { vi.useFakeTimers(); Object.defineProperty(document, 'hidden',
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('scoperta editoriale', () => {
-    const actions = () => ({ onOpenMovie: vi.fn(), onMarkWatched: vi.fn() });
+    const actions = () => ({ onOpenMovie: vi.fn() });
 
     it('traduce il film corrente e prepara il successivo senza resettare la posizione', async () => {
         let language = 'it';
@@ -28,9 +28,8 @@ describe('scoperta editoriale', () => {
         listeners.forEach(listener => listener());
         await flushPromises();
         expect(wrapper.get('h2').text()).toBe('en:43');
-        expect(wrapper.text()).toContain('2 / 3');
-        await wrapper.get('.btn-secondary').trigger('click');
-        expect(callbacks.onMarkWatched).toHaveBeenCalledWith(expect.objectContaining({ id:43,title:'en:43',rating:7.9 }));
+        await wrapper.get('.btn-primary').trigger('click');
+        expect(callbacks.onOpenMovie).toHaveBeenCalledWith(43);
         wrapper.unmount();
         expect(listeners.size).toBe(0);
     });
@@ -81,13 +80,12 @@ describe('scoperta editoriale', () => {
         wrapper.unmount();
     });
 
-    it('apre i dettagli e segna il film corrente come visto senza link alla raccolta', async () => {
+    it('mostra solo il pulsante che apre i dettagli del film', async () => {
         const callbacks = actions();
         const wrapper = mount(HomeSpotlight, { props: { movies: [movie], ...callbacks } });
         await wrapper.get('.btn-primary').trigger('click');
-        await wrapper.get('.btn-secondary').trigger('click');
         expect(callbacks.onOpenMovie).toHaveBeenCalledWith(42);
-        expect(callbacks.onMarkWatched).toHaveBeenCalledWith(movie);
+        expect(wrapper.findAll('.home-spotlight-actions button')).toHaveLength(1);
         expect(wrapper.text()).toContain('Da Vedere');
         expect(wrapper.text()).not.toContain('Apri Da Vedere');
         expect(wrapper.text()).not.toContain('Il cinema, a modo tuo.');
@@ -103,7 +101,9 @@ describe('scoperta editoriale', () => {
         expect(wrapper.text()).toContain('Dune');
         await wrapper.get('[aria-label="Film precedente"]').trigger('click');
         expect(wrapper.text()).toContain('Arrival');
-        expect(wrapper.findAll('.home-spotlight-carousel button')).toHaveLength(3);
+        const controls = wrapper.get('.home-spotlight-carousel');
+        expect(controls.findAll('button')).toHaveLength(2);
+        expect(controls.text()).toBe('');
     });
 
     it('usa esclusivamente la raccolta ricevuta e nasconde lo spotlight vuoto', () => {
@@ -123,7 +123,7 @@ describe('scoperta editoriale', () => {
         await wrapper.get('img').trigger('error');
         expect(wrapper.find('img').exists()).toBe(false);
         expect(wrapper.text()).toContain('Arrival');
-        expect(wrapper.findAll('button')).toHaveLength(2);
+        expect(wrapper.findAll('button')).toHaveLength(1);
     });
 
     it('ripiega sul poster se il backdrop non si carica', async () => {
@@ -157,21 +157,6 @@ describe('scoperta editoriale', () => {
         expect(wrapper.text()).toContain('Dune');
     });
 
-    it('offre pausa e ripresa accessibili e non crea timer multipli', async () => {
-        const second = { ...movie, id: 43, title: 'Dune' };
-        const wrapper = mount(HomeSpotlight, { props: { movies: [movie, second], ...actions() } });
-        const pause = wrapper.get('[aria-label="Metti in pausa la riproduzione automatica"]');
-        await wrapper.vm.$nextTick();
-        expect(wrapper.get('.home-spotlight-carousel span').attributes('aria-live')).toBe('off');
-        await pause.trigger('click');
-        expect(wrapper.get('.home-spotlight-carousel span').attributes('aria-live')).toBe('polite');
-        await vi.advanceTimersByTimeAsync(12000);
-        expect(wrapper.text()).toContain('Arrival');
-        await wrapper.get('[aria-label="Riprendi riproduzione automatica"]').trigger('click');
-        await vi.advanceTimersByTimeAsync(6000);
-        expect(wrapper.text()).toContain('Dune');
-    });
-
     it('non avanza con un solo film e disattiva autoplay iniziale con movimento ridotto', async () => {
         const one = mount(HomeSpotlight, { props: { movies: [movie], ...actions() } });
         await vi.advanceTimersByTimeAsync(12000);
@@ -183,8 +168,7 @@ describe('scoperta editoriale', () => {
         const reduced = mount(HomeSpotlight, { props: { movies: [movie, second], ...actions() } });
         await vi.advanceTimersByTimeAsync(12000);
         expect(reduced.text()).toContain('Arrival');
-        await reduced.get('[aria-label="Riprendi riproduzione automatica"]').trigger('click');
-        await vi.advanceTimersByTimeAsync(6000);
+        await reduced.get('[aria-label="Film successivo"]').trigger('click');
         expect(reduced.text()).toContain('Dune');
     });
 

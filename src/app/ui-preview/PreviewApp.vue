@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from 'vue';
+import type { RandomTicketReplay } from '../components/random-ticket';
 import { useSessionStore } from '../stores/session';
 import SidebarNavigation from '../features/shell/SidebarNavigation.vue';
 import ShellHeader from '../features/shell/ShellHeader.vue';
@@ -17,7 +18,7 @@ import { STATISTICS_DATA_SOURCE } from '../features/statistics/statistics.contra
 import FriendsPage from '../features/friends/FriendsPage.vue';
 import { FRIENDS_DATA_SOURCE, type FriendsDataSource } from '../features/friends/friends.contract';
 import { NOTIFICATIONS_DATA_SOURCE, type AppNotification, type NotificationsDataSource } from '../features/notifications/notifications.contract';
-import { CINECLUB_DATA_SOURCE, CINECLUB_MOVIE_LOADER, type CineClubActionContext, type CineClubDataSource, type CineClubDirectoryDataSource, type CineClubSection } from '../features/cineclub/cineclub.contract';
+import { CINECLUB_DATA_SOURCE, CINECLUB_MOVIE_LOADER, CINECLUB_MOVIE_LOCALIZER, type CineClubActionContext, type CineClubDataSource, type CineClubDirectoryDataSource, type CineClubSection } from '../features/cineclub/cineclub.contract';
 import type { CineClubCalendarDataSource, CineClubScreening } from '../data/repositories/cineclub-calendar-types';
 import { randomMovieFeatureMethods } from '../../js/features/random-movie.js';
 import { cineClubMovieSelectionMethods } from '../../js/features/cineclub-movie-selection.js';
@@ -31,8 +32,9 @@ type PreviewPage = AppPage | 'club';
 const page = ref<PreviewPage>('home');
 const notice = ref('Anteprima locale: dati dimostrativi, nessun account collegato.');
 const language = ref('it');
-const activeTab = ref('recent');
-const sidebar = ref<{ setActive(page: AppPage): void; setCounts(counts: { watchlist: number; watched: number }): void }>();
+const homeTabs = ['recent', 'trending', 'upcoming', 'topDirectors'] as const;
+const activeTab = ref<(typeof homeTabs)[number]>('recent');
+const sidebar = ref<{ setActive(page: AppPage): void }>();
 const club = ref<{
   open(): Promise<void>; initialize(): Promise<void>; readonly clubs: CineClubSummary[]; readonly hasClubs: boolean;
   readonly activeClub: CineClubSummary | null;
@@ -107,7 +109,6 @@ function setPreviewStatus(movie: MovieSummary, status: MovieUserStatus, userRati
   else watchedMovies.push({ ...original, watchDate: new Date().toISOString().slice(0, 10), userRating: userRating ?? null });
   if (userRating !== undefined) previewRatings.set(Number(movie.id), userRating);
   detail.value?.updateActionButtons(status, movie.id, userRating ?? null);
-  sidebar.value?.setCounts({ watchlist: watchlistMovies.length, watched: watchedMovies.length });
 }
 function previewStatus(movie: MovieSummary): MovieUserStatus | null {
   if (watchlistMovies.some(item => item.id === movie.id)) return 'watchlist';
@@ -119,13 +120,13 @@ const localizePreviewMovies: MovieMetadataLoader = async (items, locale) => item
     const suffix = Math.floor(Number(movie.id) / 10_000_000);
     const translated = locale === 'en' ? englishSummaries[id] : original;
     return { id: movie.id, title: `${translated?.title ?? original.title}${suffix ? ` — ${suffix + 1}` : ''}`,
-      overview: translated?.overview ?? original.overview, posterPath: original.posterPath, backdropPath: original.backdropPath };
+      overview: translated?.overview ?? original.overview, posterPath: original.posterPath, backdropPath: original.backdropPath, year: original.year };
   });
 provide(PERSONAL_MOVIE_LISTS_DATA_SOURCE, {
   list: async type => (type === 'watchlist' ? watchlistMovies : watchedMovies).map(movie => ({ ...movie })),
   localize: localizePreviewMovies
 });
-provide(SHELL_DATA_SOURCE, { search: async query => movies.filter(movie => movie.title.toLocaleLowerCase().includes(query.toLocaleLowerCase())), counts: async () => ({ watchlist: watchlistMovies.length, watched: watchedMovies.length }) });
+provide(SHELL_DATA_SOURCE, { search: async query => movies.filter(movie => movie.title.toLocaleLowerCase().includes(query.toLocaleLowerCase())) });
 const previewFriends = reactive<import('../data/repositories/friendship-repository').FriendshipOverview>({
   friends: [
     { friendshipId: 101, userId: 'friend-giulia', displayName: 'Giulia Conti', email: 'giulia@example.test', avatarData: null, publicLists: true, watchlistCount: 12, watchedCount: 48, since: '2026-08-10' },
@@ -252,8 +253,8 @@ function calendarForClub(clubId: string): CineClubCalendarDataSource {
 }
 const clubSource: CineClubDataSource = {
   calendar:calendarForClub('preview-club'),
-  getDashboard: async () => ({ members,topFilms:watched.map(movie => ({ ...movie, ratingCount:2, avgRating:8 })),daVedereCount:proposals.length,vistiCount:watched.length }),
-  getProposals: async () => structuredClone(proposals),
+  getDashboard: async () => ({ members,topFilms:watched.map(movie => ({ ...movie, ratingCount:2, avgRating:8 })),daVedereCount:proposals.filter(film => film.votes.like > 0).length,vistiCount:watched.length }),
+  getProposals: async () => structuredClone(proposals.filter(film => film.votes.like > 0)),
   getWatchedFilms: async () => watched,
   getUsers: async () => members.map(member => ({ ...member,films:watched })),
   getWatchedFilmRatings: async tmdbId => {
@@ -302,6 +303,7 @@ const clubDirectory: CineClubDirectoryDataSource = {
   }
 };
 provide(CINECLUB_DATA_SOURCE, clubDirectory);
+provide(CINECLUB_MOVIE_LOCALIZER, localizePreviewMovies);
 provide(CINECLUB_MOVIE_LOADER, async movieId => {
   const movie = movies.find(item => Number(item.id) === movieId);
   if (!movie) throw new Error('Film non disponibile nella preview');
@@ -333,17 +335,18 @@ const previewRandom = { ...randomMovieFeatureMethods, showMovieDetail: openMovie
 function translateRandomPreview(): void {
   for (const element of randomModal?.querySelectorAll<HTMLElement>('[data-i18n]') ?? []) element.textContent = bridge.t(element.dataset.i18n ?? '');
 }
-async function showPreviewRandom(input?: MovieSummary | number, source: 'watchlist' | 'club' = 'watchlist', excludedId?: number): Promise<void> {
+async function showPreviewRandom(input?: MovieSummary | number, source: 'watchlist' | 'club' = 'watchlist', excludedId?: number, origin?: DOMRectReadOnly, replay?: RandomTicketReplay): Promise<void> {
   const choices = source === 'club' ? movies.slice(0, 3) : watchlistMovies;
   const candidates = choices.length > 1 ? choices.filter(movie => Number(movie.id) !== excludedId) : choices;
   const movie = typeof input === 'number' ? movies.find(item => Number(item.id) === input) : input ?? candidates[Math.floor(Math.random() * candidates.length)];
   const request = previewRandom.showRandomLoadingOverlay({
     sourceLabel: source === 'club' ? club.value?.activeClub?.name ?? 'CineClub' : bridge.t('randomMovie.watchlistSource'),
-    candidates: choices,
-    onReroll: () => showPreviewRandom(undefined, source, Number(movie?.id))
+    origin,
+    replay,
+    localizeMovies: localizePreviewMovies,
+    onReroll: source === 'watchlist' ? nextOrigin => showPreviewRandom(undefined, source, Number(movie?.id), nextOrigin, replay) : undefined
   });
-  await Promise.resolve();
-  if (movie) previewRandom.revealRandomMovie(movie, request);
+  if (movie) await previewRandom.revealRandomMovie(movie, request);
   else previewRandom.showRandomFeedback('empty', request);
 }
 function translateWatchedPreview(): void {
@@ -389,9 +392,13 @@ function previewHomeCardAction(action: MovieCardAction, movie: MovieSummary): vo
   if (action === 'watchlist' || action === 'watched' || action === 'proponi-club') void previewMovieAction({ action, movie });
   else info();
 }
-function navigate(next: AppPage): void { page.value = next; }
+function navigate(next: AppPage | 'club'): void {
+  document.dispatchEvent(new Event('movieDetailNavigation'));
+  page.value = next;
+}
 function info(): void { notice.value = 'Questa è un’anteprima locale. Le funzioni complete restano disponibili nell’app.'; }
 async function openNotification(notification: AppNotification): Promise<void> {
+  document.dispatchEvent(new Event('movieDetailNavigation'));
   if (notification.kind === 'friend_request' || notification.kind === 'friend_accepted') {
     page.value = 'friendlist';
     await nextTick();
@@ -425,7 +432,6 @@ onMounted(async () => {
     translateRandomPreview();
     listeners.add(translateRandomPreview);
   }
-  sidebar.value?.setCounts({ watchlist:watchlistMovies.length,watched:watchedMovies.length });
   await club.value?.initialize();
   // Riutilizza il modulo reale in un'anteprima che scrive esclusivamente nelle fixture locali.
   watchedModal = new DOMParser().parseFromString(rendererHtml, 'text/html').getElementById('watched-form-modal');
@@ -449,25 +455,39 @@ onBeforeUnmount(() => { previewRandom.hideRandomOverlay(); randomModal?.remove()
 
 <template>
   <div id="app">
-    <aside class="sidebar"><SidebarNavigation ref="sidebar" :on-navigate="navigate" :on-open-cine-club="() => page = 'club'" :on-report-issue="info" /></aside>
+    <header class="header">
+      <ShellHeader :on-go-home="() => navigate('home')" :on-open-movie="openMovie" :on-open-person="info" :on-language-changed="() => {}" :on-open-notification="openNotification">
+        <template #profile>
+          <details class="user-dropdown">
+            <summary class="user-menu-btn"><span class="user-name">Utente</span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+            <div class="user-menu-content active" @click="($event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')">
+              <SidebarNavigation ref="sidebar" :on-navigate="navigate" :on-open-cine-club="() => navigate('club')" />
+              <button class="user-menu-item" type="button" @click="navigate('profile')"><i class="fas fa-user" aria-hidden="true"></i>Profilo</button>
+              <div class="user-menu-divider"></div>
+              <button id="bug-report-btn" class="user-menu-item" type="button" @click="info"><i class="fas fa-bug" aria-hidden="true"></i><span>{{ (language === 'en' ? en : it).buttons.reportIssue }}</span></button>
+            </div>
+          </details>
+        </template>
+      </ShellHeader>
+    </header>
     <main class="main-content">
-      <header class="header"><ShellHeader :on-open-movie="openMovie" :on-open-person="info" :on-language-changed="() => {}" :on-open-notification="openNotification" /></header>
+
       <div class="page-content">
         <p class="preview-notice" role="status">{{ notice }}</p>
         <div v-if="page === 'home'" class="page active" id="home-page">
-          <HomeSpotlight :movies="watchlistMovies" :localize-movies="localizePreviewMovies" :on-open-movie="openMovie" :on-mark-watched="info" />
-          <div class="home-tabs"><button v-for="tab in ['recent','top-rated','top-directors']" :key="tab" class="home-tab" type="button" :class="{ active:activeTab === tab }" @click="activeTab = tab">{{ bridge.t(tab === 'recent' ? 'home.tabs.recent' : tab === 'top-rated' ? 'home.tabs.topRated' : 'home.tabs.topDirectors') }}</button></div>
-          <div class="section-header"><h2>{{ bridge.t(activeTab === 'recent' ? 'home.sections.recent.title' : activeTab === 'top-rated' ? 'home.sections.topRated.title' : 'home.tabs.topDirectors') }}</h2></div>
-          <div class="movie-grid"><MovieCard v-for="(movie,index) in movies" :key="movie.id" :movie="{ ...movie, userRating: previewRatings.get(Number(movie.id)) ?? null }" :index="index" :current-list-type="previewStatus(movie)" :interactive="true" :show-rating="true" :show-cine-club-proposal-button="true" @open="openMovie" @action="previewHomeCardAction" /></div>
+          <HomeSpotlight :movies="watchlistMovies" :localize-movies="localizePreviewMovies" :on-open-movie="openMovie" />
+          <div class="home-tabs"><button v-for="tab in homeTabs" :key="tab" class="home-tab" type="button" :class="{ active:activeTab === tab }" @click="activeTab = tab">{{ bridge.t(`home.tabs.${tab}`) }}</button></div>
+          <div class="section-header"><h2>{{ bridge.t(`home.sections.${activeTab}.title`) }}</h2></div>
+          <div class="movie-grid"><MovieCard v-for="(movie,index) in movies" :key="movie.id" :movie="{ ...movie, userRating: previewRatings.get(Number(movie.id)) ?? null }" :index="index" :current-list-type="previewStatus(movie)" :interactive="true" :show-rating="activeTab !== 'trending'" :show-cine-club-proposal-button="true" @open="openMovie" @action="previewHomeCardAction" /></div>
         </div>
         <div v-else-if="page === 'watchlist' || page === 'watched'" :key="page" class="page active">
-          <PersonalMovieListPage ref="listPage" :list-type="page" :on-open-movie="openMovie" :on-action="demoAction" :on-random-movie="showPreviewRandom" />
+          <PersonalMovieListPage ref="listPage" :list-type="page" :on-open-movie="openMovie" :on-action="demoAction" :on-random-movie="(movie, origin, replay) => showPreviewRandom(movie, 'watchlist', undefined, origin, replay)" />
         </div>
         <div v-else-if="page === 'club'" class="page active"></div>
         <div v-else-if="page === 'stats'" class="page active" id="stats-page"><StatisticsPage ref="stats" @open-movie="openMovie" @open-director="info" @open-undated-watched="page = 'watched'" /></div>
         <div v-else-if="page === 'friendlist'" class="page active"><FriendsPage ref="friendsPage" /></div>
         <div v-else class="page active"><h1>{{ page === 'friendlist' ? bridge.t('navigation.friends') : 'Profilo' }}</h1><p class="preview-notice">Questa anteprima mostra il nuovo layout delle raccolte e della scoperta. Apri Film o Da Vedere per esplorarlo.</p></div>
-        <div v-show="page === 'club'" class="page active"><CineClubFeature ref="club" @exit="page = 'home'" @open-movie="openMovie" @random-movie="showPreviewRandom($event, 'club')" /></div>
+        <div v-show="page === 'club'" class="page active"><CineClubFeature ref="club" @exit="page = 'home'" @open-movie="openMovie" @random-movie="(movie, origin) => showPreviewRandom(movie, 'club', undefined, origin)" /></div>
       </div>
     </main>
   </div>

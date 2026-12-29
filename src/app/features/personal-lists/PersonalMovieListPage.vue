@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import '../../../styles/redesign/collection-controls.css';
 import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useSessionStore } from '../../stores/session';
+import CollectionSearch from '../../components/CollectionSearch.vue';
+import CollectionSort from '../../components/CollectionSort.vue';
+import RandomMovieButton from '../../components/RandomMovieButton.vue';
+import type { RandomTicketReplay } from '../../components/random-ticket';
 import MovieCard from '../movies/MovieCard.vue';
 import {
     genreName,
@@ -26,7 +29,7 @@ const props = defineProps<{
     listType: PersonalMovieListType;
     onOpenMovie: (movie: MovieSummary) => void;
     onAction: PersonalMovieListActionHandler;
-    onRandomMovie?: (movie: MovieSummary) => void;
+    onRandomMovie?: (movie: MovieSummary, origin?: DOMRectReadOnly, replay?: RandomTicketReplay) => void;
 }>();
 
 const source = inject(PERSONAL_MOVIE_LISTS_DATA_SOURCE);
@@ -35,6 +38,7 @@ if (!source) throw new Error('Personal movie lists data source not provided');
 const session = useSessionStore();
 const movies = ref<MovieSummary[]>([]);
 const query = ref('');
+const collectionSearch = ref<InstanceType<typeof CollectionSearch> | null>(null);
 const missingWatchDatesOnly = ref(false);
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -53,8 +57,19 @@ let collectionObserver: IntersectionObserver | null = null;
 
 const storageKey = computed(() => `movietracker_${props.listType}_view`);
 const storedView = localStorage.getItem(storageKey.value);
-const viewMode = ref<MovieListViewMode>(storedView === 'grid' ? 'grid' : 'list');
+const viewMode = ref<MovieListViewMode>(storedView === 'list' ? 'list' : 'grid');
 const sortMode = ref<MovieListSortMode>('added');
+const sortOptions = computed<{ value: MovieListSortMode; label: string }[]>(() => {
+    void languageVersion.value;
+    return [
+        { value: 'added', label: translate('redesign.collection.sortAdded', 'Data aggiunta') },
+        { value: 'title', label: translate('redesign.collection.sortTitle', 'Titolo (A-Z)') },
+        { value: 'year', label: translate('redesign.collection.sortYear', 'Anno (più recente)') },
+        { value: 'rating', label: translate('redesign.collection.sortRating', 'Voto TMDb (più alto)') }
+    ];
+});
+const inspectorProposed = computed(() =>
+    window.cineclubMembership?.proposedTmdbIds?.has(Number(selectedMovie.value?.id)) === true);
 const selectedMovieId = ref<string | null>(null);
 const currentLanguage = computed(() => {
     void languageVersion.value;
@@ -218,6 +233,7 @@ function setView(mode: MovieListViewMode): void {
 
 function clearSearch(): void {
     query.value = '';
+    collectionSearch.value?.focusInput();
 }
 
 function showMissingWatchDates(): void {
@@ -279,6 +295,7 @@ function reset(): void {
     localizedMetadata.value = new Map();
     movies.value = [];
     query.value = '';
+    collectionSearch.value?.collapse();
     missingWatchDatesOnly.value = false;
     error.value = null;
     loading.value = false;
@@ -323,10 +340,10 @@ async function handleInspectorAction(action: MovieCardAction, event: MouseEvent)
     if (movie) await handleAction(action, movie, event.currentTarget as HTMLButtonElement);
 }
 
-function showRandomMovie(): void {
+function showRandomMovie(...ticket: [origin?: DOMRectReadOnly, replay?: RandomTicketReplay]): void {
     if (!props.onRandomMovie || movies.value.length < 2) return;
     const index = Math.floor(Math.random() * movies.value.length);
-    props.onRandomMovie(movies.value[index]);
+    props.onRandomMovie(movies.value[index], ...ticket);
 }
 
 function onLanguageChange(): void {
@@ -396,72 +413,30 @@ defineExpose({
 
 <template>
     <div class="personal-movie-list-page" :data-list-type="listType">
-        <div class="page-header collection-page-header">
+        <div class="page-header collection-page-header collection-page-header--compact">
             <div class="collection-heading">
                 <h2>{{ pageTitle }}</h2>
                 <p :id="listType + '-count'" class="collection-description" aria-live="polite">{{ countText }}</p>
             </div>
 
-            <div class="page-controls collection-toolbar" :class="{ 'collection-toolbar--random': listType === 'watchlist' && onRandomMovie }">
-                <div class="list-search-container">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <input
-                        :id="listType + '-search'"
-                        v-model="query"
-                        type="text"
-                        class="list-search-input"
-                        :placeholder="searchPlaceholder"
-                        :aria-label="searchPlaceholder"
-                    >
-                    <button
-                        v-show="query.length > 0"
-                        :id="listType + '-clear'"
-                        class="search-clear-btn"
-                        type="button"
-                        :aria-label="translate('buttons.clearSearch', 'Cancella ricerca')"
-                        @click="clearSearch"
-                    >
-                        <i class="fas fa-times" aria-hidden="true"></i>
-                    </button>
-                </div>
+            <div class="page-controls collection-toolbar">
+                <CollectionSearch ref="collectionSearch" v-model="query" :input-id="listType + '-search'" :clear-id="listType + '-clear'"
+                    :label="searchPlaceholder" :clear-label="translate('buttons.clearSearch', 'Cancella ricerca')" />
 
-                <button
+                <RandomMovieButton
                     v-if="listType === 'watchlist' && onRandomMovie"
-                    type="button"
                     class="random-watchlist-btn"
                     :disabled="loading || !!error || movies.length < 2"
-                    @click="showRandomMovie"
-                ><i class="fas fa-dice" aria-hidden="true"></i><span>{{ translate('buttons.randomMovie', 'Film Casuale') }}</span></button>
+                    :label="translate('buttons.randomMovie', 'Film Casuale')"
+                    replayable
+                    @draw="showRandomMovie"
+                />
 
-                <label class="collection-sort" :for="listType + '-sort'">
-                    <span class="collection-sort-label">{{ translate('redesign.collection.sortLabel', 'Ordina:') }}</span>
-                    <select
-                        :id="listType + '-sort'"
-                        v-model="sortMode"
-                        class="collection-sort-select"
-                        :aria-label="translate('redesign.collection.sortLabel', 'Ordina:')"
-                    >
-                        <option value="added">{{ translate('redesign.collection.sortAdded', 'Data aggiunta') }}</option>
-                        <option value="title">{{ translate('redesign.collection.sortTitle', 'Titolo (A-Z)') }}</option>
-                        <option value="year">{{ translate('redesign.collection.sortYear', 'Anno (più recente)') }}</option>
-                        <option value="rating">{{ translate('redesign.collection.sortRating', 'Voto TMDb (più alto)') }}</option>
-                    </select>
-                </label>
+                <CollectionSort :id="listType + '-sort'" v-model="sortMode"
+                    :label="translate('redesign.collection.sortLabel', 'Ordina:')" :options="sortOptions" />
 
                 <div class="view-controls">
                     <div class="view-toggle">
-                        <button
-                            type="button"
-                            class="view-btn"
-                            :class="{ active: viewMode === 'list' }"
-                            data-view="list"
-                            :aria-pressed="viewMode === 'list'"
-                            :title="translate('view.list', 'Visualizzazione a elenco')"
-                            @click="setView('list')"
-                        >
-                            <i class="fas fa-list" aria-hidden="true"></i>
-                            <span class="view-btn-label">{{ translate('redesign.collection.viewList', 'Elenco') }}</span>
-                        </button>
                         <button
                             type="button"
                             class="view-btn"
@@ -469,10 +444,22 @@ defineExpose({
                             data-view="grid"
                             :aria-pressed="viewMode === 'grid'"
                             :title="translate('view.grid', 'Visualizzazione a griglia')"
+                            :aria-label="translate('view.grid', 'Visualizzazione a griglia')"
                             @click="setView('grid')"
                         >
                             <i class="fas fa-th" aria-hidden="true"></i>
-                            <span class="view-btn-label">{{ translate('redesign.collection.viewGrid', 'Griglia') }}</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="view-btn"
+                            :class="{ active: viewMode === 'list' }"
+                            data-view="list"
+                            :aria-pressed="viewMode === 'list'"
+                            :title="translate('view.list', 'Visualizzazione a elenco')"
+                            :aria-label="translate('view.list', 'Visualizzazione a elenco')"
+                            @click="setView('list')"
+                        >
+                            <i class="fas fa-list" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -603,7 +590,16 @@ defineExpose({
                                 :class="{ removing: removingMovieId === String(movie.id) }"
                                 @open="handleMovieOpen"
                                 @action="handleAction"
-                            />
+                            >
+                                <template v-if="missingWatchDatesOnly && !movie.watchDate" #poster-actions>
+                                    <button class="btn-secondary collection-add-watch-date" type="button" data-action="complete-watch-date"
+                                        :disabled="pendingInspectorAction !== null"
+                                        @click.stop="handleAction('complete-watch-date', movie, $event.currentTarget as HTMLButtonElement)">
+                                        <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                                        {{ translate('redesign.collection.addWatchDate', 'Aggiungi data di visione') }}
+                                    </button>
+                                </template>
+                            </MovieCard>
                         </template>
                         <button
                             v-if="hasMoreMovies"
@@ -670,10 +666,11 @@ defineExpose({
                             v-if="canProposeToCineClub()"
                             type="button"
                             class="collection-inspector-action proponi-al-club-btn"
+                            :class="{ proposto: inspectorProposed }" :aria-pressed="inspectorProposed"
                             data-action="proponi-club"
                             :disabled="pendingInspectorAction !== null"
                             @click="handleInspectorAction('proponi-club', $event)"
-                        ><i class="fas fa-users" aria-hidden="true"></i><span>{{ translate('redesign.collection.propose', 'Proponi al CineClub') }}</span></button>
+                        ><i class="fas fa-users" aria-hidden="true"></i><span>{{ inspectorProposed ? translate('modal.cineClubProposed', 'Proposto al CineClub') : translate('redesign.collection.propose', 'Proponi al CineClub') }}</span></button>
                         <button
                             v-if="listType === 'watched' && !selectedMovie.watchDate"
                             type="button"

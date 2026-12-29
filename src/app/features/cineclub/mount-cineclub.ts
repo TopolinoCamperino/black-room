@@ -1,4 +1,4 @@
-import { createApp, type ComponentPublicInstance } from 'vue';
+import { createApp, shallowRef, type ComponentPublicInstance } from 'vue';
 import { appDataLayer } from '../../data/app-data-layer';
 import { getMovieTracker } from '../../legacy/movie-tracker-bridge';
 import { useSessionStore } from '../../stores/session';
@@ -8,6 +8,7 @@ import type { CineClubSummary } from '../../data/repositories/cineclub-repositor
 import {
     CINECLUB_DATA_SOURCE,
     CINECLUB_MOVIE_LOADER,
+    CINECLUB_MOVIE_LOCALIZER,
     type CineClubSection,
     type CineClubDataSource,
     type CineClubActionContext
@@ -27,7 +28,7 @@ interface CineClubExposed extends ComponentPublicInstance {
     readonly clubs: CineClubSummary[];
     readonly hasClubs: boolean;
     contextForClub(clubId: string): CineClubActionContext | null;
-    chooseProposalClub(movie: { tmdbId: number; title: string }): Promise<CineClubActionContext | null>;
+    chooseProposalClub(movie: { tmdbId: number; title: string; likedClubIds?: string[] }): Promise<CineClubActionContext | null>;
 }
 
 export interface CineClubFeatureController {
@@ -47,6 +48,7 @@ export interface CineClubFeatureController {
     contextForClub(clubId: string): CineClubActionContext | null;
     chooseProposalClub(movie: { tmdbId: number; title: string }): Promise<CineClubActionContext | null>;
     proposedTmdbIds: Set<number>;
+    refreshProposalLikes?(): Promise<void>;
 }
 
 let controller: CineClubFeatureController | null = null;
@@ -72,7 +74,6 @@ function showCineClubShell(): void {
     }
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
     document.querySelector('.cineclub-btn')?.classList.add('active');
-    document.querySelector('.sidebar')?.classList.add('sidebar--collapsed');
     document.body.classList.add('cineclub-active');
 }
 
@@ -81,7 +82,6 @@ function updateSectionClass(section: CineClubSection): void {
 }
 
 function leaveCineClubShell(navigateHome: boolean): void {
-    document.querySelector('.sidebar')?.classList.remove('sidebar--collapsed');
     document.querySelector('.cineclub-btn')?.classList.remove('active');
     document.body.classList.remove('cineclub-active', 'cineclub-subpage');
     document.querySelectorAll<HTMLElement>('.page-content .page').forEach(page => {
@@ -93,7 +93,7 @@ function leaveCineClubShell(navigateHome: boolean): void {
     homeNavItem?.click();
 }
 
-async function showRandomMovie(tmdbId: number): Promise<void> {
+async function showRandomMovie(tmdbId: number, origin?: DOMRectReadOnly): Promise<void> {
     const tracker = await getMovieTracker();
     if (!tracker.api?.getMovieDetails || !tracker.showRandomLoadingOverlay || !tracker.revealRandomMovie) {
         await tracker.showMovieDetail?.(tmdbId);
@@ -101,6 +101,7 @@ async function showRandomMovie(tmdbId: number): Promise<void> {
     }
     const requestId = tracker.showRandomLoadingOverlay({
         sourceLabel: controller?.activeClub?.name || 'CineClub',
+        origin,
         onRetry: () => showRandomMovie(tmdbId)
     });
     try {
@@ -117,14 +118,13 @@ async function showRandomMovie(tmdbId: number): Promise<void> {
                 posterPath: proposal.posterPath
             }))
             : [];
-        tracker.setRandomDrawCandidates?.(candidates, requestId);
         const winner = candidates.find(movie => String(movie.id) === String(tmdbId));
         if (winner) {
-            tracker.revealRandomMovie(winner, requestId);
+            await tracker.revealRandomMovie(winner, requestId);
             return;
         }
         const details = await tracker.api.getMovieDetails(tmdbId);
-        tracker.revealRandomMovie(details, requestId);
+        await tracker.revealRandomMovie(details, requestId);
     } catch {
         tracker.showRandomFeedback?.('error', requestId);
     }
@@ -141,15 +141,15 @@ export function mountCineClubFeature(): CineClubFeatureController | null {
         onExit: () => leaveCineClubShell(true),
         onSectionChange: (section: CineClubSection) => updateSectionClass(section),
         onClubChange: (club: CineClubSummary | null) => {
-            controller?.proposedTmdbIds.clear();
             document.dispatchEvent(new CustomEvent('cineclubChanged', { detail: { clubId: club?.id ?? null } }));
         },
         onOpenMovie: (tmdbId: number) => void getMovieTracker()
             .then(tracker => tracker.showMovieDetail?.(tmdbId)),
-        onRandomMovie: (tmdbId: number) => void showRandomMovie(tmdbId)
+        onRandomMovie: (tmdbId: number, origin?: DOMRectReadOnly) => void showRandomMovie(tmdbId, origin)
     });
     app.use(appPinia);
     app.provide(CINECLUB_DATA_SOURCE, appDataLayer.cineClub);
+    app.provide(CINECLUB_MOVIE_LOCALIZER, (movies, language) => appDataLayer.movies.localizeMetadata(movies, language));
     app.provide(CINECLUB_MOVIE_LOADER, async movieId => {
         const tracker = await getMovieTracker();
         if (!tracker.api?.getMovieDetails) throw new Error('Caricamento film non disponibile');
@@ -159,8 +159,25 @@ export function mountCineClubFeature(): CineClubFeatureController | null {
     let initializedUserId: string | null = null;
     let initializationPromise: Promise<void> | null = null;
 
+    const proposedMovieIds = shallowRef(new Set<number>());
+    let likesRequest = 0;
+    let likesByClub = new Map<string, number[]>();
     controller = {
-        proposedTmdbIds: new Set<number>(),
+        get proposedTmdbIds() { return proposedMovieIds.value; },
+        set proposedTmdbIds(ids) { proposedMovieIds.value = ids; },
+        async refreshProposalLikes() {
+            const request = ++likesRequest;
+            const userId = initializedUserId;
+            if (!userId) return;
+            const likes = await Promise.all(page.clubs.map(async club => ({
+                clubId: club.id,
+                movieIds: (await appDataLayer.cineClub.forClub(club.id).getMyProposals()).tmdbIds ?? []
+            })));
+            if (request === likesRequest && userId === useSessionStore(appPinia).userId && userId === initializedUserId) {
+                likesByClub = new Map(likes.map(({ clubId, movieIds }) => [clubId, movieIds]));
+                proposedMovieIds.value = new Set(likes.flatMap(({ movieIds }) => movieIds));
+            }
+        },
         async initialize() {
             synchronizeSession();
             const userId = window.authManager?.user?.id ?? null;
@@ -169,7 +186,13 @@ export function mountCineClubFeature(): CineClubFeatureController | null {
                 return;
             }
             initializedUserId = userId;
-            initializationPromise = page.initialize().catch(error => {
+            likesRequest += 1;
+            likesByClub.clear();
+            proposedMovieIds.value = new Set();
+            initializationPromise = page.initialize().then(() => {
+                if (userId !== initializedUserId) return;
+                return this.refreshProposalLikes?.().catch(error => console.warn('CineClub likes unavailable:', error));
+            }).catch(error => {
                 initializedUserId = null;
                 initializationPromise = null;
                 throw error;
@@ -191,7 +214,10 @@ export function mountCineClubFeature(): CineClubFeatureController | null {
             await this.initialize();
             synchronizeSession();
             const userId = useSessionStore(appPinia).userId;
-            const context = await page.chooseProposalClub(movie);
+            const likedClubIds = page.clubs
+                .filter(club => likesByClub.get(club.id)?.includes(movie.tmdbId))
+                .map(club => club.id);
+            const context = await page.chooseProposalClub({ ...movie, likedClubIds });
             if (!context) return null;
             return {
                 ...context,
@@ -217,7 +243,9 @@ export function mountCineClubFeature(): CineClubFeatureController | null {
             initializationPromise = null;
             useSessionStore(appPinia).setSession(false);
             page.reset();
-            this.proposedTmdbIds.clear();
+            likesRequest += 1;
+            likesByClub.clear();
+            proposedMovieIds.value = new Set();
             leaveCineClubShell(false);
         },
         get isMember() {

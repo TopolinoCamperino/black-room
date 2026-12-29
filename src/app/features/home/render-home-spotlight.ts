@@ -7,7 +7,6 @@ export interface SpotlightMovie extends MovieSummary {
 }
 export interface SpotlightActions {
     onOpenMovie: (movieId: number) => void;
-    onMarkWatched: (movie: SpotlightMovie) => void;
     localizeMovies?: MovieMetadataLoader;
 }
 

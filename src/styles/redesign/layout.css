@@ -107,26 +107,6 @@
 .nav-item.active::before { display: none; }
 .nav-item.active i { transform: scale(1.08); }
 
-/* Badge contatore nelle voci nav (override degli stili iniettati da sidebar.js) */
-.sidebar .nav-item .count-badge {
-  position: static;
-  margin-left: auto;
-  min-width: 24px;
-  height: 22px;
-  padding: 0 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: none;
-  color: var(--text-1);
-  font-family: var(--font-body);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-}
-.sidebar .nav-item.active .count-badge { background: rgba(255, 255, 255, 0.25); }
-
 /* Notifiche dentro la sidebar (markup da sidebar.js) */
 
 /* Pulsante segnala bug */
@@ -154,48 +134,6 @@
 
 /* Footer sidebar: card CineClub */
 .sidebar-footer { padding-top: var(--sp-3); }
-
-.cineclub-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  padding: 15px var(--sp-4);
-  border-radius: var(--r-lg);
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--fs-md);
-  color: #fff;
-  background:
-    linear-gradient(var(--bg-3), var(--bg-3)) padding-box,
-    var(--gradient-playful) border-box;
-  border: 1.5px solid transparent;
-  transition: transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2), background var(--dur-2);
-  position: relative;
-  overflow: hidden;
-}
-.cineclub-btn i {
-  font-size: 1.15rem;
-  background: var(--gradient-playful);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transition: transform var(--dur-2) var(--ease-spring);
-}
-.cineclub-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--glow-accent);
-}
-.cineclub-btn:hover i { transform: scale(1.2) rotate(8deg); }
-.cineclub-btn.active {
-  background: var(--gradient-playful);
-  box-shadow: var(--glow-accent);
-}
-.cineclub-btn.active i {
-  background: none;
-  -webkit-text-fill-color: #fff;
-}
 
 /* ==========================================================================
    HEADER — search flottante + azioni
@@ -572,10 +510,8 @@
   .logo { justify-content: center; padding: 0 0 var(--sp-4); }
   .logo h1 { display: none; }
   .nav-item { justify-content: center; padding: 14px 0; }
-  .nav-item span, .nav-item .count-badge { display: none; }
+  .nav-item span { display: none; }
   .nav-item:hover { transform: none; }
-  .cineclub-btn { justify-content: center; padding: 15px 0; }
-  .cineclub-btn span { display: none; }
   .sidebar-bug-container { justify-content: center; }
   .header { gap: var(--sp-3); }
 }

@@ -1,6 +1,6 @@
 import { TmdbService } from './services/tmdbService.js';
 import { OmdbService } from './services/omdbService.js';
-import { TopRatedCache, DirectorsCache } from './services/cacheService.js';
+import { DirectorsCache } from './services/cacheService.js';
 import { logger } from './services/loggerService.js';
 import directorsSummaryUrl from '../../data/directors-summary.json?url';
 
@@ -15,10 +15,8 @@ export class API {
     constructor() {
         this.tmdbService = new TmdbService();
         this.omdbService = new OmdbService();
-        this.topRatedCache = new TopRatedCache();
         this.directorsCache = new DirectorsCache();
         this.directorFilmographySummaryCache = new Map();
-        this.topRatedFallbacks = new Map();
 
         // Bind methods to maintain 'this' context if passed around
         this.processMovieResults = this.tmdbService.processMovieResults.bind(this.tmdbService);
@@ -215,52 +213,24 @@ export class API {
         return await this.tmdbService.getCultMovies();
     }
 
-    async getTopRatedMovies(sortBy = 'rating.desc') {
+    async getWeeklyTrendingMovies() {
         const language = this.getApiLanguageCode();
-        const fallbackKey = `${sortBy}:${language}`;
+        const data = await this.tmdbService.makeRequest(
+            `${this.tmdbService.baseUrl}/trending/movie/week?language=${language}`
+        );
+        return this.processMovieResults(data.results);
+    }
 
-        try {
-            const movies = await this.topRatedCache.getTopRatedMovies(
-                sortBy,
-                'excellent',
-                language,
-                async () => {
-                    const pages = [1, 2, 3, 4, 5];
-                    const results = [];
-                    for (let offset = 0; offset < pages.length; offset += 2) {
-                        const batch = pages.slice(offset, offset + 2);
-                        const batchResults = await Promise.all(batch.map(page =>
-                            this.tmdbService.makeRequest(
-                                `${this.tmdbService.baseUrl}/movie/top_rated?language=${language}&page=${page}`
-                            )
-                        ));
-                        results.push(...batchResults);
-                    }
-                    const rawMovies = results.flatMap(data => data?.results || []);
-                    const uniqueMovies = Array.from(
-                        new Map(rawMovies.map(movie => [movie.id, movie])).values()
-                    ).filter(movie => movie.vote_average >= 8.0 && movie.vote_count >= 500);
-                    const byRating = (a, b) => (a.vote_average || 0) - (b.vote_average || 0);
-                    const byReleaseDate = (a, b) =>
-                        (Date.parse(a.release_date || '') || 0) - (Date.parse(b.release_date || '') || 0);
-                    const comparators = {
-                        'rating.asc': byRating,
-                        'rating.desc': (a, b) => byRating(b, a),
-                        'release_date.asc': byReleaseDate,
-                        'release_date.desc': (a, b) => byReleaseDate(b, a)
-                    };
-                    uniqueMovies.sort(comparators[sortBy] || comparators['rating.desc']);
-
-                    return this.tmdbService.processMovieResults(uniqueMovies.slice(0, 100));
-                }
-            );
-
-            this.topRatedFallbacks.set(fallbackKey, movies);
-            return movies;
-        } catch (error) {
-            logger.error('Error loading top rated movies:', error);
-            return this.topRatedFallbacks.get(fallbackKey) || [];
-        }
+    async getUpcomingMovies() {
+        const language = this.getApiLanguageCode();
+        const region = language === 'it-IT' ? 'IT' : 'US';
+        const today = new Intl.DateTimeFormat('sv-SE').format(new Date());
+        const data = await this.tmdbService.makeRequest(
+            `${this.tmdbService.baseUrl}/movie/upcoming?language=${language}&region=${region}`
+        );
+        return this.processMovieResults((data.results ?? [])
+            .filter(movie => movie.release_date >= today)
+            .sort((a, b) => a.release_date.localeCompare(b.release_date)));
     }
 
     async getTopDirectors() {

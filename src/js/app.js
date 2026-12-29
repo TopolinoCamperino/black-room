@@ -4,7 +4,6 @@ import { DirectorCard } from './components/directorCard.js';
 import { authManager } from './utils/auth.js';
 import { i18n } from './utils/i18n.js';
 import { performanceManager } from './utils/performance.js';
-import { PagedCollection } from './utils/pagedCollection.js';
 import './config/supabase.js'; // Load Supabase configuration
 import { applicationRuntimeMethods } from './features/application-runtime.js';
 
@@ -23,7 +22,6 @@ class MovieTracker {
         this.loadedHomeTabs = new Set();
         this.homeTabLoadPromises = new Map();
         this.homeTabTransitionId = 0;
-        this.topRatedPager = new PagedCollection(48);
 
         // Event delegation cache
         this.eventDelegationHandlers = new Map();
@@ -40,7 +38,6 @@ class MovieTracker {
         // ULTRA-OPTIMIZATION: Local button state cache
         this.buttonStateCache = new Map();
         this.pendingButtonUpdates = new Set();
-        this.cineClubProposalsLoaded = false;
         this.isInitialized = false;
         this.coreMovieFeaturesPromise = null;
         this.friendsFeaturePromise = null;
@@ -146,7 +143,6 @@ class MovieTracker {
     async handleAuthChange(event, user) {
         try {
             if (event === 'login') {
-                this.cineClubProposalsLoaded = false;
                 await this.ensureCoreMovieFeatures();
                 this.setupEventListeners();
                 // User logged in - set user in database
@@ -159,7 +155,6 @@ class MovieTracker {
 
             } else if (event === 'logout') {
                 this.movieDetail?.hide();
-                this.cineClubProposalsLoaded = false;
                 // User logged out - clear user from database
                 if (this.database && this.database.setCurrentUser) {
                     this.database.setCurrentUser(null);
@@ -182,7 +177,6 @@ class MovieTracker {
         this.setupHomeTabs();
 
         // Mantiene al massimo 48 card Top Rated nel DOM in ogni momento.
-        this.setupTopRatedPagination();
 
         window.addEventListener('resize', () => this.handleResize());
 
@@ -230,7 +224,6 @@ class MovieTracker {
         if (!this.peopleFeaturePromise) {
             this.peopleFeaturePromise = import('./features/people.js').then(module => {
                 Object.assign(MovieTracker.prototype, module.peopleFeatureMethods);
-                this.setupGlobalEventDelegation();
                 return module.peopleFeatureMethods;
             }).catch(error => {
                 this.peopleFeaturePromise = null;
@@ -320,7 +313,6 @@ class MovieTracker {
             console.warn('Feature Vue Da Vedere non ancora montata');
             return;
         }
-        await this.loadMyProposals(true);
         await personalLists.load('watchlist');
     }
 
@@ -377,7 +369,6 @@ class MovieTracker {
 
     async updateAllCounters() {
         await window.personalMovieListsFeature?.refresh();
-        await window.shellFeature?.refreshCounts();
     }
 
 

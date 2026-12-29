@@ -28,7 +28,7 @@ function fixture() {
         mark_notification_read: null, mark_all_notifications_read: null, cancel_friend_request: null,
         get_user_friends: [{
             friendship_id: 9, friend_id: 'friend-1', friend_display_name: 'Ada', friend_email: 'ada@test',
-            friend_avatar_data: null, friend_privacy_settings: { public_lists: false },
+            friend_avatar_data: null, friend_privacy_settings: { public_lists: false, cover_id: 'neon' },
             friendship_date: '2026-10-01', watchlist_count: 0, watched_count: 0
         }],
         get_pending_requests: [{
@@ -62,7 +62,7 @@ function fixture() {
 }
 
 describe('NotificationsRepository', () => {
-    it.each(['club_screening_invite', 'club_screening_updated', 'club_screening_cancelled', 'club_screening_response'])('maps invitation-scoped screening metadata for %s', async kind => {
+    it.each(['club_screening_invite', 'club_screening_updated', 'club_screening_cancelled', 'club_screening_response', 'club_screening_rating_request'])('maps invitation-scoped screening metadata for %s', async kind => {
         const { notifications, responses } = fixture();
         responses.list_notifications = { items: [{ ...notification, kind, screening_id: 'screening-42', screening_response: kind === 'club_screening_response' ? 'declined' : null }], unread_count: 1, next_before_id: null };
         const page = await notifications.list();
@@ -141,7 +141,7 @@ describe('FriendshipRepository overview', () => {
         const overview = await friendships.getOverview();
         expect(overview.friends).toEqual([{
             friendshipId: 9, userId: 'friend-1', displayName: 'Ada', email: 'ada@test', avatarData: null,
-            publicLists: false, watchlistCount: 0, watchedCount: 0, since: '2026-10-01'
+            coverId: 'neon', publicLists: false, watchlistCount: 0, watchedCount: 0, since: '2026-10-01'
         }]);
         expect(overview.received[0]).toMatchObject({ friendshipId: 10, userId: 'friend-2', direction: 'received' });
         expect(overview.sent[0]).toMatchObject({ friendshipId: 11, userId: 'friend-3', displayName: 'cara@test', direction: 'sent' });

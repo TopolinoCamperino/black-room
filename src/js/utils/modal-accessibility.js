@@ -6,12 +6,13 @@ const focusableSelector = [
     'input:not([disabled])',
     'select:not([disabled])',
     'textarea:not([disabled])',
+    'summary',
     '[tabindex]:not([tabindex="-1"])'
 ].join(',');
 
 function focusableElements(modal) {
     return [...modal.querySelectorAll(focusableSelector)].filter(element => (
-        isVisible(element) && element.getAttribute('aria-hidden') !== 'true'
+        isVisible(element) && element.getAttribute('tabindex') !== '-1'
     ));
 }
 
@@ -31,7 +32,7 @@ function focusModalFallback(modal) {
     modal.focus();
 }
 
-export function activateModalAccessibility(modal, initialFocus = null) {
+export function activateModalAccessibility(modal, initialFocus = null, { keepInteractive = null } = {}) {
     if (!modal) return;
     const existing = modalStates.get(modal);
     if (existing) deactivateModalAccessibility(modal, { restoreFocus: false });
@@ -39,13 +40,26 @@ export function activateModalAccessibility(modal, initialFocus = null) {
     const previousFocus = existing?.previousFocus || document.activeElement;
     const inertTargets = [];
     const activeBranch = [];
-    for (let element = modal; element && element !== document.body; element = element.parentElement) {
-        activeBranch.push({ element, inert: element.inert });
-        element.inert = false;
+    const roots = keepInteractive ? [keepInteractive, modal] : [modal];
+    const dialog = keepInteractive ? modal.querySelector('[aria-modal="true"]') : null;
+    dialog?.setAttribute('aria-modal', 'false');
+    function restrictOutside(parent) {
+        for (const element of parent.children) {
+            if (!(element instanceof HTMLElement)) continue;
+            if (roots.some(root => element.contains(root))) {
+                activeBranch.push({ element, inert: element.inert });
+                element.inert = false;
+                if (!roots.includes(element)) restrictOutside(element);
+            } else {
+                inertTargets.push({ element, inert: element.inert });
+                element.inert = true;
+            }
+        }
     }
+    restrictOutside(document.body);
     const onKeydown = (event) => {
         if (event.key !== 'Tab' || modalStack.at(-1) !== modal) return;
-        const focusable = focusableElements(modal);
+        const focusable = roots.flatMap(focusableElements);
         if (focusable.length === 0) {
             event.preventDefault();
             focusModalFallback(modal);
@@ -53,7 +67,7 @@ export function activateModalAccessibility(modal, initialFocus = null) {
         }
         const first = focusable[0];
         const last = focusable.at(-1);
-        if (!modal.contains(document.activeElement)) {
+        if (!roots.some(root => root.contains(document.activeElement))) {
             event.preventDefault();
             (event.shiftKey ? last : first).focus();
         } else if (event.shiftKey && document.activeElement === first) {
@@ -65,21 +79,8 @@ export function activateModalAccessibility(modal, initialFocus = null) {
         }
     };
 
-    for (let branch = modal; branch?.parentElement && branch.parentElement !== document.body; branch = branch.parentElement) {
-        for (const sibling of branch.parentElement.children) {
-            if (sibling === branch || !(sibling instanceof HTMLElement)) continue;
-            inertTargets.push({ element: sibling, inert: sibling.inert });
-            sibling.inert = true;
-        }
-    }
-    for (const sibling of document.body.children) {
-        if (sibling === modal || sibling.contains(modal) || !(sibling instanceof HTMLElement)) continue;
-        inertTargets.push({ element: sibling, inert: sibling.inert });
-        sibling.inert = true;
-    }
-
-    const focusTarget = () => {
-        if (modalStack.at(-1) !== modal) return;
+    const focusTarget = (force = false) => {
+        if (modalStack.at(-1) !== modal || (!force && keepInteractive?.contains(document.activeElement))) return;
         const target = typeof initialFocus === 'string'
             ? modal.querySelector(initialFocus)
             : initialFocus;
@@ -92,12 +93,12 @@ export function activateModalAccessibility(modal, initialFocus = null) {
     modalStack.push(modal);
     modal.setAttribute('aria-hidden', 'false');
     document.addEventListener('keydown', onKeydown);
-    focusTarget();
+    focusTarget(true);
     const focusFrame = typeof window.requestAnimationFrame === 'function'
-        ? window.requestAnimationFrame(focusTarget)
+        ? window.requestAnimationFrame(() => focusTarget())
         : undefined;
     const focusTimer = window.setTimeout(focusTarget, 80);
-    modalStates.set(modal, { previousFocus, onKeydown, focusFrame, focusTimer, inertTargets, activeBranch });
+    modalStates.set(modal, { previousFocus, onKeydown, focusFrame, focusTimer, inertTargets, activeBranch, dialog });
 }
 
 export function deactivateModalAccessibility(modal, { restoreFocus = true } = {}) {
@@ -112,6 +113,7 @@ export function deactivateModalAccessibility(modal, { restoreFocus = true } = {}
     const index = modalStack.lastIndexOf(modal);
     if (index >= 0) modalStack.splice(index, 1);
     modal.setAttribute('aria-hidden', 'true');
+    state?.dialog?.setAttribute('aria-modal', 'true');
     for (const { element, inert } of state?.inertTargets ?? []) element.inert = inert;
     for (const { element, inert } of state?.activeBranch ?? []) element.inert = inert;
     if (restoreFocus && state?.previousFocus?.isConnected) state.previousFocus.focus();

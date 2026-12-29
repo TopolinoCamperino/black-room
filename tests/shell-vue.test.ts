@@ -13,7 +13,6 @@ import enTranslations from '../src/js/translations/en.js';
 function source(overrides: Partial<ShellDataSource> = {}): ShellDataSource {
     return {
         search: vi.fn().mockResolvedValue([]),
-        counts: vi.fn().mockResolvedValue({ watchlist: 0, watched: 0 }),
         ...overrides
     };
 }
@@ -179,29 +178,24 @@ describe('shell Vue', () => {
         expect(wrapper.findAll('.search-result-item')).toHaveLength(0);
     });
 
-    it('mantiene navigazione, contatori e azioni pubbliche della sidebar', async () => {
+    it('mantiene navigazione e azioni del menu senza contatori', async () => {
         const onNavigate = vi.fn();
         const onOpenCineClub = vi.fn();
-        const onReportIssue = vi.fn();
         const wrapper = mount(SidebarNavigation, {
-            props: { onNavigate, onOpenCineClub, onReportIssue }
+            props: { onNavigate, onOpenCineClub }
         });
         const exposed = wrapper.vm as unknown as {
             setActive(page: 'watched'): void;
-            setCounts(counts: { watchlist: number; watched: number }): void;
         };
         exposed.setActive('watched');
-        exposed.setCounts({ watchlist: 3, watched: 12 });
         await wrapper.vm.$nextTick();
 
         expect(wrapper.get('[data-page="watched"]').classes()).toContain('active');
-        expect(wrapper.get('[data-page="watchlist"] .count-badge').text()).toBe('3');
-        expect(wrapper.get('[data-page="watched"] .count-badge').text()).toBe('12');
+        expect(wrapper.get('[data-page="watchlist"]').text()).toBe('Da Vedere');
+        expect(wrapper.get('[data-page="watched"]').text()).toBe('Visti');
         await wrapper.get('[data-page="stats"]').trigger('click');
         await wrapper.get('.cineclub-btn').trigger('click');
-        await wrapper.get('#bug-report-btn').trigger('click');
         expect(onNavigate).toHaveBeenCalledWith('stats');
         expect(onOpenCineClub).toHaveBeenCalledOnce();
-        expect(onReportIssue).toHaveBeenCalledOnce();
     });
 });

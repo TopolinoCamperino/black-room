@@ -27,7 +27,7 @@ export interface FriendsFeatureController {
 }
 
 export interface MountFriendsOptions {
-    onOpenFriend?: (friend: FriendDirectoryEntry, button?: HTMLElement) => void;
+    onOpenFriend?: (friend: FriendDirectoryEntry, button?: HTMLElement, tab?: 'watchlist' | 'watched') => void;
     onChanged?: () => void;
 }
 
@@ -64,8 +64,8 @@ export function mountFriendsFeature(options: MountFriendsOptions = {}): FriendsF
         remove: id => changed(() => friendships.remove(id))
     };
 
-    const onOpenFriend = options.onOpenFriend ?? ((friend: FriendDirectoryEntry, button?: HTMLElement) => {
-        void getMovieTracker().then(tracker => tracker.openFriendFromVue?.(friend, button));
+    const onOpenFriend = options.onOpenFriend ?? ((friend: FriendDirectoryEntry, button?: HTMLElement, tab?: 'watchlist' | 'watched') => {
+        void getMovieTracker().then(tracker => tracker.openFriendFromVue?.(friend, button, tab));
     });
     const app = createApp(FriendsPage, { onOpenFriend });
     app.use(appPinia);

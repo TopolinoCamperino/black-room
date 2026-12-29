@@ -3,7 +3,7 @@ import { RepositoryBase } from './repository-base';
 
 export type NotificationKind = 'friend_request' | 'friend_accepted' | 'club_member_joined'
     | 'club_proposal' | 'club_watched' | 'club_review' | 'club_screening_invite' | 'club_screening_updated'
-    | 'club_screening_cancelled' | 'club_screening_response';
+    | 'club_screening_cancelled' | 'club_screening_response' | 'club_screening_rating_request';
 
 export interface AppNotification {
     id: number;
@@ -54,7 +54,8 @@ function kind(value: Json | undefined): NotificationKind {
     switch (value) {
         case 'friend_request': case 'friend_accepted': case 'club_member_joined':
         case 'club_proposal': case 'club_watched': case 'club_review':
-        case 'club_screening_invite': case 'club_screening_updated': case 'club_screening_cancelled': case 'club_screening_response': return value;
+        case 'club_screening_invite': case 'club_screening_updated': case 'club_screening_cancelled': case 'club_screening_response':
+        case 'club_screening_rating_request': return value;
         default: throw new Error('Tipo di notifica non valido');
     }
 }

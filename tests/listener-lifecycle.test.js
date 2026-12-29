@@ -49,26 +49,38 @@ describe('ciclo di vita dei listener', () => {
         expect(feature.showPersonDetail).toHaveBeenCalledWith('287');
     });
 
-    it('collega i filtri dei registi una sola volta', () => {
+    it('collega i filtri a tema una sola volta e ripristina la popolarità come prima scelta', async () => {
         document.body.innerHTML = `
-            <select id="directors-sort"><option value="alphabetical">A-Z</option></select>
-            <select id="directors-era"><option value="all">Tutte</option></select>
+            <div id="directors-sort-host"></div>
+            <div id="directors-era-host"></div>
             <button id="directors-reset-filters">Reset</button>
         `;
         const feature = {
             ...homeFeatureMethods,
             renderDirectorsWithFilters: vi.fn(),
-            resetDirectorsFilters: vi.fn()
+            showNotification: vi.fn()
         };
 
-        feature.setupDirectorsFilters();
-        feature.setupDirectorsFilters();
-        document.getElementById('directors-sort').dispatchEvent(new Event('change'));
-        document.getElementById('directors-era').dispatchEvent(new Event('change'));
-        document.getElementById('directors-reset-filters').click();
-
+        feature.setupHomeFilters();
+        feature.setupHomeFilters();
+        const options = [...document.querySelectorAll('#directors-sort-options button')];
+        expect(options[0].dataset.value).toBe('popularity');
+        expect(options[0].getAttribute('aria-pressed')).toBe('true');
+        document.getElementById('directors-sort').click();
+        options[1].click();
+        document.getElementById('directors-era').click();
+        document.querySelector('#directors-era-options [data-value="modern"]').click();
+        expect(feature.homeFilters.directors).toBe('alphabetical');
+        expect(feature.homeFilters.era).toBe('modern');
         expect(feature.renderDirectorsWithFilters).toHaveBeenCalledTimes(2);
-        expect(feature.resetDirectorsFilters).toHaveBeenCalledOnce();
+
+        document.getElementById('directors-reset-filters').click();
+        await Promise.resolve();
+        expect(feature.homeFilters.directors).toBe('popularity');
+        expect(feature.homeFilters.era).toBe('all');
+        expect(options[0].getAttribute('aria-pressed')).toBe('true');
+        expect(feature.renderDirectorsWithFilters).toHaveBeenCalledTimes(3);
+        expect(feature.showNotification).toHaveBeenCalledOnce();
     });
 
     it('mantiene un solo listener Escape per il modal regista', () => {

@@ -11,6 +11,7 @@ import {
 
 const props = defineProps<{
     onOpenProfile: () => void;
+    onReportIssue: () => void;
     onShowLogin: () => void;
 }>();
 
@@ -67,9 +68,25 @@ function close(): void {
     open.value = false;
 }
 
+function closeOnNavigation(event: MouseEvent): void {
+    if (event.target instanceof Element && event.target.closest('#shell-sidebar-vue-root a, #shell-sidebar-vue-root button')) close();
+}
+
+function dismiss(event: KeyboardEvent): void {
+    if (!open.value) return;
+    event.stopPropagation();
+    close();
+    (event.currentTarget as HTMLElement).querySelector('button')?.focus();
+}
+
 function openProfile(): void {
     close();
     props.onOpenProfile();
+}
+
+function reportIssue(): void {
+    close();
+    props.onReportIssue();
 }
 
 async function logout(): Promise<void> {
@@ -102,7 +119,7 @@ defineExpose({ synchronize, reset });
 </script>
 
 <template>
-    <div v-if="session.authenticated" id="user-dropdown" class="user-dropdown">
+    <div v-show="session.authenticated" id="user-dropdown" class="user-dropdown" @keydown.esc="dismiss">
         <button
             id="user-menu-btn"
             class="user-menu-btn"
@@ -116,10 +133,15 @@ defineExpose({ synchronize, reset });
             <span id="user-name" class="user-name">{{ displayName }}</span>
             <i class="fas fa-chevron-down"></i>
         </button>
-        <div id="user-menu-content" class="user-menu-content" :class="{ active: open }" role="menu" @click.stop>
+        <div id="user-menu-content" class="user-menu-content" :class="{ active: open }" role="menu" @click.stop="closeOnNavigation">
+            <slot name="navigation"><div id="shell-sidebar-vue-root"></div></slot>
             <a id="user-profile" href="#" class="user-menu-item" role="menuitem" @click.prevent="openProfile">
-                <i class="fas fa-user"></i><span>{{ t('auth.profile', 'Profilo') }}</span>
+                <i class="fas fa-user" aria-hidden="true"></i><span>{{ t('auth.profile', 'Profilo') }}</span>
             </a>
+            <div class="user-menu-divider"></div>
+            <button id="bug-report-btn" class="user-menu-item" type="button" role="menuitem" @click="reportIssue">
+                <i class="fas fa-bug" aria-hidden="true"></i><span>{{ t('buttons.reportIssue', 'Segnala bug o feedback') }}</span>
+            </button>
             <div class="user-menu-divider"></div>
             <a id="user-logout" href="#" class="user-menu-item" role="menuitem" @click.prevent="logout">
                 <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sign-out-alt'"></i>
@@ -127,7 +149,7 @@ defineExpose({ synchronize, reset });
             </a>
         </div>
     </div>
-    <button v-else id="login-btn" class="login-btn" type="button" @click="onShowLogin">
+    <button v-if="!session.authenticated" id="login-btn" class="login-btn" type="button" @click="onShowLogin">
         <i class="fas fa-user"></i><span>{{ t('auth.login', 'Accedi') }}</span>
     </button>
 </template>

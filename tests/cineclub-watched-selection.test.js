@@ -97,6 +97,33 @@ afterEach(() => {
 });
 
 describe('watched CineClub club selection', () => {
+    it('preselects the notified club even when the attendee has no club rating yet', async () => {
+        const clubA = { id: 'a', name: 'A' };
+        const clubB = { id: 'b', name: 'B' };
+        const dataSource = source();
+        dataSource.getMyFilmRating.mockResolvedValue({ found: true, rating: null });
+        window.cineclubMembership = membership({ activeClub: clubA, clubs: [clubA, clubB], sources: { a: source(), b: dataSource } });
+        const feature = makeFeature();
+        feature.setupWatchedCineClubSelection({ id: 550 }, { editing: true, ratingClubId: 'b' });
+        await vi.waitFor(() => expect(feature.getWatchedCineClubSelection()).toMatchObject({
+            valid: true, enabled: true, context: { clubId: 'b' }
+        }));
+        expect(dataSource.getMyFilmRating).toHaveBeenCalledWith(550);
+    });
+
+    it('saves attendance without giving the slider’s default score', async () => {
+        document.getElementById('movie-rating').insertAdjacentHTML('beforebegin',
+            '<input type="checkbox" id="watched-rating-enabled">');
+        const clubSource = source({ getMyFilmRating: vi.fn().mockResolvedValue({ found: true, rating: null }) });
+        window.cineclubMembership = membership({ clubs: [{ id: 'b' }], sources: { b: clubSource } });
+        const feature = makeFeature();
+        feature.setupWatchedCineClubSelection(feature.currentWatchedMovie, { editing: true, ratingClubId: 'b' });
+        await vi.waitFor(() => expect(feature.getWatchedCineClubSelection()).toMatchObject({ valid: true, enabled: true }));
+        await feature.saveWatchedForm();
+        expect(feature.database.addToWatchedWithDetails).toHaveBeenCalledWith(550, expect.objectContaining({ rating: null }));
+        expect(clubSource.rateFilm).toHaveBeenCalledWith(expect.objectContaining({ rating: null }));
+    });
+
     it.each(['home', 'watchlist'])('aggiorna scheda, cache e card solo dopo il salvataggio personale da %s', async currentPage => {
         const saved = deferred();
         const feature = makeFeature({ currentPage });

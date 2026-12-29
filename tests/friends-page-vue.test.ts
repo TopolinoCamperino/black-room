@@ -4,10 +4,13 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FriendsPage from '../src/app/features/friends/FriendsPage.vue';
+import { defaultFriendCover, friendCover } from '../src/app/features/friends/friend-covers';
 import { FRIENDS_DATA_SOURCE, type FriendsDataSource, type FriendshipOverview } from '../src/app/features/friends/friends.contract';
 import { useSessionStore } from '../src/app/stores/session';
 import { NOTIFICATION_FEED_CHANGED_EVENT } from '../src/app/features/notifications/notifications.contract';
 import { FriendRequestError } from '../src/app/data/repositories/friendship-repository';
+import { friendsFeatureMethods } from '../src/js/features/friends.js';
+import { peopleFeatureMethods } from '../src/js/features/people.js';
 
 const friend = {
     friendshipId: 1, userId: 'friend-1', displayName: 'Ada Lovelace', email: 'ada@example.com', avatarData: null,
@@ -58,6 +61,22 @@ describe('friends hub Vue', () => {
         expect(wrapper.get('.friends-hub__requests').text()).toContain('Linus Torvalds');
         expect(wrapper.get('.friends-hub__request-group').text()).toContain('In arrivo');
         expect(wrapper.get('.friends-hub__request-group:nth-child(2)').text()).toContain('Inviate');
+        wrapper.unmount();
+    });
+
+    it('groups contacts by letter and shows their selected profile cover', async () => {
+        const { wrapper } = mountPage({
+            data: { ...overview, friends: [
+                { ...friend, friendshipId: 3, displayName: 'Zoe', coverId: 'removed-cover' },
+                { ...friend, friendshipId: 2, displayName: 'Àlex' },
+                { ...friend, displayName: 'Ada Lovelace', coverId: 'poster-16' }
+            ] }
+        });
+        await flushPromises();
+        expect(wrapper.findAll('.friend-directory__letter').map(letter => letter.text())).toEqual(['A', 'Z']);
+        expect(wrapper.findAll('.friend-entry__name').map(name => name.text())).toEqual(['Ada Lovelace', 'Àlex', 'Zoe']);
+        expect(wrapper.findAll('.friend-entry__cover').map(cover => cover.attributes('src')))
+            .toEqual([friendCover('poster-16').url, defaultFriendCover.url, defaultFriendCover.url]);
         wrapper.unmount();
     });
 
@@ -203,8 +222,9 @@ describe('friends hub Vue', () => {
         const remove = vi.fn().mockResolvedValue(undefined);
         const { wrapper } = mountPage({ onOpenFriend, dataSource: { remove } });
         await flushPromises();
-        await wrapper.get('.friends-hub__button--secondary').trigger('click');
-        expect(onOpenFriend).toHaveBeenCalledWith(friend, expect.any(HTMLElement));
+        await wrapper.get('.friend-entry').trigger('click');
+        expect(onOpenFriend).toHaveBeenCalledWith(friend, expect.any(HTMLElement), 'watchlist');
+        await wrapper.get('.friend-entry').trigger('contextmenu');
         await wrapper.get('.friends-hub__remove-trigger').trigger('click');
         expect(wrapper.text()).toContain('Rimuovere Ada Lovelace?');
         expect(remove).not.toHaveBeenCalled();
@@ -213,6 +233,41 @@ describe('friends hub Vue', () => {
         await flushPromises();
         expect(wrapper.text()).toContain('Amicizia rimossa.');
         wrapper.unmount();
+    });
+
+    it('keeps removal usable from the visible actions button and shows list privacy', async () => {
+        const remove = vi.fn();
+        const { wrapper } = mountPage({
+            data: { ...overview, friends: [{ ...friend, publicLists: false }] },
+            dataSource: { remove }
+        });
+        const host = document.createElement('div');
+        document.body.append(host);
+        host.append(wrapper.element);
+        try {
+            await flushPromises();
+            expect(wrapper.get('.friend-entry').text()).toContain('Liste private');
+            expect(wrapper.get('#friends-search').element.closest('.friends-hub__toolbar'))
+                .toBe(wrapper.get('#open-friendship-management').element.parentElement);
+
+            const actions = wrapper.get('.friend-actions__trigger');
+            expect(actions.attributes('aria-label')).toBe('Azioni per Ada Lovelace');
+            await actions.trigger('click');
+            const removeItem = wrapper.get('.friends-hub__remove-trigger');
+            expect(actions.attributes('aria-expanded')).toBe('true');
+            expect(document.activeElement).toBe(removeItem.element);
+            await removeItem.trigger('click');
+
+            const cancel = wrapper.get('.friend-confirm .friends-hub__text-button');
+            expect(document.activeElement).toBe(cancel.element);
+            await cancel.trigger('keydown', { key: 'Escape' });
+            expect(wrapper.find('.friend-confirm').exists()).toBe(false);
+            expect(document.activeElement).toBe(actions.element);
+            expect(remove).not.toHaveBeenCalled();
+        } finally {
+            wrapper.unmount();
+            host.remove();
+        }
     });
 
     it('does not read while unauthenticated and ignores a stale load after reset', async () => {
@@ -234,23 +289,54 @@ describe('friends hub Vue', () => {
         next.wrapper.unmount();
     });
 
-    it('refreshes translated labels and removes the language listener on unmount', async () => {
+    it('refreshes translated labels without replacing the Vue friends and requests tabs', async () => {
         let language = 'it';
         const listeners = new Set<(language: string) => void>();
         window.i18n = {
             getCurrentLanguage: () => language,
-            t: (key: string) => key === 'friendsHub.title' ? (language === 'en' ? 'Friends' : 'Amici') : key,
+            t: (key: string) => {
+                if (key === 'friendsHub.title') return language === 'en' ? 'Friends' : 'Amici';
+                if (key === 'friendsHub.requestsTab') return language === 'en' ? 'Requests' : 'Richieste';
+                return key;
+            },
             addListener: (callback: (language: string) => void) => listeners.add(callback),
             removeListener: (callback: (language: string) => void) => listeners.delete(callback)
         } as never;
-        const { wrapper } = mountPage();
-        await flushPromises();
-        language = 'en';
-        listeners.forEach(listener => listener(language));
-        await wrapper.vm.$nextTick();
-        expect(wrapper.get('#friends-hub-title').text()).toBe('Friends');
-        expect(listeners.size).toBe(1);
-        wrapper.unmount();
+        const { wrapper, source } = mountPage({ data: { friends: [friend], received: [], sent: [] } });
+        const host = document.createElement('div');
+        host.id = 'friends-vue-root';
+        host.setAttribute('data-v-app', '');
+        document.body.append(host);
+        host.append(wrapper.element);
+        const tracker = {
+            ...friendsFeatureMethods,
+            currentPage: 'friendlist',
+            i18n: window.i18n,
+            showLoading: vi.fn(),
+            loadFriendlistData: vi.fn()
+        };
+        try {
+            await flushPromises();
+            language = 'en';
+            listeners.forEach(listener => listener(language));
+            await peopleFeatureMethods.reloadMovieContent.call(tracker);
+            expect(tracker.loadFriendlistData).not.toHaveBeenCalled();
+            expect(source.getOverview).toHaveBeenCalledTimes(1);
+            tracker.loadPendingRequests([]);
+            tracker.loadFriendsList([]);
+            expect(wrapper.get('#friends-hub-title').text()).toBe('Friends');
+            expect(wrapper.get('#pending-requests').text()).toContain('Requests');
+            expect(wrapper.get('#pending-request-count').text()).toBe('0');
+            expect(wrapper.find('.friend-requests-empty').exists()).toBe(false);
+            expect(wrapper.get('#friends-list').text()).toContain('Ada Lovelace');
+            await wrapper.get('#pending-requests').trigger('click');
+            expect(wrapper.get('#pending-requests').attributes('aria-selected')).toBe('true');
+            expect(wrapper.find('.friends-hub__requests').exists()).toBe(true);
+            expect(listeners.size).toBe(1);
+        } finally {
+            wrapper.unmount();
+            host.remove();
+        }
         expect(listeners.size).toBe(0);
     });
 });

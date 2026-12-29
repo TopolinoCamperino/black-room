@@ -7,7 +7,6 @@
    LISTE (Da Vedere / Visti) — header giocoso
    ========================================================================== */
 
-.random-watchlist-btn,
 .random-movie-btn {
   display: inline-flex;
   align-items: center;
@@ -24,14 +23,11 @@
   font-size: var(--fs-md);
   transition: transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2);
 }
-.random-watchlist-btn:hover,
 .random-movie-btn:hover {
   transform: translateY(-2px) scale(1.03);
   box-shadow: var(--glow-accent);
 }
-.random-watchlist-btn:hover i,
 .random-movie-btn:hover i { animation: wiggle 0.5s var(--ease-in-out); }
-.random-watchlist-btn i,
 .random-movie-btn i {
   background: var(--gradient-playful);
   -webkit-background-clip: text;
@@ -946,7 +942,6 @@
    LISTE DI UN AMICO — sottopagina interna ad Amici
    ========================================================================== */
 
-#friendlist-overview[hidden],
 .friend-lists-page-view[hidden] {
   display: none;
 }
@@ -985,11 +980,10 @@
 }
 
 .friend-lists-page-header {
-  display: flex;
-  align-items: center;
-  min-height: 100px;
-  padding: var(--sp-2) 0 var(--sp-5);
-  border-bottom: 1px solid var(--border-1);
+  padding: var(--sp-3) clamp(16px, 3vw, 46px) var(--sp-5);
+  background: linear-gradient(90deg, rgba(2,10,13,.96), rgba(2,10,13,.84) 35%, transparent 85%),
+              var(--friend-cover-image, none) var(--friend-cover-position, center) / cover;
+  border-radius: var(--r-md);
 }
 
 .friend-lists-profile {
@@ -1036,44 +1030,25 @@
   font-weight: 700;
 }
 
-.friend-lists-page-body { padding-top: var(--sp-5); }
-
 .friend-lists-tabs {
   display: flex;
-  gap: 6px;
-  width: min(520px, 100%);
-  margin-bottom: var(--sp-6);
-  padding: 5px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-pill);
-  background: rgba(1, 6, 8, 0.28);
+  border-bottom: 1px solid var(--border-2);
+  margin-bottom: var(--sp-5);
 }
 .friend-lists-tabs .friend-tab {
   display: inline-flex;
-  flex: 1;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  text-align: center;
+  min-height: 46px;
+  gap: 7px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
 }
 .friend-lists-tabs .friend-tab.active {
-  background: rgba(var(--sand-rgb), 0.14);
-  color: var(--play);
-  box-shadow: inset 0 0 0 1px rgba(var(--sand-rgb), 0.24);
+  background: transparent;
+  border-bottom-color: var(--sand);
+  color: var(--sand-soft);
 }
-
-.friend-tab-count {
-  display: inline-flex;
-  min-width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 7px;
-  border-radius: var(--r-pill);
-  background: rgba(1, 6, 8, 0.42);
-  color: currentColor;
-  font-size: var(--fs-xs);
-}
+.friend-tab-count::before { content: "·"; margin-right: 6px; }
 
 .friend-lists-content {
   min-height: 360px;
@@ -1114,32 +1089,6 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.friend-info-icon {
-  display: inline-flex;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  align-items: center;
-  justify-content: center;
-  margin-top: -4px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-3);
-  font-size: 1rem;
-  transition: color var(--dur-2), background var(--dur-2), transform var(--dur-2) var(--ease-out);
-}
-.friend-info-icon:hover,
-.friend-info-icon[aria-expanded='true'] {
-  background: rgba(var(--accent-soft-rgb), 0.07);
-  color: var(--accent-soft);
-  transform: translateY(-1px);
-}
-.friend-info-icon:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 @media (max-width: 720px) {
   .friendlist-page-header { align-items: stretch; flex-direction: column; }
   .friend-add-button { width: 100%; }
@@ -1283,70 +1232,6 @@
    RESPONSIVE PAGINE
    ========================================================================== */
 
-.top-rated-pagination {
-  display: grid;
-  grid-template-columns: minmax(130px, 1fr) auto minmax(130px, 1fr);
-  align-items: center;
-  gap: var(--sp-4);
-  width: min(560px, 100%);
-  margin: var(--sp-7) auto var(--sp-3);
-  padding: 10px;
-  border: 1px solid var(--border-1);
-  border-radius: 22px 38px 22px 38px;
-  background: rgba(7, 24, 29, 0.72);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.03), var(--shadow-1);
-}
-
-.top-rated-pagination[hidden] {
-  display: none;
-}
-
-.top-rated-page-btn {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 9px 16px;
-  border: 1px solid var(--border-2);
-  border-radius: 15px 24px 15px 24px;
-  background: rgba(var(--accent-soft-rgb), 0.06);
-  color: var(--text-2);
-  font-weight: 900;
-  transition: transform var(--dur-2) var(--ease-spring), color var(--dur-2),
-    border-color var(--dur-2), background var(--dur-2), box-shadow var(--dur-2);
-}
-
-.top-rated-page-btn:last-child {
-  border-radius: 24px 15px 24px 15px;
-}
-
-.top-rated-page-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: var(--border-accent);
-  background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent-soft);
-  box-shadow: var(--glow-accent-soft);
-}
-
-.top-rated-page-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.top-rated-page-btn:disabled {
-  cursor: default;
-  opacity: 0.34;
-}
-
-.top-rated-page-status {
-  min-width: 112px;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: 900;
-  text-align: center;
-}
-
 @media (max-width: 1100px) {
   .stats-layout { grid-template-columns: 1fr; }
   .friendlist-layout { grid-template-columns: 1fr; }
@@ -1356,11 +1241,4 @@
   .page-header { flex-direction: column; align-items: flex-start; }
   .profile-header { flex-direction: column; text-align: center; }
   .add-friend-form { flex-direction: column; }
-  .top-rated-pagination {
-    grid-template-columns: 1fr 1fr;
-  }
-  .top-rated-page-status {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
 }

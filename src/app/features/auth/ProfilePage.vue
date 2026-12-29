@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { activateModalAccessibility, deactivateModalAccessibility } from '../../../js/utils/modal-accessibility.js';
+import { friendCovers, friendCover, defaultFriendCover, coverStyle } from '../friends/friend-covers';
 import defaultAvatarUrl from '../../../assets/icons/user.png';
 import { performanceManager } from '../../../js/utils/performance.js';
 import type { UserProfile } from '../../data/repositories/profile-repository';
@@ -28,6 +29,9 @@ const displayName = ref('Utente');
 const email = ref('');
 const joinedAt = ref<string | null>(null);
 const avatar = ref(defaultAvatarUrl);
+const savedCover = ref(defaultFriendCover.id);
+const draftCover = ref(defaultFriendCover.id);
+const galleryOpen = ref(false);
 const publicLists = ref(true);
 const showMovieDetails = ref(true);
 const nicknameElement = ref<HTMLElement | null>(null);
@@ -61,12 +65,13 @@ const joinedText = computed(() => {
     return translate('profile.joined', `Membro dal: ${formatted}`, { date: formatted });
 });
 
-function privacyFrom(profile: UserProfile): { publicLists: boolean; showDetails: boolean } {
+function privacyFrom(profile: UserProfile): { publicLists: boolean; showDetails: boolean; cover: string } {
     const value = profile.privacy_settings;
     const settings = value && typeof value === 'object' && !Array.isArray(value)
         ? value as Record<string, unknown>
         : {};
     return {
+        cover: friendCover(settings.cover_id).id,
         publicLists: settings.public_lists !== false,
         showDetails: settings.show_movie_details !== false
     };
@@ -95,6 +100,8 @@ async function load(): Promise<void> {
         displayName.value = profile.display_name || displayName.value;
         avatar.value = profile.avatar_data || profile.avatar_url || defaultAvatarUrl;
         const privacy = privacyFrom(profile);
+        savedCover.value = privacy.cover;
+        galleryOpen.value = false;
         publicLists.value = privacy.publicLists;
         showMovieDetails.value = privacy.showDetails;
     } catch (cause) {
@@ -117,6 +124,9 @@ function reset(): void {
     email.value = '';
     joinedAt.value = null;
     avatar.value = defaultAvatarUrl;
+    savedCover.value = defaultFriendCover.id;
+    draftCover.value = savedCover.value;
+    galleryOpen.value = false;
     publicLists.value = true;
     showMovieDetails.value = true;
     closeDialog();
@@ -160,6 +170,22 @@ function handleNicknameKey(event: KeyboardEvent): void {
         event.preventDefault();
         if (nicknameElement.value) nicknameElement.value.textContent = displayName.value;
         nicknameElement.value?.blur();
+    }
+}
+
+async function saveCover(): Promise<void> {
+    const currentRequest = request;
+    saving.value = true;
+    try {
+        await profiles.update({ privacy_settings: { cover_id: draftCover.value } });
+        if (currentRequest !== request) return;
+        savedCover.value = draftCover.value;
+        galleryOpen.value = false;
+        notify(t('profile.covers.saved', 'Copertina salvata'), 'success');
+    } catch {
+        if (currentRequest === request) notify(t('profile.covers.error', 'Impossibile salvare la copertina'), 'error');
+    } finally {
+        if (currentRequest === request) saving.value = false;
     }
 }
 
@@ -374,6 +400,7 @@ onMounted(() => {
     document.addEventListener('keydown', onDialogKeydown);
 });
 onBeforeUnmount(() => {
+    request += 1;
     const dialog = activeDialog.value;
     if (dialog) deactivateModalAccessibility(
         document.getElementById(dialog === 'delete' ? 'delete-account-modal' : `change-${dialog}-modal`),
@@ -391,7 +418,7 @@ defineExpose({ load, reset });
         <div v-if="loading" class="loading">{{ t('common.loading', 'Caricamento...') }}</div>
         <div v-else-if="error" class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>{{ error }}</h3></div>
         <template v-else>
-            <div class="profile-header">
+            <div class="profile-header profile-cover" :style="coverStyle(galleryOpen ? draftCover : savedCover)">
                 <div class="profile-avatar">
                     <img id="user-avatar" :src="avatar" alt="Avatar" :aria-busy="saving" @click="selectAvatar">
                     <input ref="avatarInput" id="profile-avatar-input" type="file" accept="image/*" hidden @change="uploadAvatar">
@@ -401,7 +428,20 @@ defineExpose({ load, reset });
                     <p id="profile-email">{{ email }}</p>
                     <p id="profile-joined">{{ joinedText }}</p>
                 </div>
+                <button class="account-btn cover-edit" type="button" :aria-expanded="galleryOpen" aria-controls="cover-gallery" :disabled="saving" @click="draftCover = savedCover; galleryOpen = !galleryOpen">{{ t('profile.covers.change', 'Cambia copertina') }}</button>
             </div>
+            <section v-if="galleryOpen" id="cover-gallery" :aria-label="t('profile.covers.change', 'Cambia copertina')">
+                <div class="cover-options">
+                    <button v-for="cover in friendCovers" :key="cover.id" type="button" :disabled="saving" :aria-pressed="draftCover === cover.id" @click="draftCover = cover.id">
+                        <img :src="cover.url" alt="" loading="lazy" width="2160" height="660">
+                        <span>{{ t('profile.covers.' + cover.id, cover.id) }}</span>
+                    </button>
+                </div>
+                <div class="cover-actions">
+                    <button type="button" class="account-btn" :disabled="saving" @click="galleryOpen = false">{{ t('profile.covers.cancel', 'Annulla') }}</button>
+                    <button type="button" class="btn-primary" :disabled="saving" @click="saveCover()">{{ t('profile.covers.save', 'Salva copertina') }}</button>
+                </div>
+            </section>
 
             <div class="profile-privacy">
                 <h3>{{ t('profile.privacy.title', 'Impostazioni Privacy') }}</h3>
@@ -446,3 +486,31 @@ defineExpose({ load, reset });
     <div v-if="activeDialog === 'password'" id="change-password-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title"><div class="auth-header"><h2 id="change-password-title"><i class="fas fa-lock" aria-hidden="true"></i> Cambia Password</h2><button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><form id="change-password-form" class="auth-form" @submit.prevent="changePassword"><div class="form-group"><label for="profile-new-password">Nuova password</label><input id="profile-new-password" v-model="newPassword" type="password" class="form-input" minlength="6" required></div><div class="form-group"><label for="profile-confirm-password">Conferma password</label><input id="profile-confirm-password" v-model="confirmPassword" type="password" class="form-input" minlength="6" required aria-describedby="profile-password-error" :aria-invalid="Boolean(operationError)"><span id="profile-password-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-primary auth-submit-btn" :disabled="saving">Aggiorna Password</button></form></div></div>
     <div v-if="activeDialog === 'delete'" id="delete-account-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title"><div class="modal-header"><h3 id="delete-account-title"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Elimina Account</h3><button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><div class="modal-body"><p>Questa azione è irreversibile e cancellerà definitivamente tutti i tuoi dati.</p><form id="delete-account-form" @submit.prevent="deleteAccount"><div class="form-group"><label for="delete-confirm">Scrivi “ELIMINA” per confermare</label><input id="delete-confirm" v-model="deleteConfirmation" class="form-input" required aria-describedby="delete-account-error" :aria-invalid="Boolean(operationError)"><span id="delete-account-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-danger" :disabled="saving"><i class="fas fa-trash-alt"></i> Elimina definitivamente</button></form></div></div></div>
 </template>
+
+<style scoped>
+.profile-header.profile-cover {
+    background: linear-gradient(90deg, rgba(2,10,13,.93), rgba(2,10,13,.64) 45%, transparent),
+        var(--friend-cover-image) var(--friend-cover-position) / cover;
+    background-clip: padding-box;
+    flex-wrap: wrap;
+}
+.cover-edit { margin-inline-start:auto; align-self:flex-end; background:var(--bg-2); }
+.cover-options {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));
+    gap:10px;
+    max-block-size:min(50vh,28rem);
+    overflow-y:auto;
+    padding:4px;
+    scrollbar-gutter:stable;
+}
+.cover-options button { overflow:hidden; padding:0; text-align:start; color:var(--text-1); background:var(--bg-2); border:2px solid var(--border-1); border-radius:8px; }
+.cover-options button[aria-pressed="true"] { border-color:var(--sand); color:var(--sand-soft); }
+.cover-options img { display:block; width:100%; height:auto; }
+.cover-options span { display:block; padding:5px 9px; }
+.cover-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin:14px 0; }
+.cover-actions .account-btn { width:auto; justify-content:center; }
+@media (max-width: 760px) {
+    .profile-header.profile-cover { background-position:center, var(--friend-cover-mobile-position); }
+}
+</style>

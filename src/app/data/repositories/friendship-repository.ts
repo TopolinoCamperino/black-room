@@ -16,6 +16,7 @@ export interface FriendDirectoryEntry {
     displayName: string;
     email: string;
     avatarData: string | null;
+    coverId?: string;
     publicLists: boolean;
     watchlistCount: number;
     watchedCount: number;
@@ -78,6 +79,9 @@ export class FriendshipRepository extends RepositoryBase {
                 friendshipId: row.friendship_id, userId: row.friend_id,
                 displayName: row.friend_display_name || row.friend_email || 'Utente',
                 email: row.friend_email ?? '', avatarData: row.friend_avatar_data ?? null,
+                coverId: row.friend_privacy_settings && typeof row.friend_privacy_settings === 'object'
+                    && !Array.isArray(row.friend_privacy_settings) && typeof row.friend_privacy_settings.cover_id === 'string'
+                    ? row.friend_privacy_settings.cover_id : undefined,
                 publicLists: !(row.friend_privacy_settings && typeof row.friend_privacy_settings === 'object'
                     && !Array.isArray(row.friend_privacy_settings) && row.friend_privacy_settings.public_lists === false),
                 watchlistCount: Number(row.watchlist_count ?? 0), watchedCount: Number(row.watched_count ?? 0),

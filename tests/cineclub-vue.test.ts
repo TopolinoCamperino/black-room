@@ -199,22 +199,31 @@ describe('feature Vue CineClub', () => {
     });
 
     it('filtra le raccolte complete della dashboard e inoltra dettagli e recensioni', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
+        localStorage.setItem('cineclub-visti-view', 'list');
         const dataSource = createDataSource();
         vi.mocked(dataSource.getProposals).mockResolvedValue([{ id: '1', tmdbId: 550, title: 'Fight Club', posterPath: null, proposedBy: '2', proposedAt: null,
             votes: { like: 1, neutral: 0, dislike: 0 }, voters: { like: [], neutral: [], dislike: [] }, myVote: null }]);
         vi.mocked(dataSource.getWatchedFilms).mockResolvedValue([{ id: '2', tmdbId: 551, title: 'Arrival', posterPath: null, watchDate: '2026-09-01', avgRating: 8, ratingCount: 2 }]);
-        const wrapper = mount(CineClubDashboard, { props: { dataSource } }); await flushPromises();
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
-        expect(wrapper.find('.cineclub-featured').exists()).toBe(false);
+        const { directory, sources } = createDirectory();
+        sources.set(clubA.id, dataSource);
+        const pinia = createPinia();
+        useSessionStore(pinia).setSession(true, 'user-1');
+        const wrapper = mount(CineClubFeature, { global: { plugins: [pinia], stubs: { Teleport: true },
+            provide: { [CINECLUB_DATA_SOURCE as symbol]: directory } } });
+        await openFeature(wrapper); await selectClub(wrapper);
+        await wrapper.get('#cineclub-da-vedere-counter').trigger('click'); await flushPromises();
         expect(wrapper.get('.collection-table').text()).toContain('Fight Club');
         await wrapper.get('.collection-inspector-quiet-actions button').trigger('click');
         expect(wrapper.emitted('openMovie')?.[0]).toEqual([550]);
-        await wrapper.get('#club-watched-tab').trigger('click'); await flushPromises();
-        await wrapper.get('.collection-inspector-primary').trigger('click');
-        expect(wrapper.emitted('openRatings')?.[0]).toEqual([551]);
-        await wrapper.setProps({ searchQuery: '  ARRIVAL  ' });
+        await wrapper.get('#cineclub-section-back-button').trigger('click');
+        await wrapper.get('#cineclub-visti-counter').trigger('click'); await flushPromises();
+        await wrapper.get('.collection-inspector-primary').trigger('click'); await flushPromises();
+        expect(dataSource.getWatchedFilmRatings).toHaveBeenCalledWith(551);
+        await wrapper.get('#cineclub-watched-search').setValue('  ARRIVAL  ');
         expect(wrapper.get('.collection-table').text()).toContain('Arrival');
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
+        await wrapper.get('#cineclub-section-back-button').trigger('click');
+        await wrapper.get('#cineclub-da-vedere-counter').trigger('click'); await flushPromises();
         expect(wrapper.find('.collection-table').exists()).toBe(false);
         expect(wrapper.text()).toContain('Nessun film trovato');
         wrapper.unmount();
@@ -246,31 +255,35 @@ describe('feature Vue CineClub', () => {
         } });
         await openFeature(wrapper);
         await selectClub(wrapper);
-        await wrapper.get('#cineclub-dashboard-search').setValue('Arrival');
+        const header = wrapper.get('.club-identity').text();
+        expect(wrapper.find('#cineclub-dashboard-search').exists()).toBe(false);
         const content = document.querySelector<HTMLElement>('.page-content')!;
         content.scrollTop = 420;
         const expand = wrapper.get('#cineclub-da-vedere-counter');
         (expand.element as HTMLButtonElement).focus();
         await expand.trigger('click');
         await flushPromises();
-        expect((wrapper.get('#cineclub-proposals-search').element as HTMLInputElement).value).toBe('Arrival');
+        expect((wrapper.get('#cineclub-proposals-search').element as HTMLInputElement).value).toBe('');
         expect(content.scrollTop).toBe(0);
-        expect(wrapper.get('#cineclub-back-button').text()).toBe('CineClub');
-        await wrapper.get('#cineclub-da-vedere-sort').setValue('fewest-votes');
+        expect(wrapper.get('.club-identity').text()).toBe(header);
+        expect(wrapper.get('#cineclub-section-back-button').text()).toBe('Home');
+        await wrapper.get('#cineclub-da-vedere-sort').trigger('click');
+        await wrapper.get('#cineclub-da-vedere-sort-options [data-value="fewest-votes"]').trigger('click');
         await wrapper.get('#cineclub-proposals-search').setValue('Dune');
         content.scrollTop = 170;
-        await wrapper.get('#cineclub-back-button').trigger('click');
+        await wrapper.get('#cineclub-section-back-button').trigger('click');
         await flushPromises();
         expect(content.scrollTop).toBe(420);
         expect(document.activeElement).toBe(expand.element);
-        expect((wrapper.get('#cineclub-dashboard-search').element as HTMLInputElement).value).toBe('Dune');
+        expect(wrapper.find('#cineclub-dashboard-search').exists()).toBe(false);
         expect(wrapper.get('#cineclub-back-button').text()).toBe('I tuoi club');
         expect(wrapper.find('.club-library-link').exists()).toBe(false);
         await expand.trigger('click');
         await flushPromises();
-        expect((wrapper.get('#cineclub-da-vedere-sort').element as HTMLSelectElement).value).toBe('fewest-votes');
+        expect(wrapper.get('#cineclub-da-vedere-sort-options [data-value="fewest-votes"]').attributes('aria-pressed')).toBe('true');
         expect(content.scrollTop).toBe(170);
-        await wrapper.get('#cineclub-back-button').trigger('click');
+        expect((wrapper.get('#cineclub-proposals-search').element as HTMLInputElement).value).toBe('Dune');
+        await wrapper.get('#cineclub-section-back-button').trigger('click');
         await flushPromises();
         expect(wrapper.get('#cineclub-back-button').text()).toBe('I tuoi club');
         await wrapper.get('#cineclub-back-button').trigger('click');
@@ -285,7 +298,7 @@ describe('feature Vue CineClub', () => {
 
     it('consente di sfogliare le card con la tastiera e disabilita le frecce ai limiti', async () => {
         const wrapper = mount(CineClubCarousel, { attachTo: document.body, props: {
-            section: 'visti', title: 'Visti insieme', count: 2, loading: false, failed: false, searching: false,
+            section: 'visti', title: 'Visti insieme', loading: false, failed: false, searching: false,
             films: [{ tmdbId: 1, title: 'Arrival', posterPath: null, subtitle: '8' }, { tmdbId: 2, title: 'Dune', posterPath: null, subtitle: '7' }]
         } });
         const track = wrapper.get('.cineclub-carousel-track');
@@ -310,7 +323,7 @@ describe('feature Vue CineClub', () => {
         const wrapper = mount(CineClubDashboard, { props: { dataSource } });
         await flushPromises();
 
-        expect(wrapper.get('#cineclub-da-vedere-counter .counter-number').text()).toBe('0');
+        expect(wrapper.get('#cineclub-da-vedere-counter').text()).toBe('Vedi tutti');
         expect(wrapper.text()).toContain('Fight Club');
         await wrapper.get('#cineclub-da-vedere-counter').trigger('click');
         expect(wrapper.emitted('navigate')?.[0]).toEqual(['da-vedere']);
@@ -440,12 +453,19 @@ describe('feature Vue CineClub', () => {
 
         await openFeature(wrapper);
         await selectClub(wrapper, clubA.id);
-        await wrapper.get('#cineclub-dashboard-search').setValue('Arrival');
-        await wrapper.get('.cineclub-top-film-item').trigger('click');
+        await wrapper.get('#cineclub-da-vedere-counter').trigger('click');
+        await flushPromises();
+        await wrapper.get('#cineclub-proposals-search').setValue('Arrival');
+        await wrapper.get('#cineclub-section-back-button').trigger('click');
+        await wrapper.get('#club-stats-title + button').trigger('click');
+        await flushPromises();
+        document.querySelector<HTMLButtonElement>('.cineclub-top-film-item')!.click();
         await flushPromises();
         expect(sourceA.getDashboard).toHaveBeenCalled();
         expect(sourceA.getWatchedFilmRatings).toHaveBeenCalledWith(550);
         expect(wrapper.findComponent({ name: 'CineClubRatingModal' }).exists()).toBe(true);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await flushPromises();
 
         await wrapper.get('#cineclub-back-button').trigger('click');
         await selectClub(wrapper, clubB.id);
@@ -454,7 +474,10 @@ describe('feature Vue CineClub', () => {
         expect(wrapper.attributes('data-active-club')).toBeUndefined();
         expect(wrapper.get('[data-active-club="club-b"]').exists()).toBe(true);
         expect(wrapper.findComponent({ name: 'CineClubRatingModal' }).exists()).toBe(false);
-        expect((wrapper.get('#cineclub-dashboard-search').element as HTMLInputElement).value).toBe('');
+        expect(wrapper.find('#cineclub-dashboard-search').exists()).toBe(false);
+        await wrapper.get('#cineclub-da-vedere-counter').trigger('click');
+        await flushPromises();
+        expect((wrapper.get('#cineclub-proposals-search').element as HTMLInputElement).value).toBe('');
         expect(sourceA.getProposals).toHaveBeenCalled();
         expect(sourceB.getDashboard).toHaveBeenCalled();
         expect(sourceB.getProposals).toHaveBeenCalled();

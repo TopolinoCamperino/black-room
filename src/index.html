@@ -17,14 +17,11 @@
     <div id="auth-gate" class="auth-gate"></div>
 
     <div id="app" style="display: none;">
-        <!-- Navigazione principale: i selettori della shell restano compatibili -->
-        <aside id="shell-sidebar-vue-root" class="sidebar"></aside>
+
+        <header id="shell-header-vue-root" class="header"></header>
 
         <!-- Main Content -->
         <main class="main-content">
-            <!-- Header with Search -->
-            <header id="shell-header-vue-root" class="header"></header>
-
             <!-- Page Content -->
             <div class="page-content">
                 <!-- Home Page -->
@@ -37,9 +34,13 @@
                             <i class="fas fa-calendar-alt"></i>
                             <span data-i18n="home.tabs.recent">Ultime Uscite</span>
                         </button>
-                        <button type="button" class="home-tab" data-tab="top-rated">
-                            <i class="fas fa-star"></i>
-                            <span data-i18n="home.tabs.topRated">Top Rated</span>
+                        <button type="button" class="home-tab" data-tab="trending">
+                            <i class="fas fa-chart-line" aria-hidden="true"></i>
+                            <span data-i18n="home.tabs.trending">In tendenza</span>
+                        </button>
+                        <button type="button" class="home-tab" data-tab="upcoming">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            <span data-i18n="home.tabs.upcoming">Prossime uscite</span>
                         </button>
                         <button type="button" class="home-tab" data-tab="top-directors">
                             <i class="fas fa-video"></i>
@@ -51,44 +52,19 @@
                     <section id="recent-tab" class="home-tab-content active">
                         <div class="section-header">
                             <h2>Ultime Uscite (3 mesi)</h2>
-                            <div class="sort-controls">
-                                <label for="movies-sort">Ordina per:</label>
-                                <select id="movies-sort" class="sort-select">
-                                    <option value="popularity.desc">Popolarità (maggiore)</option>
-                                    <option value="release_date.desc">Data di uscita (più recenti)</option>
-                                    <option value="release_date.asc">Data di uscita (meno recenti)</option>
-                                </select>
-                            </div>
+                            <div id="movies-sort-host" class="home-filter"></div>
                         </div>
                         <div class="movie-grid" id="recent-movies"></div>
                     </section>
 
-                    <!-- Top Rated Movies Tab -->
-                    <section id="top-rated-tab" class="home-tab-content">
-                        <div class="section-header">
-                            <h2>Film con Valutazione Più Alta</h2>
-                            <div class="sort-controls">
-                                <label for="top-rated-sort">Ordina per:</label>
-                                <select id="top-rated-sort" class="sort-select">
-                                    <option value="rating.desc">Valutazione (maggiore)</option>
-                                    <option value="rating.asc">Valutazione (minore)</option>
-                                    <option value="release_date.desc">Data di uscita (più recenti)</option>
-                                    <option value="release_date.asc">Data di uscita (meno recenti)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="movie-grid" id="top-rated-movies"></div>
-                        <nav id="top-rated-pagination" class="top-rated-pagination" aria-label="Paginazione Top Rated" hidden>
-                            <button id="top-rated-prev" class="top-rated-page-btn" type="button">
-                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                                <span data-i18n="home.pagination.previous">Precedente</span>
-                            </button>
-                            <span id="top-rated-page-status" class="top-rated-page-status" aria-live="polite"></span>
-                            <button id="top-rated-next" class="top-rated-page-btn" type="button">
-                                <span data-i18n="home.pagination.next">Successiva</span>
-                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                            </button>
-                        </nav>
+                    <section id="trending-tab" class="home-tab-content">
+                        <div class="section-header"><h2 data-i18n="home.sections.trending.title">Film di tendenza della settimana</h2></div>
+                        <div class="movie-grid" id="trending-movies"></div>
+                    </section>
+
+                    <section id="upcoming-tab" class="home-tab-content">
+                        <div class="section-header"><h2 data-i18n="home.sections.upcoming.title">Prossime uscite</h2></div>
+                        <div class="movie-grid" id="upcoming-movies"></div>
                     </section>
 
                     <!-- Top Directors Tab -->
@@ -99,21 +75,8 @@
 
                         <!-- Directors Filters -->
                         <div class="directors-filters">
-                            <div class="filter-group">
-                                <label for="directors-sort" data-i18n="home.sections.topDirectors.filters.sortBy">Ordina
-                                    per:</label>
-                                <select id="directors-sort" class="filter-select">
-                                    <!-- Options will be populated by JavaScript -->
-                                </select>
-                            </div>
-
-                            <div class="filter-group">
-                                <label for="directors-era"
-                                    data-i18n="home.sections.topDirectors.filters.era">Epoca:</label>
-                                <select id="directors-era" class="filter-select">
-                                    <!-- Options will be populated by JavaScript -->
-                                </select>
-                            </div>
+                            <div id="directors-sort-host" class="home-filter"></div>
+                            <div id="directors-era-host" class="home-filter"></div>
 
                             <div class="filter-actions">
                             <button id="directors-reset-filters" type="button" class="reset-filters-btn" title="Reset filtri">
@@ -158,18 +121,18 @@
                          L'id storico resta invariato per compatibilità con gli adapter legacy. -->
                     <section id="friend-lists-modal" class="friend-lists-page-view" hidden aria-hidden="true"
                         aria-labelledby="friend-lists-modal-title">
-                        <nav class="friend-lists-page-nav" aria-label="Navigazione liste amico">
-                            <button id="friend-lists-back" class="friend-lists-back-button" type="button">
-                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                                <span data-i18n="pages.friendlist.backToFriends">Torna agli amici</span>
-                            </button>
-                        </nav>
-
                         <header class="friend-lists-page-header">
+                            <nav class="friend-lists-page-nav" aria-label="Navigazione liste amico">
+                                <button id="friend-lists-back" class="friend-lists-back-button" type="button">
+                                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                    <span data-i18n="pages.friendlist.backToFriends">Torna agli amici</span>
+                                </button>
+                            </nav>
+
                             <div class="friend-lists-profile">
                                 <div id="friend-lists-avatar" class="friend-lists-avatar" aria-hidden="true">U</div>
                                 <div class="friend-lists-profile-copy">
-                                    <h2 id="friend-lists-modal-title">Liste di [Nome Amico]</h2>
+                                    <h2 id="friend-lists-modal-title"></h2>
                                     <p id="friend-lists-member-since"></p>
                                 </div>
                             </div>
@@ -179,13 +142,11 @@
                             <div class="friend-lists-tabs" role="tablist" aria-label="Liste dell'amico">
                                 <button class="friend-tab active" type="button" role="tab" aria-selected="true"
                                     aria-controls="friend-watchlist-tab" data-tab="watchlist">
-                                    <i class="fas fa-clock" aria-hidden="true"></i>
                                     <span data-i18n="friends.lists.watchlist">Da vedere</span>
                                     <span id="friend-watchlist-count" class="friend-tab-count">0</span>
                                 </button>
                                 <button class="friend-tab" type="button" role="tab" aria-selected="false"
                                     aria-controls="friend-watched-tab" data-tab="watched">
-                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
                                     <span data-i18n="friends.lists.watched">Visti</span>
                                     <span id="friend-watched-count" class="friend-tab-count">0</span>
                                 </button>
@@ -299,6 +260,10 @@
                             <!-- Rating -->
                             <div class="form-group rating-group">
                                 <label for="movie-rating" data-i18n="watchedForm.rating">Your rating</label>
+                                <label class="watched-rating-choice">
+                                    <input type="checkbox" id="watched-rating-enabled" aria-controls="movie-rating">
+                                    <span data-i18n="watchedForm.addRating">Aggiungi un voto (facoltativo)</span>
+                                </label>
                                 <div class="rating-input-group">
                                     <input type="range" id="movie-rating" min="0" max="10" step="0.25" value="7.0">
                                     <div class="rating-display">
@@ -407,9 +372,9 @@
     <!-- Random Movie Overlay -->
     <div id="random-movie-overlay" class="random-overlay" aria-hidden="true" tabindex="-1" hidden>
         <div class="random-overlay-backdrop"></div>
-        <section class="random-movie-card" role="dialog" aria-modal="true" aria-labelledby="random-movie-heading" tabindex="-1">
+        <section class="random-movie-card" role="dialog" aria-modal="true" aria-labelledby="random-movie-heading" aria-describedby="random-movie-source" tabindex="-1">
             <header class="random-dialog-header">
-                <div>
+                <div class="random-dialog-context">
                     <h2 id="random-movie-heading" data-i18n="buttons.randomMovie">Film casuale</h2>
                     <p id="random-movie-source" data-i18n="randomMovie.watchlistSource">Dalla tua lista Da Vedere</p>
                 </div>
@@ -418,31 +383,30 @@
                 </button>
             </header>
             <div class="random-loading" id="random-loading" role="status" aria-live="polite">
-                <div class="random-reel-pointer" aria-hidden="true"><i class="fas fa-chevron-down"></i></div>
-                <div class="random-reel-window" aria-hidden="true">
-                    <div id="random-reel-track" class="random-reel-track" aria-hidden="true"></div>
-                </div>
                 <p data-i18n="common.extracting">Estrazione in corso...</p>
-                <button id="random-skip-btn" class="random-skip-btn" type="button" data-i18n="randomMovie.skipDraw" hidden>Mostra subito</button>
             </div>
             <div id="random-movie-content" class="random-result" hidden>
-                <div class="random-poster-frame">
-                    <img id="random-poster" alt="" width="300" height="450">
-                    <div id="random-poster-fallback" class="random-poster-fallback" hidden>
-                        <i class="fas fa-film" aria-hidden="true"></i>
-                        <span data-i18n="randomMovie.noPoster">Poster non disponibile</span>
+                <div class="random-ticket-body">
+                    <div class="random-poster-frame">
+                        <img id="random-poster" alt="" width="300" height="450">
+                        <div id="random-poster-fallback" class="random-poster-fallback" hidden>
+                            <i class="fas fa-film" aria-hidden="true"></i>
+                            <span data-i18n="randomMovie.noPoster">Poster non disponibile</span>
+                        </div>
                     </div>
-                    <span class="random-winner-mark" aria-hidden="true"><i class="fas fa-check"></i></span>
+                    <div class="random-ticket-copy">
+                        <p class="random-ticket-label" data-i18n="randomMovie.drawnFilm">Film estratto</p>
+                        <h3 id="random-title" aria-live="polite" aria-atomic="true"></h3>
+                        <p id="random-meta" hidden></p>
+                    </div>
                 </div>
-                <h3 id="random-title" aria-live="polite" aria-atomic="true"></h3>
                 <div class="random-result-actions">
                     <button class="view-details-btn" type="button">
                         <span data-i18n="buttons.viewDetails">Dettagli</span>
-                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </button>
                     <button class="random-again-btn" type="button" hidden>
-                        <i class="fas fa-dice" aria-hidden="true"></i>
-                        <span data-i18n="randomMovie.drawAgain">Estrai ancora</span>
+                        <i class="fas fa-ticket" aria-hidden="true"></i>
+                        <span data-i18n="randomMovie.drawAgain">Estrai un altro</span>
                     </button>
                 </div>
             </div>
@@ -495,7 +459,7 @@
 
                 <div class="director-filmography-section">
                     <h4>Filmografia (<span id="director-modal-filmography-count">0</span> film)</h4>
-                    <div class="director-movies-grid" id="director-modal-movies-grid">
+                    <div class="movie-grid person-movies director-movies-grid" id="director-modal-movies-grid">
                     </div>
                 </div>
             </div>

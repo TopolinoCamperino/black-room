@@ -8,7 +8,7 @@ defineProps<{ source: CineClubCalendarDataSource; clubId: string }>();
 const emit = defineEmits<{ close: []; openDay: [date: string] }>();
 const t = useCineClubI18n();
 const panel = ref<HTMLElement | null>(null);
-const position = ref<CSSProperties>({ left: '12px', top: '12px', maxHeight: 'calc(100dvh - 24px)', visibility: 'hidden' });
+const position = ref<CSSProperties>({ left: '12px', top: '12px', maxHeight: 'calc(100dvh - 24px)' });
 let anchor: HTMLElement | null = null;
 let opener: HTMLElement | null = null;
 let observer: ResizeObserver | undefined;
@@ -49,8 +49,7 @@ function place(): void {
     position.value = {
         left: `${Math.max(gutter, Math.min(rect.right - panelWidth, width - panelWidth - gutter))}px`,
         top: `${Math.max(gutter, flip ? rect.top - gap - panelHeight : rect.bottom + gap)}px`,
-        maxHeight: `${available}px`,
-        visibility: 'visible'
+        maxHeight: `${available}px`
     };
 }
 function onKeydown(event: KeyboardEvent): void {
@@ -71,8 +70,9 @@ onMounted(async () => {
     if (disposed) return;
     if (!anchor) { close(false); return; }
     place();
-    if (closed) return;
-    panel.value?.querySelector<HTMLButtonElement>('.calendar-popover-close')?.focus();
+    await nextTick();
+    if (disposed || closed) return;
+    panel.value?.querySelector<HTMLButtonElement>('.calendar-popover-close')?.focus({ preventScroll: true });
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('pointerdown', outside);
     document.addEventListener('focusin', outside);
@@ -98,11 +98,13 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <section id="club-calendar-popover" ref="panel" class="cineclub-calendar-popover" role="dialog" aria-labelledby="club-calendar-popover-heading" :style="position">
-            <h2 id="club-calendar-popover-heading" class="calendar-popover-label">{{ t('calendar.tab', 'Calendario') }}</h2>
-            <button type="button" class="calendar-popover-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-            <CineClubCalendar :source="source" :club-id="clubId" display="month" @open-day="openDay" />
-        </section>
+        <Transition name="anchored-popover" appear>
+            <section id="club-calendar-popover" ref="panel" class="cineclub-calendar-popover anchored-popover" role="dialog" aria-labelledby="club-calendar-popover-heading" :style="position">
+                <h2 id="club-calendar-popover-heading" class="calendar-popover-label">{{ t('calendar.tab', 'Calendario') }}</h2>
+                <button type="button" class="calendar-popover-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                <CineClubCalendar class="anchored-popover__body" :source="source" :club-id="clubId" display="month" @open-day="openDay" />
+            </section>
+        </Transition>
     </Teleport>
 </template>
 

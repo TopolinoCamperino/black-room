@@ -11,6 +11,8 @@ const tmdbPaths = [
   /^discover\/movie$/,
   /^search\/(movie|person)$/,
   /^movie\/top_rated$/,
+  /^trending\/movie\/week$/,
+  /^movie\/upcoming$/,
   /^movie\/\d+(\/(videos|credits|recommendations))?$/,
   /^genre\/movie\/list$/,
   /^person\/\d+(\/(movie_credits|tv_credits))?$/,
@@ -98,7 +100,9 @@ Deno.serve(async (request) => {
   }
 
   for (const [key, value] of Object.entries(params)) {
-    if (!allowedParams.has(key) || typeof value !== 'string' || value.length > 256) {
+    const upcomingRegion = provider === 'tmdb' && path === 'movie/upcoming' && key === 'region';
+    if ((!allowedParams.has(key) && !upcomingRegion) || typeof value !== 'string' ||
+      value.length > 256 || (upcomingRegion && !/^[A-Z]{2}$/.test(value))) {
       return jsonResponse({ error: `Parametro non consentito: ${key}` }, 400);
     }
     upstream.searchParams.set(key, value);

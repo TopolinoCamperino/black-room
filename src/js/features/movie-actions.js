@@ -1,5 +1,6 @@
 import { appDataLayer } from '../../app/data/app-data-layer.ts';
 import { clearMovieCards, renderMovieCards } from '../../app/features/movies/render-movie-cards.ts';
+import { refreshHomeCineClubStatuses } from './home.js';
 import { setSanitizedHtml } from '../utils/safe-dom.js';
 import { activateModalAccessibility, deactivateModalAccessibility } from '../utils/modal-accessibility.js';
 import { cineClubMovieSelectionMethods } from './cineclub-movie-selection.js';
@@ -68,8 +69,9 @@ async renderMovieGrid(containerId, movies, showRating = false) {
 
                 this.setupMovieCardListeners(container);
 
-                if (containerId === 'recent-movies' || containerId === 'cult-movies' || containerId === 'top-rated-movies') {
+                if (isHomeGrid) {
                     void this.updateHomeMovieButtonStates(container, movies);
+                    void refreshHomeCineClubStatuses(container);
                 }
 
                 if (window.i18n) {
@@ -93,7 +95,7 @@ async updateHomeMovieButtonStates(container, movies) {
             const missingIds = [];
             movies.forEach((movie) => {
                 const movieId = Number(movie.id);
-                const movieCard = container.querySelector(`[data-movie-id="${movie.id}"]`);
+                const movieCard = container.querySelector(`[data-movie-id="${movie.id}"]:not([data-media-type="tv"])`);
                 if (this.buttonStateCache.has(movieId)) {
                     if (movieCard) {
                         this.updateMovieCardButtonState(movieCard, this.buttonStateCache.get(movieId));
@@ -112,7 +114,7 @@ async updateHomeMovieButtonStates(container, movies) {
 
             requestAnimationFrame(() => {
                 movies.forEach(movie => {
-                    const movieCard = container.querySelector(`[data-movie-id="${movie.id}"]`);
+                    const movieCard = container.querySelector(`[data-movie-id="${movie.id}"]:not([data-media-type="tv"])`);
                     const movieId = Number(movie.id);
                     if (movieCard && this.buttonStateCache.has(movieId)) {
                         this.updateMovieCardButtonState(movieCard, this.buttonStateCache.get(movieId));
@@ -207,7 +209,7 @@ updateMovieCardButtonState(cardElement, status) {
 
 updateAllMovieCardsForMovie(movieId, status) {
         // Trova tutte le movie card con lo stesso movie ID
-        const movieCards = document.querySelectorAll(`[data-movie-id="${movieId}"]`);
+        const movieCards = document.querySelectorAll(`[data-movie-id="${movieId}"]:not([data-media-type="tv"])`);
 
         movieCards.forEach(card => {
             this.updateMovieCardButtonState(card, status);
@@ -216,7 +218,7 @@ updateAllMovieCardsForMovie(movieId, status) {
         console.log(`Updated ${movieCards.length} movie cards for movie ${movieId} with status ${status}`);
     },
 
-setupMovieCardListeners(container) {
+setupMovieCardListeners(container, onOpen = movieId => this.showMovieDetail(movieId)) {
         // Delegate clicks to the persistent container so buttons keep working
         // when cards are re-rendered or replaced asynchronously.
         if (!container.dataset.movieCardListenersReady) {
@@ -230,7 +232,7 @@ setupMovieCardListeners(container) {
                 const btn = e.target.closest(actionSelector);
 
                 if (!btn || !card.contains(btn)) {
-                    this.showMovieDetail(movieId);
+                    onOpen(movieId);
                     return;
                 }
 
@@ -242,7 +244,9 @@ setupMovieCardListeners(container) {
                     // Sempre mostra il form di valutazione quando si clicca "Visto"
                     this.handleWatchedActionFromCard(movieId, card);
                 } else if (action === 'watchlist') {
-                    this.handleMovieAction(movieId, action, btn);
+                    void Promise.resolve(this.handleMovieAction(movieId, action, btn)).then(completed => {
+                        if (completed) this.updateAllMovieCardsForMovie(movieId, action);
+                    });
                 } else if (action === 'proponi-club') {
                     void this.handleProponiAlCineClub(Number(movieId), btn);
                 }
@@ -323,41 +327,6 @@ async removePersonalMovieWithConfirmation(listType, movie) {
         }
     },
 
-/**
-     * Fetches tmdb_ids of films the current user has already proposed/liked.
-     * Stores result in window.cineclubMembership.proposedTmdbIds (Set<number>).
-     * Called before rendering the watchlist so buttons show correct state.
-     */
-    async loadMyProposals(force = false) {
-        const context = this.getCineClubContext();
-        if (!context || !window.cineclubMembership?.isMember) {
-            this.cineClubProposalsLoaded = false;
-            return;
-        }
-        const loadedClubId = typeof this.cineClubProposalsLoaded === 'string'
-            ? this.cineClubProposalsLoaded
-            : null;
-        if (loadedClubId === context.clubId && this.cineClubProposalsSource === context.dataSource && !force) return;
-        try {
-            const { tmdbIds = [] } = await context.dataSource.getMyProposals();
-            if (!this.isSameCineClubContext(context)) return;
-            window.cineclubMembership.proposedTmdbIds = new Set(tmdbIds);
-            this.cineClubProposalsLoaded = context.clubId;
-            this.cineClubProposalsSource = context.dataSource;
-        } catch (err) {
-            console.error('[loadMyProposals] Error:', err.message);
-            if (this.isSameCineClubContext(context)) this.cineClubProposalsLoaded = false;
-            if (!window.cineclubMembership.proposedTmdbIds) {
-                if (this.isSameCineClubContext(context)) window.cineclubMembership.proposedTmdbIds = new Set();
-            }
-        }
-    },
-
-/**
-     * Handles "Proponi al CineClub" button click on a personal watchlist card.
-     * INT-01/INT-02: New proposal — POST /proposals returns 201; server auto-adds like.
-     * INT-03: Already proposed — POST /proposals returns 200/409; then POST /votes with like.
-     */
     async handleProponiAlCineClub(movieId, btn, movieData = null) {
         if (!movieId || this.cineClubProposalPending) return false;
         this.cineClubProposalPending = true;
@@ -370,24 +339,46 @@ async removePersonalMovieWithConfirmation(listType, movie) {
             const title = movieData?.title || titleEl?.textContent.trim() || '';
             const posterPath = movieData?.posterPath || posterEl?.src || '';
             if (!Number.isInteger(tmdbId) || tmdbId <= 0 || !title) return false;
-            const context = await membership?.chooseProposalClub?.({ tmdbId, title });
+            const onlyClub = membership?.clubs?.length === 1 ? membership.clubs[0] : null;
+            const context = onlyClub && membership.proposedTmdbIds.has(tmdbId)
+                ? membership.contextForClub(onlyClub.id)
+                : await membership?.chooseProposalClub?.({ tmdbId, title });
             if (!this.isValidCineClubAction(context)) return false;
             if (btn) btn.disabled = true;
-            const result = await context.dataSource.createProposal({ tmdb_id: tmdbId, title, poster_path: posterPath });
+            const proposal = (await context.dataSource.getProposals())
+                .find(item => item.tmdbId === tmdbId && item.myVote === 'like');
             if (!this.isValidCineClubAction(context)) return false;
-            if (result.status !== 200 && result.status !== 201) throw new Error('Proposta non confermata');
-            // Le cache visive della dashboard si aggiornano solo per il club aperto.
-            if (this.getCineClubContext()?.clubId === context.clubId) {
-                window.cineclubMembership.proposedTmdbIds.add(tmdbId);
-                this.cineClubProposalsLoaded = false;
-                this.movieDetail?.updateCineClubProposalState?.(true);
+            const params = { title, club: context.clubName };
+            if (proposal) {
+                const confirmed = await this.showConfirmationModalAsync(this.cineClubActionText(
+                    'removeProposalConfirm', 'Vuoi togliere il tuo like a “{{title}}” in {{club}}?', params
+                ));
+                if (!confirmed || !this.isValidCineClubAction(context)) return false;
+                await context.dataSource.removeVote(proposal.id);
+            } else {
+                const result = await context.dataSource.createProposal({ tmdb_id: tmdbId, title, poster_path: posterPath });
+                if (result.status !== 200 && result.status !== 201) throw new Error('Proposta non confermata');
             }
-            this.showNotification(this.cineClubActionText('proposalSaved', '“{{title}}” proposto a {{club}}', { title, club: context.clubName }));
+            if (!this.isValidCineClubAction(context)) return false;
+            if (!proposal) membership.proposedTmdbIds = new Set([...membership.proposedTmdbIds, tmdbId]);
+            await membership.refreshProposalLikes?.().catch(error => console.warn('CineClub likes unavailable:', error));
+            if (!this.isValidCineClubAction(context)) return false;
+            if (!proposal) {
+                try {
+                    await this.refreshWatchlistAfterCineClubProposal(tmdbId, context);
+                } catch (error) {
+                    console.warn('Could not refresh the watchlist after the CineClub proposal:', error);
+                }
+            }
+            if (!this.isValidCineClubAction(context)) return false;
+            this.showNotification(proposal
+                ? this.cineClubActionText('proposalRemoved', 'Like rimosso da “{{title}}” in {{club}}', params)
+                : this.cineClubActionText('proposalSaved', '“{{title}}” proposto a {{club}}', params));
             document.dispatchEvent(new CustomEvent('cineclubFilmChanged', { detail: { clubId: context.clubId, tmdbId } }));
             return true;
         } catch (error) {
-            console.error('[Proponi] Error:', error.message);
-            this.showNotification(this.cineClubActionText('proposalSaveError', 'Impossibile proporre il film. Riprova.'), 'error');
+            console.error('[CineClub proposal] Error:', error);
+            this.showNotification(this.cineClubActionText('proposalChangeError', 'Impossibile aggiornare la proposta. Riprova.'), 'error');
             return false;
         } finally {
             this.cineClubProposalPending = false;
@@ -395,16 +386,18 @@ async removePersonalMovieWithConfirmation(listType, movie) {
         }
     },
 
-    updateCineClubProposalButtons(movieId, sourceButton = null) {
-        const selector = `[data-movie-id="${Number(movieId)}"] [data-action="proponi-club"]`;
-        const buttons = new Set(document.querySelectorAll(selector));
-        if (sourceButton) buttons.add(sourceButton);
-        buttons.forEach(button => {
-            button.classList.add('proposto');
-            button.disabled = true;
-            button.setAttribute('aria-pressed', 'true');
-            button.title = window.i18n?.t?.('modal.cineClubProposed') || 'Proposto al CineClub';
-        });
+    async refreshWatchlistAfterCineClubProposal(tmdbId, context) {
+        this.database.invalidateDataCache();
+        const status = await this.database.getMovieStatus(tmdbId);
+        if (!this.isValidCineClubAction(context) || status !== 'watchlist') return;
+        this.buttonStateCache.set(tmdbId, status);
+        this.updateAllMovieCardsForMovie(tmdbId, status);
+        this.movieDetail?.updateActionButtons(status, tmdbId);
+        await Promise.all([
+            this.currentPage === 'home' && this.loadHomeWatchlistSpotlight?.(),
+            this.currentPage === 'watchlist' && window.personalMovieListsFeature?.load('watchlist'),
+            this.updateAllCounters()
+        ]);
     },
 
 /**
@@ -417,7 +410,7 @@ async removePersonalMovieWithConfirmation(listType, movie) {
      *   POST /api/cineclub/watched-films        (Task 1)
      *   DELETE /api/cineclub/proposals/:id      (Task 2)
      */
-    async handleCineClubWatchedSave({ tmdbId, title, posterPath, watchDate, rating, review }, context = this.getCineClubContext()) {
+    async handleCineClubWatchedSave({ tmdbId, title, posterPath, watchDate, rating, review, fromScreening = false }, context = this.getCineClubContext()) {
         if (!this.isValidCineClubAction(context)) return false;
         try {
             // Use the personal rating as-is (float 0–10, step 0.25) — DB column supports decimals
@@ -437,7 +430,7 @@ async removePersonalMovieWithConfirmation(listType, movie) {
                 // Film already in Visti CineClub (INT-08)
                 const existingDate = watchData.existingDate;
 
-                if (existingDate && existingDate !== watchDate) {
+                if (existingDate && existingDate !== watchDate && !fromScreening) {
                     // DATE-02: dates differ — show dialog, wait for user choice
                     await this.showDateConflictDialog(existingDate, watchDate, tmdbId, context);
                 }
@@ -670,10 +663,10 @@ async showMovieDetail(movieId, referer = null) {
 
             const userStatus = await this.database.getMovieStatus(movieId);
             const personalRating = userStatus === 'watched' ? await this.database.getMovieRating?.(movieId) : null;
-            if (window.cineclubMembership?.isMember) {
-                await this.loadMyProposals();
-            }
 
+            if (document.getElementById('movie-modal')?.classList.contains('person-modal-mode')) {
+                this.setPersonModalMode?.(false);
+            }
             const movieDetail = await this.getMovieDetail();
             await movieDetail.show({ ...movie, userRating: typeof personalRating === 'number' ? personalRating : null }, userStatus, referer);
             this.showLoading(false);
@@ -975,6 +968,10 @@ getActionText(action) {
         const backdrop = modal.querySelector('.modal-backdrop');
         const ratingSlider = document.getElementById('movie-rating');
         const ratingValue = document.getElementById('rating-value');
+        const ratingEnabled = document.getElementById('watched-rating-enabled');
+        ratingEnabled?.addEventListener('change', () => {
+            this.setWatchedFormRating(ratingEnabled.checked ? Number(ratingSlider.value) : null);
+        });
         const dateInput = document.getElementById('watch-date');
         const dateTrigger = document.getElementById('watch-date-trigger');
         const dateCalendar = document.getElementById('watch-date-calendar');
@@ -1261,7 +1258,7 @@ async handleWatchedActionForMovie(movie) {
         }
     },
 
-showWatchedForm(movie) {
+showWatchedForm(movie, clubOptions) {
         const modal = document.getElementById('watched-form-modal');
         const poster = document.getElementById('watched-form-poster');
         const title = document.getElementById('watched-form-title');
@@ -1296,7 +1293,7 @@ showWatchedForm(movie) {
         activateModalAccessibility(modal, '#movie-rating');
         document.body.style.overflow = 'hidden';
 
-        this.setupWatchedCineClubSelection(movie);
+        this.setupWatchedCineClubSelection(movie, clubOptions);
     },
 
 hideWatchedForm(fromSave = false) {
@@ -1321,14 +1318,21 @@ hideWatchedForm(fromSave = false) {
         this.clearWatchedCineClubSelection();
     },
 
-resetWatchedForm() {
-        // Reset rating slider
-        const ratingSlider = document.getElementById('movie-rating');
-        const ratingValue = document.getElementById('rating-value');
-        if (ratingSlider && ratingValue) {
-            ratingSlider.value = '7.0';
-            ratingValue.textContent = '7.0';
+setWatchedFormRating(rating) {
+        const slider = document.getElementById('movie-rating');
+        const value = document.getElementById('rating-value');
+        const enabled = document.getElementById('watched-rating-enabled');
+        if (!slider || !value) return;
+        if (enabled) {
+            enabled.checked = rating !== null;
+            slider.disabled = rating === null;
         }
+        slider.value = String(rating ?? 7);
+        value.textContent = rating === null && enabled ? '—' : this._formatRating(Number(slider.value));
+    },
+
+resetWatchedForm() {
+        this.setWatchedFormRating(null);
 
         // Reset comment
         const commentField = document.getElementById('movie-comment');
@@ -1362,16 +1366,17 @@ async saveWatchedForm() {
         const clubSelection = this.getWatchedCineClubSelection();
         if (!clubSelection.valid) return;
         const watchedMovie = { ...this.currentWatchedMovie };
+        const fromScreening = !!clubSelection.context && this.watchedCineClubSelection?.ratingClubId === clubSelection.context.clubId;
         try {
             // Ottieni i dati dal form - tutti i campi sono opzionali
             const ratingValue = document.getElementById('movie-rating').value;
-            const rating = parseFloat(ratingValue); // Usa sempre il valore dello slider
+            const rating = document.getElementById('watched-rating-enabled')?.checked === false ? null : Number(ratingValue);
             const comment = document.getElementById('movie-comment').value.trim();
             const watchDate = document.getElementById('watch-date').value;
             const watchLocation = document.getElementById('watch-location').value.trim();
 
             // Validazione: il rating deve essere valido se fornito
-            if (isNaN(rating) || rating < 0 || rating > 10) {
+            if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 10)) {
                 this.showNotification('Errore: valore del rating non valido');
                 return;
             }
@@ -1422,7 +1427,8 @@ async saveWatchedForm() {
             if (clubSelection.enabled) {
                 const synced = await this.handleCineClubWatchedSave({
                     tmdbId: watchedMovie.id, title: watchedMovie.title, posterPath: watchedMovie.posterPath || '',
-                    watchDate: finalWatchDate, rating, review: comment
+                    watchDate: finalWatchDate, rating, review: comment,
+                    fromScreening
                 }, clubSelection.context);
                 if (!synced) return;
             } else if (clubSelection.removeContext) {
@@ -1489,13 +1495,16 @@ async saveWatchedForm() {
     },
 
 // View Rating Modal Methods
-    async showWatchedDateEditor(movieId) {
+    async showWatchedDateEditor(movieId, clubId) {
+        const context = clubId ? window.cineclubMembership?.contextForClub(clubId) : null;
+        if (clubId && !context) throw new Error('CineClub non disponibile');
         try {
             this.showLoading(true);
             const [movieDetails, watchedData] = await Promise.all([
                 this.api.getMovieDetails(movieId),
-                this.database.getWatchedMovieDetails(movieId)
+                this.database.getWatchedMovieDetails(movieId, { watchedOnly: !!clubId })
             ]);
+            if (context && !this.isValidCineClubAction(context)) return;
             if (!watchedData) {
                 this.showNotification(
                     window.i18n
@@ -1505,8 +1514,8 @@ async saveWatchedForm() {
                 );
                 return;
             }
-            this.editingFromRatingModal = { movie: movieDetails, ratingData: watchedData };
-            this.showWatchedFormWithData(movieDetails, watchedData);
+            this.editingFromRatingModal = clubId ? null : { movie: movieDetails, ratingData: watchedData };
+            this.showWatchedFormWithData(movieDetails, watchedData, clubId);
         } catch (error) {
             console.error('Error opening watched date editor:', error);
             this.showNotification(
@@ -1781,54 +1790,16 @@ hideViewRatingModal() {
         document.body.style.overflow = '';
     },
 
-showWatchedFormWithData(movie, existingData) {
+showWatchedFormWithData(movie, existingData, ratingClubId) {
         // Mostra il form watched con i dati esistenti pre-compilati
-        this.showWatchedForm(movie);
-        this.setupWatchedCineClubSelection(movie, { editing: true });
+        this.showWatchedForm(movie, { editing: true, ratingClubId });
 
-        // Pre-compila i campi con i dati esistenti
-        setTimeout(() => {
-            if (existingData.rating !== null && existingData.rating !== undefined) {
-                const ratingSlider = document.getElementById('movie-rating');
-                const ratingValue = document.getElementById('rating-value');
-                if (ratingSlider && ratingValue) {
-                    ratingSlider.value = existingData.rating;
-                    const value = parseFloat(existingData.rating);
-                    if (value % 1 === 0.25 || value % 1 === 0.75) {
-                        ratingValue.textContent = value.toFixed(2);
-                    } else {
-                        ratingValue.textContent = value.toFixed(1);
-                    }
-                }
-            }
-
-            if (existingData.review) {
-                const commentField = document.getElementById('movie-comment');
-                if (commentField) {
-                    commentField.value = existingData.review;
-                }
-            }
-
-            if (existingData.watchDate) {
-                const date = new Date(existingData.watchDate);
-                this.setWatchedDate(this.toWatchDateValue(date));
-            }
-
-            if (existingData.platform) {
-                const locationField = document.getElementById('watch-location');
-                if (locationField) {
-                    locationField.value = existingData.platform;
-                }
-            }
-
-            // Cambia il testo del pulsante quando si sta modificando
-            const saveBtn = document.getElementById('watched-form-save');
-            const saveBtnText = saveBtn?.querySelector('span');
-            if (saveBtnText) {
-                saveBtnText.textContent = 'Aggiorna';
-            }
-
-        }, 100);
+        this.setWatchedFormRating(existingData.rating ?? null);
+        if (existingData.review) document.getElementById('movie-comment').value = existingData.review;
+        if (existingData.watchDate) this.setWatchedDate(this.toWatchDateValue(new Date(existingData.watchDate)));
+        if (existingData.platform) document.getElementById('watch-location').value = existingData.platform;
+        const saveLabel = document.querySelector('#watched-form-save span');
+        if (saveLabel) saveLabel.textContent = window.i18n.t('watchedForm.update');
     },
 
 /**

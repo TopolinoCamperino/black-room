@@ -16,30 +16,25 @@ afterEach(() => {
 });
 
 describe('movie card Vue', () => {
-    it('mostra solo il voto personale come azione accessibile nella griglia Visti', async () => {
+    it('apre la recensione direttamente dal voto dorato', async () => {
         const movie = { id: 41, title: 'Visto senza data', rating: 8.8, userRating: 7 };
         const wrapper = mount(MovieCard, {
             props: { movie, showRemoveButton: true, currentListType: 'watched', viewMode: 'grid', interactive: true }
         });
 
-        const ratingButton = wrapper.get('[data-action="view-rating"]');
-        expect(ratingButton.element.tagName).toBe('BUTTON');
-        expect(ratingButton.get('.movie-rating-value').text()).toBe('7.0');
-        expect(ratingButton.get('.movie-rating-caption').text()).toBe('Il tuo voto');
-        expect(ratingButton.attributes('aria-label')).toBe('Visualizza valutazione: 7.0');
-        expect(ratingButton.classes()).toContain('movie-rating--personal');
-        expect(ratingButton.find('i').exists()).toBe(false);
-        expect(wrapper.get('.movie-poster').findAll('button[data-action]')
-            .map(button => button.attributes('data-action'))).toEqual(['view-rating']);
-        expect(wrapper.find('[data-action="remove"]').exists()).toBe(false);
-        expect(wrapper.find('[data-action="complete-watch-date"]').exists()).toBe(false);
+        const ratingButton = wrapper.get('button[data-action="view-rating"]');
+        expect(ratingButton.classes()).toContain('movie-rating--glass');
+        expect(ratingButton.text()).toBe('7.0');
+        expect(ratingButton.attributes('aria-label')).toContain('Visualizza valutazione');
+        expect(wrapper.find('.movie-action-dial-trigger').exists()).toBe(false);
+        expect(wrapper.get('.movie-poster').findAll('button')).toHaveLength(1);
 
         await ratingButton.trigger('click');
         expect(wrapper.emitted('action')?.[0]).toEqual(['view-rating', movie, ratingButton.element]);
         expect(wrapper.emitted('open')).toBeUndefined();
     });
 
-    it('usa un trattino per un Visto senza voto personale, senza esporre azioni rapide', () => {
+    it('usa un trattino per un Visto senza voto personale', () => {
         const wrapper = mount(MovieCard, {
             props: {
                 movie: { id: 42, title: 'Non valutato', rating: 8.8 },
@@ -49,11 +44,8 @@ describe('movie card Vue', () => {
             }
         });
 
-        expect(wrapper.get('[data-action="view-rating"] .movie-rating-value').text()).toBe('—');
-        expect(wrapper.get('[data-action="view-rating"]').attributes('aria-label'))
-            .toBe('Visualizza valutazione: —');
-        expect(wrapper.findAll('.movie-poster button[data-action]')).toHaveLength(1);
-        expect(wrapper.find('.card-actions').exists()).toBe(false);
+        expect(wrapper.get('button[data-action="view-rating"]').text()).toBe('—');
+        expect(wrapper.find('.movie-action-dial-trigger').exists()).toBe(false);
     });
 
     it('prioritizes the personal score on watched cards and identifies the TMDb fallback', () => {
@@ -365,7 +357,7 @@ describe('movie card Vue', () => {
         expect(wrapper.get('.movie-card').attributes('style')).toContain('animation-delay: 0.48s');
     });
 
-    it('renderizza le azioni watchlist e lo stato CineClub senza cambiare i data-action', () => {
+    it('racchiude tutte le azioni Da Vedere nel menu e mantiene lo stato CineClub', async () => {
         window.cineclubMembership = {
             isMember: false,
             hasClubs: true,
@@ -379,8 +371,13 @@ describe('movie card Vue', () => {
             }
         });
 
-        expect(wrapper.get('[data-action="remove"]').exists()).toBe(true);
-        expect(wrapper.get('[data-action="move-to-watched"]').exists()).toBe(true);
+        const group = wrapper.get('.movie-action-dial .movie-actions');
+        expect(group.attributes('inert')).toBeDefined();
+        expect(wrapper.find('.card-remove-btn').exists()).toBe(false);
+        await wrapper.get('.movie-action-dial-trigger').trigger('click');
+        expect(group.attributes('inert')).toBeUndefined();
+        expect(group.findAll('button').map(button => button.attributes('data-action')))
+            .toEqual(['move-to-watched', 'proponi-club', 'remove']);
         expect(wrapper.get('[data-action="proponi-club"]').classes()).toContain('proposto');
         expect(wrapper.get('[data-action="proponi-club"]').attributes('disabled')).toBeUndefined();
     });
@@ -520,6 +517,7 @@ describe('movie card Vue', () => {
             }
         });
 
+        await wrapper.get('.movie-action-dial-trigger').trigger('click');
         await wrapper.get('[data-action="move-to-watched"]').trigger('click');
         expect(wrapper.emitted('action')?.[0]?.slice(0, 2)).toEqual([
             'move-to-watched',

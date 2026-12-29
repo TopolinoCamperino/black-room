@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import '../../../styles/redesign/collection-controls.css';
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import CollectionSearch from '../../components/CollectionSearch.vue';
+import CollectionSort from '../../components/CollectionSort.vue';
+import RandomMovieButton from '../../components/RandomMovieButton.vue';
 import MovieCard from '../movies/MovieCard.vue';
 import type { MovieSummary, MovieDetailModel } from '../movies/movie.contract';
 import { genreName, legacyI18n, MOVIE_POSTER_PLACEHOLDER, posterUrl, tmdbImageUrl, translate } from '../movies/movie-format';
-import { CINECLUB_MOVIE_LOADER } from './cineclub.contract';
+import { CINECLUB_MOVIE_LOADER, CINECLUB_MOVIE_LOCALIZER } from './cineclub.contract';
+import { useLocalizedMovies } from '../movies/use-localized-movies';
+import { normalizeCineClubSearch } from './cineclub-format';
 import { useCineClubI18n } from './use-cineclub-i18n';
 
 const props = defineProps<{
@@ -14,10 +18,11 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
     'update:searchQuery': [value: string]; 'update:view': [value: 'grid' | 'list']; 'update:sort': [value: string];
-    open: [tmdbId: number]; random: []; retry: []; filteredIds: [ids: number[]];
+    open: [tmdbId: number]; random: [origin?: DOMRectReadOnly]; retry: []; filteredIds: [ids: number[]];
 }>();
 const t = useCineClubI18n();
 const loadMovie = inject(CINECLUB_MOVIE_LOADER, null);
+const localizeMovies = inject(CINECLUB_MOVIE_LOCALIZER, undefined);
 const metadata = ref<Record<string, MovieDetailModel>>({});
 const language = ref(legacyI18n()?.getCurrentLanguage?.() || 'it');
 const selectedId = ref<number | null>(null);
@@ -27,11 +32,22 @@ const pending = new Set<string>();
 let disposed = false;
 const query = computed({ get: () => props.searchQuery, set: value => emit('update:searchQuery', value) });
 const sorting = computed({ get: () => props.sort, set: value => emit('update:sort', value) });
-const movies = computed(() => props.films.map(film => ({ ...film,
-    ...metadata.value[`${language.value}:${film.id}`], id: film.id, watchDate: film.watchDate })));
+const needle = computed(() => normalizeCineClubSearch(query.value));
+const localized = useLocalizedMovies(
+    () => needle.value ? props.films : [],
+    () => language.value,
+    () => localizeMovies
+);
+const localizedById = computed(() => new Map(localized.value.map(film => [film.id, film])));
 const filtered = computed(() => {
-    const search = query.value.trim().toLocaleLowerCase();
-    return search ? movies.value.filter(film => [film.title, film.director, genres(film), year(film)].join(' ').toLocaleLowerCase().includes(search)) : movies.value;
+    return props.films.flatMap(film => {
+        const translation = localizedById.value.get(film.id);
+        const movie = { ...film, ...translation, ...metadata.value[`${language.value}:${film.id}`], id: film.id, watchDate: film.watchDate };
+        const searchable = [movie.title, movie.director, genres(movie), year(movie)].join(' ');
+        const matches = !needle.value || [film.title, translation?.title, searchable]
+            .some(value => value && normalizeCineClubSearch(value).includes(needle.value));
+        return matches ? [movie] : [];
+    });
 });
 const visible = computed(() => filtered.value.slice(0, limit.value));
 const selected = computed(() => visible.value.find(film => Number(film.id) === selectedId.value) ?? visible.value[0] ?? null);
@@ -74,20 +90,21 @@ onBeforeUnmount(() => { disposed = true; legacyI18n()?.removeListener?.(language
 
 <template>
     <div class="personal-movie-list-page cineclub-collection-page" :data-list-type="listType">
-        <div class="page-header collection-page-header">
+        <div class="page-header collection-page-header collection-page-header--compact">
             <div class="collection-heading"><h2>{{ title }}</h2><p class="collection-description" aria-live="polite">{{ count }}</p></div>
-            <div class="page-controls collection-toolbar" :class="{ 'collection-toolbar--random': random }">
-                <div class="list-search-container">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <input :id="searchId" v-model="query" class="list-search-input" type="text" :placeholder="t('searchFilmsPlaceholder', 'Cerca film...')" :aria-label="t('searchFilms', 'Cerca film')">
-                    <button v-show="query.length" class="search-clear-btn" type="button" :aria-label="t('clearSearch', 'Cancella ricerca')" @click="query = ''"><i class="fas fa-times" aria-hidden="true"></i></button>
-                </div>
-                <button v-if="random" id="cineclub-da-vedere-random" class="random-watchlist-btn" type="button" :disabled="loading || films.length < 2" @click="emit('random')"><i class="fas fa-dice" aria-hidden="true"></i><span>{{ t('randomFilm', 'Film casuale') }}</span></button>
-                <label class="collection-sort" :for="`${prefix}-sort`"><span class="collection-sort-label">{{ translate('redesign.collection.sortLabel', 'Ordina:') }}</span>
-                    <select :id="`${prefix}-sort`" v-model="sorting" class="collection-sort-select" :aria-label="t('sortBy', 'Ordina per:')"><option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option></select>
-                </label>
+            <div class="page-controls collection-toolbar">
+                <CollectionSearch v-model="query" :input-id="searchId" :label="t('searchFilmsPlaceholder', 'Cerca film...')"
+                    :clear-label="t('clearSearch', 'Cancella ricerca')" />
+                <RandomMovieButton v-if="random" id="cineclub-da-vedere-random" class="random-watchlist-btn"
+                    :disabled="loading || films.length < 2" :label="t('randomFilm', 'Film casuale')" @draw="(...origin) => emit('random', ...origin)" />
+                <CollectionSort :id="`${prefix}-sort`" v-model="sorting"
+                    :label="translate('redesign.collection.sortLabel', 'Ordina:')" :options="sortOptions" />
                 <div class="view-controls"><div class="view-toggle" role="group" :aria-label="t('viewToggle', 'Visualizzazione')">
-                    <button v-for="mode in (['list', 'grid'] as const)" :key="mode" class="view-btn" :class="{ active: view === mode }" :data-view="mode" type="button" :aria-pressed="view === mode" :title="mode === 'list' ? t('listView', 'Elenco') : t('gridView', 'Griglia')" @click="emit('update:view', mode)"><i :class="mode === 'list' ? 'fas fa-list' : 'fas fa-th'" aria-hidden="true"></i><span class="view-btn-label">{{ mode === 'list' ? translate('redesign.collection.viewList', 'Elenco') : t('gridView', 'Griglia') }}</span></button>
+                    <button v-for="mode in (['grid', 'list'] as const)" :key="mode" class="view-btn" :class="{ active: view === mode }"
+                        :data-view="mode" type="button" :aria-pressed="view === mode"
+                        :title="mode === 'list' ? translate('view.list', 'Visualizzazione a elenco') : translate('view.grid', 'Visualizzazione a griglia')"
+                        :aria-label="mode === 'list' ? translate('view.list', 'Visualizzazione a elenco') : translate('view.grid', 'Visualizzazione a griglia')"
+                        @click="emit('update:view', mode)"><i :class="mode === 'list' ? 'fas fa-list' : 'fas fa-th'" aria-hidden="true"></i></button>
                 </div></div>
             </div>
         </div>
@@ -106,12 +123,13 @@ onBeforeUnmount(() => { disposed = true; legacyI18n()?.removeListener?.(language
                                 <td class="collection-film-cell"><div class="collection-film"><div class="movie-list-poster"><img :src="posterUrl(movie.posterPath)" :alt="movie.title" loading="lazy" decoding="async" @error="placeholder"></div><div class="movie-list-info">
                                     <button class="movie-list-title movie-list-title-button" type="button" :title="movie.title" :aria-pressed="isSelected(movie)" @click.stop="open(movie)">{{ movie.title }}</button>
                                     <slot name="row-meta" :movie="movie"></slot>
+                                    <slot name="row-actions" :movie="movie"></slot>
                                     <p v-if="movie.director" class="collection-row-director">{{ movie.director }}</p><p v-if="genres(movie)" class="collection-row-genres">{{ genres(movie) }}</p><p class="collection-row-mobile-meta"><span v-if="year(movie)">{{ year(movie) }}</span><span v-if="runtime(movie)">{{ runtime(movie) }}</span></p>
                                 </div></div></td><td class="collection-row-year">{{ year(movie) ?? translate('common.notAvailable', 'N/A') }}</td><td class="collection-row-runtime">{{ runtime(movie) ?? translate('common.notAvailable', 'N/A') }}</td>
                             </tr></tbody>
                         </table>
                         <template v-else><MovieCard v-for="(movie, index) in visible" :key="movie.id" :movie="movie" :index="index" view-mode="grid" :show-remove-button="true" :current-list-type="listType" :interactive="true" @open="open">
-                            <template #rating><slot name="grid-rating" :movie="movie"></slot></template><template #poster-actions></template><template #actions><slot name="grid-actions" :movie="movie"></slot></template>
+                            <template #rating><slot name="grid-rating" :movie="movie"></slot></template><template #poster-actions><slot name="grid-poster-actions" :movie="movie"></slot></template><template #actions><slot name="grid-actions" :movie="movie"></slot></template>
                         </MovieCard></template>
                         <button v-if="filtered.length > visible.length" class="account-btn collection-load-more" type="button" @click="limit += 60">{{ translate('person.showMoreCount', 'Mostra altri ' + Math.min(60, filtered.length - visible.length), { count: Math.min(60, filtered.length - visible.length) }) }}</button>
                     </template>

@@ -47,19 +47,16 @@ const translations = {
             home: {
                 watchlistTitle: "Da Vedere",
                 details: "Dettagli film",
-                markWatched: "Segna come visto",
                 openWatchlist: "Apri Da Vedere",
                 carouselControls: "Film da vedere",
                 previousMovie: "Film precedente",
                 nextMovie: "Film successivo",
-                pauseAutoplay: "Metti in pausa la riproduzione automatica",
-                resumeAutoplay: "Riprendi la riproduzione automatica",
             }
         },
         randomMovie: {
             watchlistSource: "Dalla tua lista Da Vedere",
-            drawAgain: "Estrai ancora",
-            skipDraw: "Mostra subito",
+            drawAgain: "Estrai un altro",
+            drawnFilm: "Film estratto",
             noPoster: "Poster non disponibile",
             posterAlt: "Locandina di {{title}}",
             emptyTitle: "Nessun film da estrarre",
@@ -77,7 +74,7 @@ const translations = {
             ambiguousNickname: 'Più utenti hanno questo nickname. Usa l’email.', userNotFound: 'Nessun utente trovato. Controlla nickname o email.',
             existingRequest: 'Siete già amici o c’è già una richiesta in attesa.',
             sending: 'Invio…', send: 'Invia', closeInvite: 'Chiudi', requestSent: 'Richiesta inviata.', loading: 'Caricamento…',
-            search: 'Cerca tra i tuoi amici', friendStats: '{{watchlist}} da vedere · {{watched}} visti',
+            search: 'Cerca tra i tuoi amici', searchPlaceholder: 'Cerca amici', friendActions: 'Azioni per {{name}}', friendStats: '{{watchlist}} da vedere · {{watched}} visti',
             privateLists: 'Liste private', privateDescription: 'Questo amico ha scelto di non condividere le proprie liste.',
             removeConfirm: 'Conferma rimozione', removeQuestion: 'Rimuovere {{name}}?', remove: 'Rimuovi', cancel: 'Annulla',
             removeFriendNamed: 'Rimuovi {{name}}', friendRemoved: 'Amicizia rimossa.', viewLists: 'Vedi le liste',
@@ -91,13 +88,14 @@ const translations = {
         cineclub: {
             homeCarousel: {
                 home: 'Home', title: 'Le prossime serate del CineClub', event: 'Evento programmato',
-                next: 'Scheda successiva', previous: 'Scheda precedente', pause: 'Metti in pausa il carosello', play: 'Riprendi il carosello',
-                position: '{current} / {total}', goTo: 'Vai a {title}', eventDetails: 'Dettagli evento', filmDetails: 'Dettagli film',
+                next: 'Scheda successiva', previous: 'Scheda precedente',
+                position: '{current} / {total}', eventDetails: 'Dettagli evento', filmDetails: 'Dettagli film',
                 noEvents: 'Nessun evento in programma. Calendarizza un film da vedere per organizzare la prossima visione.',
                 ranking: 'Classifica generale', rankingDescription: 'Tutti i film valutati dal club, per voto medio.', noRatings: 'I film valutati dal club compariranno qui.'
             },
             calendar: {
                 upcoming: 'Eventi programmati', openEvent: 'Dettagli evento', openEventFor: 'Apri evento: {title}',
+                openFilm: 'Apri il dettaglio di {title}', confirmedOne: '1 confermato', confirmedCount: '{count} confermati',
                 "schedule": "Calendarizza",
                 "scheduled": "Calendarizzato",
                 "scheduledOn": "Calendarizzato per {date}",
@@ -108,7 +106,9 @@ const translations = {
                 "today": "Oggi",
                 "previous": "Mese precedente",
                 "next": "Mese successivo",
+                "oneEvent": "1 proiezione",
                 "eventCount": "{count} proiezioni",
+                "scheduledLegend": "Proiezioni in programma",
                 "awaiting": "In attesa",
                 "accepted": "Partecipo",
                 "pending": "Neutro",
@@ -159,7 +159,8 @@ const translations = {
             watchedClubRemoveHint: "Salvando rimuoverai la tua registrazione solo dal club selezionato.",
             watchedClubUncheckedHint: "Attiva la spunta per registrare questa visione nel club scelto.",
             proposalChooseTitle: "Scegli il CineClub",
-            proposalChooseHint: "Scegli dove proporre “{{title}}”.",
+            proposalChooseHint: "Scegli il CineClub per “{{title}}”.",
+            proposalAlreadyLiked: "Like attivo",
             selectClub: "CineClub",
             chooseClubPlaceholder: "Scegli un club",
             proposalConfirm: "Proponi al club",
@@ -172,9 +173,11 @@ const translations = {
             clubFilmError: "Impossibile verificare il film nel club. Riprova.",
             clubSelectionRequired: "Scegli un CineClub per continuare.",
             proposalSaved: "“{{title}}” proposto a {{club}}",
-            proposalSaveError: "Impossibile proporre il film. Riprova.",
+            removeProposalConfirm: "Vuoi togliere il tuo like a “{{title}}” in {{club}}?",
+            proposalRemoved: "Like rimosso da “{{title}}” in {{club}}",
+            proposalChangeError: "Impossibile aggiornare la proposta. Riprova.",
             watchedClubSaveError: "Il film è salvato nella lista personale, ma la registrazione nel club non è riuscita. Riprova.",
-            proposedChooseAnother: "Questo film è già stato proposto nel club aperto. Puoi scegliere un altro CineClub.",
+            proposedChooseAnother: "Questo film è già stato proposto in un CineClub. Puoi gestire il tuo like.",
             proposalTargetHint: "Puoi proporre questo film scegliendo uno dei tuoi CineClub.",
             lobbyIntro: "Crea un club o entra con un invito.",
             addClub: "Aggiungi club",
@@ -198,6 +201,7 @@ const translations = {
             admin: "Admin",
             copyCode: "Copia codice",
             inviteFriend: "Invita un amico",
+            inviteAction: 'Invita',
             inviteShareHint: "Condividi il codice per entrare in {club}.",
             codeCopied: "Codice copiato",
             copyCodeError: "Seleziona il codice per copiarlo manualmente.",
@@ -216,6 +220,17 @@ const translations = {
             ratingsFor: "Valutazioni di {title}",
             noRating: "Nessuna valutazione",
             ratingsTitle: "Valutazioni ({count})",
+            screeningParticipants: "Partecipanti",
+            screeningParticipantsFor: "Partecipanti · {title}",
+            otherSharedWatches: "Visioni senza una proiezione associata",
+            screeningAttendance: "Presenze e voti",
+            attendanceLoadError: "Impossibile aggiornare le presenze.",
+            noScreeningHistory: "Nessuna partecipazione registrata per questo film.",
+            attendanceCount: "{count} presenti",
+            attendanceOne: "1 presente",
+            attendanceMember: "Membro",
+            attendanceUnrated: "Senza voto",
+            attendanceEmpty: "Nessuna presenza confermata.",
             noMemberRatings: "Nessun membro ha ancora valutato questo film.",
             watchedTitle: "Visti",
             voteError: "Voto non salvato",
@@ -273,6 +288,7 @@ const translations = {
             member: "Membro",
             notRated: "Ancora da valutare",
             averageRating: 'Voto medio del club',
+            statistics: 'Statistiche', openStatistics: 'Apri statistiche',
         ratingCount: "{{count}} voti",
             dashboardError: "Impossibile caricare membri e classifica.",
             members: "Membri",
@@ -284,6 +300,8 @@ const translations = {
             ratingSummary: "Voto medio · numero di valutazioni",
             noRatings: "Nessun film valutato ancora.",
             clubMembers: 'Membri del club',
+            memberCountOne: '1 persona',
+            memberCount: '{count} persone',
             details: 'Dettagli',
             loadingError: 'Impossibile caricare i film del club.',
             moreProposals: 'Altre proposte',
@@ -314,7 +332,8 @@ const translations = {
         home: {
             tabs: {
                 recent: 'Ultime Uscite',
-                topRated: 'Più Votati',
+                trending: 'In tendenza',
+                upcoming: 'Prossime uscite',
                 topDirectors: 'Grandi Registi'
             },
 
@@ -322,9 +341,8 @@ const translations = {
                 recent: {
                     title: 'Ultime Uscite (3 mesi)',
                 },
-                topRated: {
-                    title: 'Film con Valutazione Più Alta'
-                },
+                trending: { title: 'Film di tendenza della settimana' },
+                upcoming: { title: 'Prossime uscite' },
                 topDirectors: {
                     title: 'I Grandi Registi',
                     filters: {
@@ -530,6 +548,8 @@ const translations = {
         },
 
         watchedForm: {
+            addRating: "Aggiungi un voto (facoltativo)",
+            update: "Aggiorna",
             title: 'Aggiungi ai Film Visti',
             rating: 'Il tuo voto',
             ratingHelper: 'Da 0 a 10',
@@ -580,6 +600,7 @@ const translations = {
             clubScreeningInvite: "{{actor}} ti ha invitato a vedere {{movie}} con {{club}}",
             clubScreeningUpdated: "{{actor}} ha aggiornato la visione di {{movie}} in {{club}}",
             clubScreeningCancelled: "{{actor}} ha annullato la visione di {{movie}} in {{club}}",
+            clubScreeningRatingRequest: "Hai visto {{movie}} con {{club}}. Vuoi lasciare un voto?",
             clubScreeningResponse: "{{actor}} per {{movie}} in {{club}}: {{response}}",
             screeningAccepted: "Partecipa",
             screeningNeutral: "Neutro",
@@ -730,6 +751,34 @@ const translations = {
         },
 
         profile: {
+            covers: {
+                'poster-01': 'Paris, Texas · Travis',
+                'poster-02': 'La cosa',
+                'poster-03': 'Paris, Texas · Jane',
+                'poster-04': 'Possession',
+                'poster-05': 'Shining',
+                'poster-06': 'Ritorno al futuro',
+                'poster-07': 'Fight Club',
+                'poster-08': 'Stalker',
+                'poster-09': '2001: Odissea nello spazio',
+                'poster-10': 'Drive',
+                'poster-11': 'The Brutalist',
+                'poster-12': 'The Lighthouse',
+                'poster-13': 'Lei',
+                'poster-14': 'Matrix',
+                'poster-15': 'The Fall',
+                'poster-16': 'Blade Runner',
+                'poster-17': 'Cure',
+                'poster-18': 'Mishima: Una vita in quattro capitoli',
+                'poster-19': 'Non è un paese per vecchi',
+                'poster-20': 'Lo squalo',
+                'poster-21': 'Pulp Fiction',
+                'poster-22': 'Guerre stellari',
+                'poster-23': 'Magnetic Rose',
+                'poster-24': 'Parasite',
+                'poster-25': 'Perfect Blue',
+                'poster-26': 'In the Mood for Love',
+            },
             title: 'Profilo',
             accountSettings: 'Impostazioni Account',
             changeEmail: 'Cambia Email',
@@ -845,19 +894,16 @@ const translations = {
             home: {
                 watchlistTitle: "Watchlist",
                 details: "Film details",
-                markWatched: "Mark as watched",
                 openWatchlist: "Open watchlist",
                 carouselControls: "Watchlist films",
                 previousMovie: "Previous film",
                 nextMovie: "Next film",
-                pauseAutoplay: "Pause automatic playback",
-                resumeAutoplay: "Resume automatic playback",
             }
         },
         randomMovie: {
             watchlistSource: "From your watchlist",
-            drawAgain: "Draw again",
-            skipDraw: "Show now",
+            drawAgain: "Pick another",
+            drawnFilm: "Selected film",
             noPoster: "Poster unavailable",
             posterAlt: "Poster for {{title}}",
             emptyTitle: "No films to draw",
@@ -875,7 +921,7 @@ const translations = {
             ambiguousNickname: 'Several users have this nickname. Use their email.', userNotFound: 'No user found. Check the nickname or email.',
             existingRequest: 'You are already friends or have a pending request.',
             sending: 'Sending…', send: 'Send', closeInvite: 'Close', requestSent: 'Request sent.', loading: 'Loading…',
-            search: 'Search friends', friendStats: '{{watchlist}} to watch · {{watched}} watched',
+            search: 'Search friends', searchPlaceholder: 'Search friends', friendActions: 'Actions for {{name}}', friendStats: '{{watchlist}} to watch · {{watched}} watched',
             privateLists: 'Private lists', privateDescription: 'This friend chose not to share their lists.',
             removeConfirm: 'Confirm removal', removeQuestion: 'Remove {{name}}?', remove: 'Remove', cancel: 'Cancel',
             removeFriendNamed: 'Remove {{name}}', friendRemoved: 'Friend removed.', viewLists: 'View lists',
@@ -889,8 +935,8 @@ const translations = {
         cineclub: {
             homeCarousel: {
                 home: 'Home', title: 'Coming up at your CineClub', event: 'Scheduled event',
-                next: 'Next slide', previous: 'Previous slide', pause: 'Pause carousel', play: 'Resume carousel',
-                position: '{current} / {total}', goTo: 'Go to {title}', eventDetails: 'Event details', filmDetails: 'Film details',
+                next: 'Next slide', previous: 'Previous slide',
+                position: '{current} / {total}', eventDetails: 'Event details', filmDetails: 'Film details',
                 noEvents: 'No upcoming events. Schedule a film from the watchlist to plan the next screening.',
                 ranking: 'Overall ranking', rankingDescription: 'Every film rated by the club, by average rating.', noRatings: 'Films rated by the club will appear here.'
             },
@@ -901,12 +947,15 @@ const translations = {
                 "tab": "Calendar",
                 "dayTitle": "CineClub screenings",
                 upcoming: 'Upcoming events', openEvent: 'Event details', openEventFor: 'Open event: {title}',
+                openFilm: 'Open film details for {title}', confirmedOne: '1 confirmed', confirmedCount: '{count} confirmed',
                 "title": "CineClub calendar",
                 "navigate": "Navigate the calendar",
                 "today": "Today",
                 "previous": "Previous month",
                 "next": "Next month",
+                "oneEvent": "1 screening",
                 "eventCount": "{count} screenings",
+                "scheduledLegend": "Scheduled screenings",
                 "awaiting": "Awaiting response",
                 "accepted": "Attending",
                 "pending": "Undecided",
@@ -957,7 +1006,8 @@ const translations = {
             watchedClubRemoveHint: "Saving will remove your entry only from the selected club.",
             watchedClubUncheckedHint: "Enable the switch to log this viewing in the selected club.",
             proposalChooseTitle: "Choose a CineClub",
-            proposalChooseHint: "Choose where to suggest “{{title}}”.",
+            proposalChooseHint: "Choose the CineClub for “{{title}}”.",
+            proposalAlreadyLiked: "Liked",
             selectClub: "CineClub",
             chooseClubPlaceholder: "Choose a club",
             proposalConfirm: "Suggest to club",
@@ -970,9 +1020,11 @@ const translations = {
             clubFilmError: "Unable to check this film in the club. Try again.",
             clubSelectionRequired: "Choose a CineClub to continue.",
             proposalSaved: "“{{title}}” suggested to {{club}}",
-            proposalSaveError: "Unable to suggest this film. Try again.",
+            removeProposalConfirm: "Remove your like for “{{title}}” in {{club}}?",
+            proposalRemoved: "Like removed from “{{title}}” in {{club}}",
+            proposalChangeError: "Unable to update this suggestion. Try again.",
             watchedClubSaveError: "The film is saved to your personal list, but saving it to the club failed. Try again.",
-            proposedChooseAnother: "This film was already suggested in the open club. You can choose another CineClub.",
+            proposedChooseAnother: "This film was already suggested in a CineClub. You can manage your like.",
             proposalTargetHint: "You can suggest this film to any of your CineClubs.",
             lobbyIntro: "Create a club or join with an invite.",
             addClub: "Add club",
@@ -996,6 +1048,7 @@ const translations = {
             admin: "Admin",
             copyCode: "Copy code",
             inviteFriend: "Invite a friend",
+            inviteAction: 'Invite',
             inviteShareHint: "Share this code to join {club}.",
             codeCopied: "Code copied",
             copyCodeError: "Select the code to copy it manually.",
@@ -1014,6 +1067,17 @@ const translations = {
             ratingsFor: "Ratings for {title}",
             noRating: "No rating",
             ratingsTitle: "Ratings ({count})",
+            screeningParticipants: "Participants",
+            screeningParticipantsFor: "Participants · {title}",
+            otherSharedWatches: "Watches without a linked screening",
+            screeningAttendance: "Attendance and ratings",
+            attendanceLoadError: "Could not load attendance.",
+            noScreeningHistory: "No attendance recorded for this film.",
+            attendanceCount: "{count} confirmed",
+            attendanceOne: "1 confirmed",
+            attendanceMember: "Member",
+            attendanceUnrated: "Unrated",
+            attendanceEmpty: "No attendance confirmed.",
             noMemberRatings: "No member has rated this film yet.",
             watchedTitle: "Watched",
             voteError: "Vote not saved",
@@ -1071,6 +1135,7 @@ const translations = {
             member: "Member",
             notRated: "Not rated yet",
             averageRating: 'Club average rating',
+            statistics: 'Statistics', openStatistics: 'Open statistics',
         ratingCount: "{{count}} ratings",
             dashboardError: "Unable to load members and rankings.",
             members: "Members",
@@ -1082,6 +1147,8 @@ const translations = {
             ratingSummary: "Average score · number of ratings",
             noRatings: "No films rated yet.",
             clubMembers: 'Club members',
+            memberCountOne: '1 person',
+            memberCount: '{count} people',
             details: 'Details',
             loadingError: 'Unable to load club films.',
             moreProposals: 'More suggestions',
@@ -1112,7 +1179,8 @@ const translations = {
         home: {
             tabs: {
                 recent: 'Latest Releases',
-                topRated: 'Top Rated',
+                trending: 'Trending',
+                upcoming: 'Upcoming',
                 topDirectors: 'Top Directors'
             },
 
@@ -1120,9 +1188,8 @@ const translations = {
                 recent: {
                     title: 'Latest Releases (3 months)',
                 },
-                topRated: {
-                    title: 'Highest Rated Movies'
-                },
+                trending: { title: 'Trending movies this week' },
+                upcoming: { title: 'Upcoming movies' },
                 topDirectors: {
                     title: 'Top Directors',
                     filters: {
@@ -1328,6 +1395,8 @@ const translations = {
         },
 
         watchedForm: {
+            addRating: "Add a rating (optional)",
+            update: "Update",
             title: 'Add to Watched Movies',
             rating: 'Your rating',
             ratingHelper: 'From 0 to 10',
@@ -1378,6 +1447,7 @@ const translations = {
             clubScreeningInvite: "{{actor}} invited you to watch {{movie}} with {{club}}",
             clubScreeningUpdated: "{{actor}} updated the screening of {{movie}} in {{club}}",
             clubScreeningCancelled: "{{actor}} cancelled the screening of {{movie}} in {{club}}",
+            clubScreeningRatingRequest: "You watched {{movie}} with {{club}}. Want to leave a rating?",
             clubScreeningResponse: "{{actor}} for {{movie}} in {{club}}: {{response}}",
             screeningAccepted: "Attending",
             screeningNeutral: "Undecided",
@@ -1526,6 +1596,34 @@ const translations = {
         },
 
         profile: {
+            covers: {
+                'poster-01': 'Paris, Texas · Travis',
+                'poster-02': 'The Thing',
+                'poster-03': 'Paris, Texas · Jane',
+                'poster-04': 'Possession',
+                'poster-05': 'The Shining',
+                'poster-06': 'Back to the Future',
+                'poster-07': 'Fight Club',
+                'poster-08': 'Stalker',
+                'poster-09': '2001: A Space Odyssey',
+                'poster-10': 'Drive',
+                'poster-11': 'The Brutalist',
+                'poster-12': 'The Lighthouse',
+                'poster-13': 'Her',
+                'poster-14': 'The Matrix',
+                'poster-15': 'The Fall',
+                'poster-16': 'Blade Runner',
+                'poster-17': 'Cure',
+                'poster-18': 'Mishima: A Life in Four Chapters',
+                'poster-19': 'No Country for Old Men',
+                'poster-20': 'Jaws',
+                'poster-21': 'Pulp Fiction',
+                'poster-22': 'Star Wars',
+                'poster-23': 'Magnetic Rose',
+                'poster-24': 'Parasite',
+                'poster-25': 'Perfect Blue',
+                'poster-26': 'In the Mood for Love',
+            },
             title: 'Profile',
             accountSettings: 'Account Settings',
             changeEmail: 'Change Email',
@@ -1743,7 +1841,6 @@ class I18n {
     updateHomeTabs() {
         const tabs = [
             { selector: '[data-tab="recent"]', key: 'home.tabs.recent' },
-            { selector: '[data-tab="top-rated"]', key: 'home.tabs.topRated' },
             { selector: '[data-tab="top-directors"]', key: 'home.tabs.topDirectors' }
         ];
 
@@ -1759,12 +1856,9 @@ class I18n {
 
         const sectionHeaders = [
             { selector: '#recent-tab .section-header h2', key: 'home.sections.recent.title' },
-            { selector: '#top-rated-tab .section-header h2', key: 'home.sections.topRated.title' },
     
                     { selector: '#top-directors-tab .section-header h2', key: 'home.sections.topDirectors.title' },
 
-        { selector: '#directors-sort', key: 'home.sections.topDirectors.filters.sortBy' },
-        { selector: '#directors-era', key: 'home.sections.topDirectors.filters.era' },
         { selector: '#directors-reset-filters span', key: 'home.sections.topDirectors.filters.reset' },
         { selector: '#directors-reset-filters', key: 'home.sections.topDirectors.filters.reset', attribute: 'title' }
         ];
@@ -1775,112 +1869,6 @@ class I18n {
                 element.textContent = this.t(key);
             }
         });
-
-        const sortLabel = document.querySelector('label[for="movies-sort"]');
-        if (sortLabel) {
-            sortLabel.textContent = this.t('home.sortBy');
-        }
-        
-        const topRatedSortLabel = document.querySelector('label[for="top-rated-sort"]');
-        if (topRatedSortLabel) {
-            topRatedSortLabel.textContent = this.t('home.sortBy');
-        }
-
-        this.updateSortOptions();
-    }
-
-    updateSortOptions() {
-        const sortSelect = document.getElementById('movies-sort');
-        if (sortSelect) {
-            const options = sortSelect.querySelectorAll('option');
-            const sortKeys = [
-                'home.sort.popularity',
-                'home.sort.releaseDateDesc',
-                'home.sort.releaseDateAsc'
-            ];
-
-            options.forEach((option, index) => {
-                if (sortKeys[index]) {
-                    option.textContent = this.t(sortKeys[index]);
-                }
-            });
-        }
-        
-        const topRatedSortSelect = document.getElementById('top-rated-sort');
-        if (topRatedSortSelect) {
-            const options = topRatedSortSelect.querySelectorAll('option');
-            const topRatedSortKeys = [
-                'home.sort.ratingDesc',
-                'home.sort.ratingAsc',
-                'home.sort.releaseDateDesc',
-                'home.sort.releaseDateAsc'
-            ];
-
-            options.forEach((option, index) => {
-                if (topRatedSortKeys[index]) {
-                    option.textContent = this.t(topRatedSortKeys[index]);
-                }
-            });
-        }
-        
-        // Update directors filters
-        this.updateDirectorsFilters();
-    }
-
-    updateDirectorsFilters() {
-        // Populate and update sort options
-        const directorsSort = document.getElementById('directors-sort');
-        if (directorsSort) {
-            const currentSortValue = directorsSort.value || 'alphabetical';
-            
-            // Clear existing options
-            directorsSort.innerHTML = '';
-            
-            // Add new options
-            const sortOptions = [
-                { value: 'alphabetical', key: 'home.sections.topDirectors.filters.alphabetical' },
-                { value: 'recent', key: 'home.sections.topDirectors.filters.recent' },
-                { value: 'classic', key: 'home.sections.topDirectors.filters.classic' },
-                { value: 'popularity', key: 'home.sections.topDirectors.filters.popularity' }
-            ];
-            
-            sortOptions.forEach(option => {
-                const optionElement = document.createElement('option');
-                optionElement.value = option.value;
-                optionElement.textContent = this.t(option.key);
-                directorsSort.appendChild(optionElement);
-            });
-            
-            directorsSort.value = currentSortValue;
-        }
-        
-        // Populate and update era options
-        const directorsEra = document.getElementById('directors-era');
-        if (directorsEra) {
-            const currentEraValue = directorsEra.value || 'all';
-            
-            // Clear existing options
-            directorsEra.innerHTML = '';
-            
-            // Add new options
-            const eraOptions = [
-                { value: 'all', key: 'home.sections.topDirectors.filters.allEras' },
-                { value: 'silent', key: 'home.sections.topDirectors.filters.silent' },
-                { value: 'golden', key: 'home.sections.topDirectors.filters.golden' },
-                { value: 'new-wave', key: 'home.sections.topDirectors.filters.newWave' },
-                { value: 'modern', key: 'home.sections.topDirectors.filters.modern' },
-                { value: 'contemporary', key: 'home.sections.topDirectors.filters.contemporary' }
-            ];
-            
-            eraOptions.forEach(option => {
-                const optionElement = document.createElement('option');
-                optionElement.value = option.value;
-                optionElement.textContent = this.t(option.key);
-                directorsEra.appendChild(optionElement);
-            });
-            
-            directorsEra.value = currentEraValue;
-        }
     }
 
     updateSearchPlaceholder() {

@@ -11,12 +11,12 @@ vi.mock('../src/app/data/app-data-layer.ts', () => ({
 const renderHomeTabs = () => {
     document.body.innerHTML = `
         <button class="home-tab active" data-tab="recent">Recent</button>
-        <button class="home-tab" data-tab="top-rated">Top Rated</button>
+        <button class="home-tab" data-tab="trending">Trending</button>
         <section id="recent-tab" class="home-tab-content active">
             <div id="recent-movies" class="movie-grid"></div>
         </section>
-        <section id="top-rated-tab" class="home-tab-content">
-            <div id="top-rated-movies" class="movie-grid"></div>
+        <section id="trending-tab" class="home-tab-content">
+            <div id="trending-movies" class="movie-grid"></div>
         </section>
     `;
 };
@@ -45,21 +45,21 @@ describe('navigazione tab della home', () => {
     });
 
     it('conserva le card gia renderizzate quando si ritorna su una tab', async () => {
-        const topRatedGrid = document.getElementById('top-rated-movies');
-        topRatedGrid.innerHTML = '<article class="movie-card" data-movie-id="42">Film</article>';
-        const originalMarkup = topRatedGrid.innerHTML;
+        const trendingGrid = document.getElementById('trending-movies');
+        trendingGrid.innerHTML = '<article class="movie-card" data-movie-id="42">Film</article>';
+        const originalMarkup = trendingGrid.innerHTML;
         const controller = createController({
-            loadedHomeTabs: new Set(['recent', 'top-rated'])
+            loadedHomeTabs: new Set(['recent', 'trending'])
         });
 
-        const transition = controller.switchHomeTab('top-rated');
+        const transition = controller.switchHomeTab('trending');
         await vi.advanceTimersByTimeAsync(150);
         await transition;
 
         expect(controller.loadHomeTabContent).not.toHaveBeenCalled();
-        expect(topRatedGrid.innerHTML).toBe(originalMarkup);
-        expect(topRatedGrid.textContent).not.toContain('Caricamento');
-        expect(document.getElementById('top-rated-tab').classList).toContain('active');
+        expect(trendingGrid.innerHTML).toBe(originalMarkup);
+        expect(trendingGrid.textContent).not.toContain('Caricamento');
+        expect(document.getElementById('trending-tab').classList).toContain('active');
     });
 
     it('deduplica due richieste contemporanee per la stessa tab', async () => {
@@ -71,29 +71,46 @@ describe('navigazione tab della home', () => {
             loadHomeTabContent: vi.fn().mockReturnValue(loadResult)
         });
 
-        const firstLoad = controller.ensureHomeTabContent('top-rated');
-        const secondLoad = controller.ensureHomeTabContent('top-rated');
+        const firstLoad = controller.ensureHomeTabContent('trending');
+        const secondLoad = controller.ensureHomeTabContent('trending');
 
         expect(controller.loadHomeTabContent).toHaveBeenCalledTimes(1);
         completeLoad();
         await Promise.all([firstLoad, secondLoad]);
-        expect(controller.loadedHomeTabs.has('top-rated')).toBe(true);
-        expect(controller.homeTabLoadPromises.has('top-rated')).toBe(false);
+        expect(controller.loadedHomeTabs.has('trending')).toBe(true);
+        expect(controller.homeTabLoadPromises.has('trending')).toBe(false);
     });
 
     it('annulla una transizione superata da un click successivo', async () => {
         const controller = createController({
-            loadedHomeTabs: new Set(['recent', 'top-rated'])
+            loadedHomeTabs: new Set(['recent', 'trending'])
         });
 
-        const toTopRated = controller.switchHomeTab('top-rated');
+        const toTrending = controller.switchHomeTab('trending');
         const backToRecent = controller.switchHomeTab('recent');
         await vi.advanceTimersByTimeAsync(150);
-        await Promise.all([toTopRated, backToRecent]);
+        await Promise.all([toTrending, backToRecent]);
 
         expect(controller.currentHomeTab).toBe('recent');
         expect(document.getElementById('recent-tab').classList).toContain('active');
-        expect(document.getElementById('top-rated-tab').classList).not.toContain('active');
+        expect(document.getElementById('trending-tab').classList).not.toContain('active');
+    });
+
+    it.each([
+        ['trending', 'getWeeklyTrendingMovies', false],
+        ['upcoming', 'getUpcomingMovies', false]
+    ])('mostra i risultati della sorgente corretta nella sezione %s', async (tab, method, showRating) => {
+        const movies = [{ id: 42, title: 'Film' }];
+        const renderMovieGrid = vi.fn();
+        const api = { [method]: vi.fn().mockResolvedValue(movies) };
+
+        await homeFeatureMethods.loadHomeTabContent.call({ api, renderMovieGrid }, tab);
+
+        expect(api[method]).toHaveBeenCalledOnce();
+        expect(renderMovieGrid).toHaveBeenCalledOnce();
+        expect(renderMovieGrid.mock.calls[0][0]).toBe(`${tab}-movies`);
+        expect(renderMovieGrid.mock.calls[0][1]).toBe(movies);
+        expect(renderMovieGrid.mock.calls[0][2] ?? false).toBe(showRating);
     });
 
     it('carica lo spotlight soltanto dalla watchlist personale', async () => {

@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { listMovies } = vi.hoisted(() => ({ listMovies: vi.fn() }));
+const { listMovies, localizeMetadata } = vi.hoisted(() => ({ listMovies: vi.fn(), localizeMetadata: vi.fn() }));
 vi.mock('../src/app/data/app-data-layer.ts', () => ({
-    appDataLayer: { movies: { list: listMovies } }
+    appDataLayer: { movies: { list: listMovies, localizeMetadata } }
 }));
 
 import { randomMovieFeatureMethods } from '../src/js/features/random-movie.js';
@@ -31,21 +31,25 @@ function mountOverlay() {
     document.body.append(root);
 }
 
-async function advanceDraw() {
-    await vi.advanceTimersByTimeAsync(2300);
+function mockTicketFlight() {
+    const origin = new DOMRect(406, 148, 12, 19);
+    const card = document.querySelector('.random-movie-card');
+    const animation = { cancel: vi.fn(), onfinish: null };
+    card.getBoundingClientRect = () => new DOMRect(100, 160, 400, 240);
+    card.animate = vi.fn(() => animation);
+    return { origin, card, animation };
 }
 
 beforeEach(() => {
-    localStorage.removeItem('blackroom:random-movie:motion');
     mountOverlay();
     document.body.style.overflow = 'clip';
     window.i18n = { t: key => key, formatRuntime: minutes => `${minutes} minuti` };
     listMovies.mockReset();
+    localizeMetadata.mockReset().mockResolvedValue([]);
 });
 
 afterEach(() => {
     makeFeature().hideRandomOverlay();
-    localStorage.removeItem('blackroom:random-movie:motion');
     vi.useRealTimers();
     document.body.style.overflow = '';
     delete window.i18n;
@@ -53,111 +57,48 @@ afterEach(() => {
 });
 
 describe('estrazione casuale', () => {
-    it('mostra subito il loading e poi solo poster e titolo dopo la rullata', async () => {
-        vi.useFakeTimers();
-        listMovies.mockResolvedValue([movie(17)]);
+    it('mostra il caricamento e poi il biglietto con film, poster e metadati', async () => {
+        listMovies.mockResolvedValue([movie(17, { director: 'Regista' })]);
         const feature = makeFeature();
         const task = feature.showRandomWatchlistMovie();
 
         expect(document.getElementById('random-movie-overlay').hidden).toBe(false);
         expect(document.getElementById('random-loading').hidden).toBe(false);
-        expect(document.querySelector('.random-skip-btn').hidden).toBe(true);
         await task;
 
         expect(feature.api.getMovieDetails).not.toHaveBeenCalled();
         expect(document.getElementById('random-title').textContent).toBe('Film 17');
+        expect(document.getElementById('random-meta').textContent).toBe('2024 · Regista');
         expect(document.getElementById('random-movie-source').textContent).toBe('Dalla tua lista Da Vedere');
         expect(document.getElementById('random-poster').src).toContain('/poster.jpg');
-        expect(document.getElementById('random-movie-content').hidden).toBe(true);
-        expect(document.querySelectorAll('.random-reel-item')).toHaveLength(24);
-        expect(document.querySelector('.random-skip-btn').hidden).toBe(false);
-        expect(document.getElementById('random-reel-track').getAttribute('aria-hidden')).toBe('true');
-        expect(document.getElementById('random-meta')).toBeNull();
-        expect(document.getElementById('random-overview')).toBeNull();
-
-        await advanceDraw();
         expect(document.getElementById('random-movie-content').hidden).toBe(false);
         expect(document.getElementById('random-loading').hidden).toBe(true);
         expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('revealed');
     });
 
-    it.each([2, 3, 4, 5, 7])('mantiene il vincitore al centro senza poster adiacenti uguali con pool di %i film', async size => {
-        const candidates = Array.from({ length: size }, (_, index) =>
-            movie(index + 1, { posterPath: `/poster-${index + 1}.jpg` }));
-        const feature = makeFeature();
+    it('porta il biglietto intero direttamente dal robottino al centro', async () => {
+        const { origin, card, animation } = mockTicketFlight();
+        listMovies.mockResolvedValue([movie(17)]);
+        await makeFeature().showRandomWatchlistMovie(null, null, origin);
 
-        for (const winner of candidates) {
-            listMovies.mockResolvedValueOnce(candidates);
-            await feature.showRandomWatchlistMovie(winner);
-
-            const items = [...document.querySelectorAll('.random-reel-item')];
-            expect(items).toHaveLength(24);
-            expect(items[20].querySelector('img').src.endsWith(`poster-${winner.id}.jpg`)).toBe(true);
-            for (let index = 1; index < items.length; index += 1) {
-                expect(items[index].querySelector('img').src).not.toBe(items[index - 1].querySelector('img').src);
-            }
-            document.querySelector('.random-skip-btn').click();
-        }
+        expect(card.animate).toHaveBeenCalledExactlyOnceWith([
+            { transform: 'translate(112px, -122.5px) scale(0.03, 0.07916666666666666)' },
+            { transform: 'none' }
+        ], expect.objectContaining({ duration: 560 }));
+        const overlay = document.getElementById('random-movie-overlay');
+        expect(overlay.dataset.drawState).toBe('flying');
+        animation.onfinish();
+        expect(overlay.dataset.drawState).toBe('revealed');
     });
 
-    it('tratta gli ID numerici e stringa equivalenti come lo stesso film nel reel', async () => {
-        const candidates = [
-            movie(1, { posterPath: '/same-movie.jpg' }),
-            movie('1', { posterPath: '/same-movie.jpg' }),
-            movie(2, { posterPath: '/other-movie.jpg' })
-        ];
-        listMovies.mockResolvedValue(candidates);
-        await makeFeature().showRandomWatchlistMovie(candidates[0]);
-
-        const posters = [...document.querySelectorAll('.random-reel-item img')].map(image => image.src);
-        for (let index = 1; index < posters.length; index += 1) {
-            expect(posters[index]).not.toBe(posters[index - 1]);
-        }
-        document.querySelector('.random-skip-btn').click();
-    });
-
-    it('mostra subito il vincitore con lo skip', async () => {
-        vi.useFakeTimers();
-        listMovies.mockResolvedValue([movie(18)]);
-        const feature = makeFeature();
-        await feature.showRandomWatchlistMovie();
-        document.querySelector('.random-skip-btn').click();
-
-        expect(document.getElementById('random-movie-content').hidden).toBe(false);
-        expect(document.querySelector('.random-skip-btn').hidden).toBe(true);
-        expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('revealed');
-        await advanceDraw();
-        expect(document.getElementById('random-movie-content').hidden).toBe(false);
-    });
-
-    it('esegue sempre la rullata anche con movimento ridotto e una vecchia preferenza disattivata', async () => {
-        vi.useFakeTimers();
+    it('mostra il risultato senza spostamento con Movimento ridotto', async () => {
+        const { origin, card } = mockTicketFlight();
         window.matchMedia = vi.fn(() => ({ matches: true }));
-        localStorage.setItem('blackroom:random-movie:motion', 'disabled');
         listMovies.mockResolvedValue([movie(18)]);
-        const feature = makeFeature();
-        await feature.showRandomWatchlistMovie();
-
-        expect(document.getElementById('random-motion-control')).toBeNull();
-        expect(document.getElementById('random-motion-toggle')).toBeNull();
-        expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('spinning');
-        expect(document.getElementById('random-movie-content').hidden).toBe(true);
-        expect(document.querySelectorAll('.random-reel-item')).toHaveLength(24);
-        expect(document.querySelector('.random-skip-btn').hidden).toBe(false);
-
-        await vi.advanceTimersByTimeAsync(1000);
-        expect(document.getElementById('random-movie-content').hidden).toBe(true);
-        await advanceDraw();
+        await makeFeature().showRandomWatchlistMovie(null, null, origin);
+        expect(card.animate).not.toHaveBeenCalled();
         expect(document.getElementById('random-movie-content').hidden).toBe(false);
         expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('revealed');
-
-        feature.hideRandomOverlay();
-        await feature.showRandomWatchlistMovie();
-        expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('spinning');
-        expect(document.getElementById('random-movie-content').hidden).toBe(true);
-        feature.hideRandomOverlay();
-        await advanceDraw();
-        expect(document.getElementById('random-movie-content').hidden).toBe(true);
     });
 
     it('mostra il fallback se il poster non si carica', async () => {
@@ -167,6 +108,36 @@ describe('estrazione casuale', () => {
         poster.dispatchEvent(new Event('error'));
         expect(poster.hidden).toBe(true);
         expect(document.getElementById('random-poster-fallback').hidden).toBe(false);
+    });
+
+    it('usa titolo e poster inglesi per il film già scelto', async () => {
+        const film = movie(21, { title: 'The Rip - Soldi sporchi' });
+        window.i18n.getCurrentLanguage = () => 'en';
+        listMovies.mockResolvedValue([film]);
+        localizeMetadata.mockResolvedValue([{ id: 21, title: 'The Rip', posterPath: '/english.jpg' }]);
+        const feature = makeFeature();
+        await feature.showRandomWatchlistMovie(film);
+
+        expect(localizeMetadata).toHaveBeenCalledExactlyOnceWith([film], 'en');
+        expect(document.getElementById('random-title').textContent).toBe('The Rip');
+        expect(document.getElementById('random-poster').src).toContain('/english.jpg');
+        document.querySelector('.view-details-btn').click();
+        expect(feature.showMovieDetail).toHaveBeenCalledExactlyOnceWith(21);
+    });
+
+    it('ignora una traduzione completata dopo una nuova estrazione', async () => {
+        let finishFirst;
+        listMovies.mockResolvedValueOnce([movie(1)]).mockResolvedValueOnce([movie(2)]);
+        localizeMetadata.mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }));
+        const feature = makeFeature();
+        const first = feature.showRandomWatchlistMovie();
+        await vi.waitFor(() => expect(localizeMetadata).toHaveBeenCalledOnce());
+
+        feature.hideRandomOverlay();
+        await feature.showRandomWatchlistMovie();
+        finishFirst([{ id: 1, title: 'Old result' }]);
+        await first;
+        expect(document.getElementById('random-title').textContent).toBe('Film 2');
     });
 
     it('non ripete l’ultimo film quando ne resta un altro', async () => {
@@ -180,6 +151,37 @@ describe('estrazione casuale', () => {
         await vi.waitFor(() => expect(document.getElementById('random-title').textContent).toBe('Film 2'));
         expect(feature.api.getMovieDetails).not.toHaveBeenCalled();
         vi.restoreAllMocks();
+    });
+
+    it('fa uscire un nuovo biglietto e lo anima dopo aver premuto il pulsante di nuova estrazione', async () => {
+        const { origin, card } = mockTicketFlight();
+        let finishPrinting;
+        const replay = vi.fn(() => new Promise(resolve => { finishPrinting = resolve; }));
+        listMovies.mockResolvedValue([movie(1), movie(2)]);
+        const feature = makeFeature();
+        await feature.showRandomWatchlistMovie(movie(1), null, null, replay);
+        document.querySelector('.random-again-btn').dispatchEvent(new MouseEvent('click', { detail: 1 }));
+
+        expect(document.getElementById('random-movie-overlay').hidden).toBe(true);
+        expect(replay).toHaveBeenCalledOnce();
+        expect(listMovies).toHaveBeenCalledTimes(1);
+
+        finishPrinting(origin);
+        await vi.waitFor(() => expect(document.getElementById('random-title').textContent).toBe('Film 2'));
+        expect(card.animate).toHaveBeenCalledOnce();
+        expect(document.getElementById('random-movie-overlay').dataset.drawState).toBe('flying');
+    });
+
+    it('non fa ripartire il robottino con Movimento ridotto', async () => {
+        window.matchMedia = vi.fn(() => ({ matches: true }));
+        const replay = vi.fn();
+        listMovies.mockResolvedValue([movie(1), movie(2)]);
+        const feature = makeFeature();
+        await feature.showRandomWatchlistMovie(movie(1), null, null, replay);
+        document.querySelector('.random-again-btn').dispatchEvent(new MouseEvent('click', { detail: 1 }));
+
+        await vi.waitFor(() => expect(document.getElementById('random-title').textContent).toBe('Film 2'));
+        expect(replay).not.toHaveBeenCalled();
     });
 
     it('usa il film selezionato solo se è nel pool repository', async () => {
@@ -226,20 +228,21 @@ describe('estrazione casuale', () => {
         expect(document.getElementById('random-title').textContent).toBe('Film 33');
     });
 
-    it('cancella animazione e timer alla chiusura e ripristina focus/overflow', async () => {
-        vi.useFakeTimers();
+    it('cancella il movimento alla chiusura e ripristina focus e overflow', async () => {
+        const { origin, animation } = mockTicketFlight();
         listMovies.mockResolvedValue([movie(31)]);
         const opener = document.createElement('button');
         document.body.prepend(opener);
         opener.focus();
         const feature = makeFeature();
-        await feature.showRandomWatchlistMovie();
+        await feature.showRandomWatchlistMovie(null, null, origin);
         expect(document.body.style.overflow).toBe('hidden');
         expect(document.activeElement).toBe(document.querySelector('.random-close-btn'));
         feature.hideRandomOverlay();
         expect(document.body.style.overflow).toBe('clip');
         expect(document.activeElement).toBe(opener);
-        await advanceDraw();
+        expect(animation.cancel).toHaveBeenCalledOnce();
+        expect(animation.onfinish).toBeNull();
         expect(document.getElementById('random-movie-content').hidden).toBe(true);
     });
 

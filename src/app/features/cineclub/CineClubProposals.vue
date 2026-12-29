@@ -20,7 +20,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
     openMovie: [tmdbId: number];
-    randomMovie: [tmdbId: number];
+    randomMovie: [tmdbId: number, origin?: DOMRectReadOnly];
     scheduleMovie: [film: CineClubProposal];
     openScreening: [id: string];
     'update:searchQuery': [query: string];
@@ -47,9 +47,9 @@ let pollTimer: ReturnType<typeof setInterval> | null = null;
 
 function readView(): ProposalView {
     try {
-        return localStorage.getItem('cineclub-da-vedere-view') === 'grid' ? 'grid' : 'list';
+        return localStorage.getItem('cineclub-da-vedere-view') === 'list' ? 'list' : 'grid';
     } catch {
-        return 'list';
+        return 'grid';
     }
 }
 
@@ -116,10 +116,14 @@ async function toggleVote(proposal: CineClubProposal): Promise<void> {
         if (proposal.myVote === 'like') {
             await props.dataSource.removeVote(proposal.id);
             updateVoteLocally(proposal, null);
+            if (proposal.votes.like === 0) {
+                proposals.value = proposals.value.filter(film => film.id !== proposal.id);
+            }
         } else {
             await props.dataSource.vote({ proposal_id: proposal.id, vote_type: 'like' });
             updateVoteLocally(proposal, 'like');
         }
+        void window.cineclubMembership?.refreshProposalLikes?.().catch(console.warn);
     } catch (voteError) {
         error.value = t('voteError', 'Impossibile salvare il voto. Riprova.');
     } finally {
@@ -127,10 +131,10 @@ async function toggleVote(proposal: CineClubProposal): Promise<void> {
     }
 }
 
-function showRandomProposal(): void {
+function showRandomProposal(...origin: [DOMRectReadOnly?]): void {
     if (proposals.value.length < 2) return;
     const proposal = proposals.value[Math.floor(Math.random() * proposals.value.length)];
-    emit('randomMovie', proposal.tmdbId);
+    emit('randomMovie', proposal.tmdbId, ...origin);
 }
 
 function exportProposals(format: 'csv' | 'json'): void {
@@ -155,12 +159,14 @@ function stopPolling(): void {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = null;
     document.removeEventListener('visibilitychange', refreshWhenVisible);
+    document.removeEventListener('cineclubFilmChanged', refreshWhenVisible);
     window.removeEventListener(CINECLUB_CALENDAR_CHANGED_EVENT, refreshWhenVisible);
 }
 function startPolling(): void {
     if (pollTimer) return;
     pollTimer = setInterval(() => void load(true), 30_000);
     document.addEventListener('visibilitychange', refreshWhenVisible);
+    document.addEventListener('cineclubFilmChanged', refreshWhenVisible);
     window.addEventListener(CINECLUB_CALENDAR_CHANGED_EVENT, refreshWhenVisible);
 }
 onMounted(() => {

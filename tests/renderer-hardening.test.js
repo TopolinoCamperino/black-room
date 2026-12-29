@@ -51,9 +51,13 @@ describe('hardening renderer ed Electron', () => {
             'src/js/features/application-runtime.js',
             'src/js/features/friends.js',
             'src/js/features/home.js',
-            'src/js/features/people.js',
-            'src/js/components/directorCard.js'
+            'src/js/features/people.js'
         ]) expect(source(file), file).toContain('setSanitizedHtml');
+
+        const directorCard = source('src/js/components/directorCard.js');
+        expect(directorCard).toContain('renderFilmographyCards(moviesGrid,');
+        expect(directorCard).not.toMatch(/\.innerHTML\s*=/);
+        expect(source('src/js/features/filmography-cards.js')).toContain('renderMovieCards(grid, movies');
     });
 
     it('impacchetta in asar anche il modulo delle policy Electron', () => {

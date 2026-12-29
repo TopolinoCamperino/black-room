@@ -1,6 +1,7 @@
 import type {
     CineClubDashboard,
     CineClubFilmRatings,
+    CineClubFilmScreening,
     CineClubSummary,
     CineClubMutationResponse,
     CineClubProposal,
@@ -8,10 +9,10 @@ import type {
     CineClubWatchedFilm
 } from '../../data/repositories/cineclub-repository';
 import type { InjectionKey } from 'vue';
-import type { MovieDetailModel } from '../movies/movie.contract';
+import type { MovieDetailModel, MovieMetadataLoader } from '../movies/movie.contract';
 import type { CineClubCalendarDataSource } from '../../data/repositories/cineclub-calendar-types';
 
-export type CineClubSection = 'dashboard' | 'da-vedere' | 'visti' | 'utenti' | 'calendario';
+export type CineClubSection = 'dashboard' | 'da-vedere' | 'visti' | 'utenti' | 'calendario' | 'statistiche';
 
 export interface CineClubDataSource {
     readonly calendar?: CineClubCalendarDataSource | null;
@@ -22,6 +23,7 @@ export interface CineClubDataSource {
     removeVote(proposalId: string): Promise<unknown>;
     getWatchedFilms(): Promise<CineClubWatchedFilm[]>;
     getWatchedFilmRatings(tmdbId: number): Promise<CineClubFilmRatings | null>;
+    getFilmScreenings?(tmdbId: number): Promise<CineClubFilmScreening[] | null>;
     createProposal(payload: Record<string, unknown>): Promise<CineClubMutationResponse>;
     deleteProposal(proposalId: string | number): Promise<unknown>;
     getMyProposals(): Promise<{ tmdbIds?: number[] }>;
@@ -52,3 +54,6 @@ export const CINECLUB_DATA_SOURCE: InjectionKey<CineClubDirectoryDataSource> =
 
 export const CINECLUB_MOVIE_LOADER: InjectionKey<(movieId: number) => Promise<MovieDetailModel>> =
     Symbol('cineclub-movie-loader');
+
+export const CINECLUB_MOVIE_LOCALIZER: InjectionKey<MovieMetadataLoader> =
+    Symbol('cineclub-movie-localizer');

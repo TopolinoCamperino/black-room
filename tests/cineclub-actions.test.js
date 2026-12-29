@@ -3,16 +3,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { movieActionFeatureMethods } from '../src/js/features/movie-actions.js';
 
-function deferred() {
-    let resolve;
-    let reject;
-    const promise = new Promise((res, rej) => {
-        resolve = res;
-        reject = rej;
-    });
-    return { promise, resolve, reject };
-}
-
 function makeDataSource(overrides = {}) {
     return {
         getMyProposals: vi.fn().mockResolvedValue({ tmdbIds: [] }),
@@ -29,11 +19,13 @@ function makeDataSource(overrides = {}) {
 function makeFeature() {
     return {
         ...movieActionFeatureMethods,
-        cineClubProposalsLoaded: false,
-        cineClubProposalsSource: null,
-        updateCineClubProposalButtons: vi.fn(),
+        showConfirmationModalAsync: vi.fn().mockResolvedValue(true),
+        database: { getMovieStatus: vi.fn().mockResolvedValue('watchlist'), invalidateDataCache: vi.fn() },
+        buttonStateCache: new Map(),
+        updateAllMovieCardsForMovie: vi.fn(),
+        updateAllCounters: vi.fn(),
         showNotification: vi.fn(),
-        movieDetail: { updateCineClubProposalState: vi.fn() }
+        movieDetail: { updateActionButtons: vi.fn() }
     };
 }
 
@@ -65,47 +57,6 @@ afterEach(() => {
 });
 
 describe('CineClub movie actions use the selected club scope', () => {
-    it('discards a delayed proposal-list response after switching from club A to B', async () => {
-        const delayedA = deferred();
-        const sourceA = makeDataSource({ getMyProposals: vi.fn(() => delayedA.promise) });
-        const sourceB = makeDataSource();
-        const feature = makeFeature();
-        selectClub('club-a', sourceA);
-        const listA = feature.loadMyProposals();
-
-        const clubBSet = new Set([900]);
-        selectClub('club-b', sourceB);
-        window.cineclubMembership.proposedTmdbIds = clubBSet;
-        delayedA.resolve({ tmdbIds: [550] });
-        await listA;
-
-        expect(window.cineclubMembership.proposedTmdbIds).toBe(clubBSet);
-        expect([...clubBSet]).toEqual([900]);
-        expect(feature.cineClubProposalsLoaded).toBe(false);
-    });
-
-    it('reuses loaded proposals for the same repository and reloads when returning with a new instance', async () => {
-        const sourceA1 = makeDataSource({ getMyProposals: vi.fn().mockResolvedValue({ tmdbIds: [550] }) });
-        const sourceB = makeDataSource({ getMyProposals: vi.fn().mockResolvedValue({ tmdbIds: [680] }) });
-        const sourceA2 = makeDataSource({ getMyProposals: vi.fn().mockResolvedValue({ tmdbIds: [551] }) });
-        const feature = makeFeature();
-
-        selectClub('club-a', sourceA1);
-        await feature.loadMyProposals();
-        await feature.loadMyProposals();
-        expect(sourceA1.getMyProposals).toHaveBeenCalledOnce();
-
-        selectClub('club-b', sourceB);
-        await feature.loadMyProposals();
-        selectClub('club-a', sourceA2);
-        await feature.loadMyProposals();
-
-        expect(sourceB.getMyProposals).toHaveBeenCalledOnce();
-        expect(sourceA2.getMyProposals).toHaveBeenCalledOnce();
-        expect([...window.cineclubMembership.proposedTmdbIds]).toEqual([551]);
-        expect(feature.cineClubProposalsSource).toBe(sourceA2);
-    });
-
     it('writes a proposal only to the picked club B while A is active', async () => {
         const sourceA = makeDataSource();
         const sourceB = makeDataSource();
@@ -147,31 +98,34 @@ describe('CineClub movie actions use the selected club scope', () => {
         expect(sourceA.createProposal).not.toHaveBeenCalled();
     });
 
-    it('does not add a completed club A proposal to club B local state', async () => {
-        const pendingProposal = deferred();
-        const sourceA = makeDataSource({ createProposal: vi.fn(() => pendingProposal.promise) });
-        const sourceB = makeDataSource();
+    it('updates the personal watchlist state after proposing a film', async () => {
+        const source = makeDataSource();
         const feature = makeFeature();
-        const clubBSet = new Set([680]);
-        selectClub('club-a', sourceA);
-        window.cineclubMembership.proposedTmdbIds = new Set();
-        window.cineclubMembership.clubs = [{ id: 'club-a' }, { id: 'club-b' }];
-        window.cineclubMembership.hasClubs = true;
-        window.cineclubMembership.chooseProposalClub.mockResolvedValue(actionContext('club-a', sourceA));
+        window.cineclubMembership.chooseProposalClub.mockResolvedValue(actionContext('club-a', source));
+        await expect(feature.handleProponiAlCineClub(550, null, { title: 'Fight Club' })).resolves.toBe(true);
+        expect(feature.updateAllMovieCardsForMovie).toHaveBeenCalledWith(550, 'watchlist');
+        expect(feature.movieDetail.updateActionButtons).toHaveBeenCalledWith('watchlist', 550);
+        expect(window.cineclubMembership.proposedTmdbIds.has(550)).toBe(true);
+    });
 
-        const proposal = feature.handleProponiAlCineClub(550, null, {
-            id: 550, title: 'Fight Club', posterPath: '/poster.jpg'
+    it.each([true, false])("requires confirmation (%s) before removing only the current user's like", async confirmed => {
+        const source = makeDataSource({
+            getProposals: vi.fn().mockResolvedValue([{ id: 'proposal-a', tmdbId: 550, myVote: 'like' }]),
+            removeVote: vi.fn().mockResolvedValue(undefined)
         });
-        selectClub('club-b', sourceB);
-        window.cineclubMembership.proposedTmdbIds = clubBSet;
-        pendingProposal.resolve({ status: 201, data: {} });
-        await expect(proposal).resolves.toBe(true);
-
-        expect(sourceA.createProposal).toHaveBeenCalledOnce();
-        expect(sourceB.createProposal).not.toHaveBeenCalled();
-        expect(window.cineclubMembership.proposedTmdbIds).toBe(clubBSet);
-        expect([...clubBSet]).toEqual([680]);
-        expect(feature.updateCineClubProposalButtons).not.toHaveBeenCalled();
-        expect(feature.movieDetail.updateCineClubProposalState).not.toHaveBeenCalled();
+        const feature = makeFeature();
+        feature.showConfirmationModalAsync.mockResolvedValue(confirmed);
+        window.cineclubMembership.proposedTmdbIds = new Set([550]);
+        window.cineclubMembership.chooseProposalClub.mockResolvedValue(actionContext('club-a', source));
+        window.cineclubMembership.refreshProposalLikes = vi.fn(async () => {
+            window.cineclubMembership.proposedTmdbIds = new Set();
+        });
+        await expect(feature.handleProponiAlCineClub(550, null, { title: 'Fight Club' })).resolves.toBe(confirmed);
+        expect(feature.showConfirmationModalAsync).toHaveBeenCalledOnce();
+        expect(source.removeVote.mock.calls).toEqual(confirmed ? [['proposal-a']] : []);
+        expect(source.createProposal).not.toHaveBeenCalled();
+        expect(source.deleteProposal).not.toHaveBeenCalled();
+        expect(feature.database.invalidateDataCache).not.toHaveBeenCalled();
+        expect(window.cineclubMembership.proposedTmdbIds.has(550)).toBe(!confirmed);
     });
 });

@@ -2,7 +2,7 @@ import '../js/app.js';
 import { appDataLayer } from './data/app-data-layer';
 import { mountAuthFeature } from './features/auth/mount-auth';
 import { appFeatureLoader } from './features/lazy-features';
-import { mountShellFeature } from './features/shell/mount-shell';
+import { mountShellFeature, mountShellNavigation } from './features/shell/mount-shell';
 
 window.appDataLayer = appDataLayer;
 window.appFeatureLoader = appFeatureLoader;
@@ -23,6 +23,7 @@ function scheduleDecorativeFeatures(): void {
 document.addEventListener('DOMContentLoaded', () => {
     mountShellFeature();
     mountAuthFeature();
+    mountShellNavigation();
 });
 
 if (document.readyState === 'complete') {

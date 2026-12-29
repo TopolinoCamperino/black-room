@@ -134,7 +134,7 @@ describe('contratto tooling fase 3', () => {
     });
 
     it('migra navigazione, ricerca e lingua nella shell Vue', () => {
-        expect(indexHtml).toContain('id="shell-sidebar-vue-root"');
+        expect(projectFile('src/app/features/auth/AuthMenu.vue')).toContain('id="shell-sidebar-vue-root"');
         expect(indexHtml).toContain('id="shell-header-vue-root"');
         expect(bootstrap).toContain('mountShellFeature');
         expect(legacyApp).not.toContain('setupNavigation()');

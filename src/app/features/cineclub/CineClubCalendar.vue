@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { CINECLUB_CALENDAR_CHANGED_EVENT, type CineClubCalendarDataSource, type CineClubScreening, type CineClubScreeningResponse } from '../../data/repositories/cineclub-calendar-types';
-import { legacyI18n } from '../movies/movie-format';
+import { gridPosterUrl, legacyI18n } from '../movies/movie-format';
 import { screeningDateParts } from './cineclub-calendar-format';
+import { memberInitials } from './cineclub-format';
 import { useCineClubI18n } from './use-cineclub-i18n';
 
 const props = withDefaults(defineProps<{ source: CineClubCalendarDataSource; clubId: string; active?: boolean; initialScreeningId?: string | null; initialDate?: string | null; display?: 'full' | 'month' | 'agenda' }>(), { active: true, initialScreeningId: null, initialDate: null, display: 'full' });
-const emit = defineEmits<{ edit: [event: CineClubScreening]; openDay: [date: string] }>();
+const emit = defineEmits<{ edit: [event: CineClubScreening]; openDay: [date: string]; openMovie: [tmdbId: number] }>();
 const t = useCineClubI18n();
 const locale = computed(() => { t('calendar.today', 'Oggi'); return legacyI18n()?.getCurrentLanguage?.() === 'en' ? 'en-GB' : 'it-IT'; });
 const key = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -21,7 +22,6 @@ const month = ref(new Date(initialDate.getFullYear(), initialDate.getMonth(), 1)
 const screenings = ref<CineClubScreening[]>([]);
 const loading = ref(false);
 const error = ref('');
-const expanded = ref<string | null>(null);
 const highlighted = ref<string | null>(null);
 const cancelId = ref<string | null>(null);
 const pending = ref<string | null>(null);
@@ -33,7 +33,9 @@ let navigation = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 const monthLabel = computed(() => month.value.toLocaleDateString(locale.value, { month: 'long', year: 'numeric' }));
 const weekdays = computed(() => Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 5 + day).toLocaleDateString(locale.value, { weekday: 'short' })));
-const dayEvents = computed(() => screenings.value.filter(event => screeningDateParts(event.startsAt, event.timeZone).date === selected.value).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)));
+const dayEvents = computed(() => screenings.value.filter(event => props.initialScreeningId
+    ? event.id === props.initialScreeningId
+    : screeningDateParts(event.startsAt, event.timeZone).date === selected.value).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)));
 const days = computed(() => {
     const first = month.value;
     const offset = (first.getDay() + 6) % 7;
@@ -48,9 +50,26 @@ const days = computed(() => {
 const responses: CineClubScreeningResponse[] = ['accepted', 'pending', 'declined'];
 const responseLabel = (response: CineClubScreeningResponse, respondedAt: string | null) => response === 'pending' && !respondedAt
     ? t('calendar.awaiting', 'In attesa') : t(`calendar.${response}`, { accepted: 'Partecipo', pending: 'Neutro', declined: 'Non partecipo' }[response]);
+const responseIcons = { accepted: 'fa-check', pending: 'fa-question', declined: 'fa-xmark' };
+function confirmedLabel(event: CineClubScreening): string {
+    const count = event.participants.filter(person => person.response === 'accepted').length;
+    return count === 1 ? t('calendar.confirmedOne', '1 confermato') : t('calendar.confirmedCount', '{count} confermati', { count });
+}
+function fallbackPoster(event: Event): void {
+    const image = event.currentTarget as HTMLImageElement;
+    const fallback = gridPosterUrl();
+    if (image.getAttribute('src') !== fallback) image.src = fallback;
+}
 const canRespond = (event: CineClubScreening) => props.active && event.status === 'scheduled' && Date.parse(event.startsAt) > Date.now();
 const message = (cause: unknown, fallback: string) => cause instanceof Error && cause.message ? cause.message : fallback;
 const dateLabel = (event: CineClubScreening) => new Date(event.startsAt).toLocaleString(locale.value, { timeZone: event.timeZone, dateStyle: 'medium', timeStyle: 'short' });
+
+function dayLabel(date: Date, count: number): string {
+    const label = date.toLocaleDateString(locale.value, { dateStyle: 'full' });
+    if (!count) return label;
+    const screeningsLabel = count === 1 ? t('calendar.oneEvent', '1 proiezione') : t('calendar.eventCount', '{count} proiezioni', { count });
+    return `${label}, ${screeningsLabel}`;
+}
 
 async function load(): Promise<void> {
     const version = ++request;
@@ -61,8 +80,13 @@ async function load(): Promise<void> {
     loading.value = true;
     error.value = '';
     try {
-        const result = await source.getScreenings({ from: new Date(Date.UTC(year, index, 0)).toISOString(), to: new Date(Date.UTC(year, index + 1, 2)).toISOString() });
+        const result = props.initialScreeningId
+            ? [await source.getScreening(props.initialScreeningId)]
+            : await source.getScreenings({ from: new Date(Date.UTC(year, index, 0)).toISOString(), to: new Date(Date.UTC(year, index + 1, 2)).toISOString() });
         if (disposed || context !== epoch || version !== request) return;
+        if (props.initialScreeningId && result.some(event => event.clubId !== props.clubId || event.id !== props.initialScreeningId)) {
+            throw new Error(t('calendar.unavailable', 'Questa proiezione non è disponibile nel CineClub.'));
+        }
         screenings.value = result;
     } catch (cause) {
         if (!disposed && context === epoch && version === request) error.value = message(cause, t('calendar.loadError', 'Impossibile caricare le proiezioni. Riprova.'));
@@ -112,7 +136,6 @@ async function openScreening(id: string): Promise<void> {
         selected.value = date;
         month.value = new Date(year, index - 1, 1);
         highlighted.value = event.id;
-        expanded.value = event.id;
         await nextTick();
         if (disposed || context !== epoch || version !== navigation) return;
         screenings.value = [...screenings.value.filter(item => item.id !== event.id), event];
@@ -157,16 +180,15 @@ function visibility(): void { polling(); if (props.active && document.visibility
 watch(month, () => { screenings.value = []; void load(); });
 watch(() => [props.source, props.clubId] as const, () => {
     epoch++; request++; navigation++;
-    screenings.value = []; pending.value = null; expanded.value = null; cancelId.value = null; highlighted.value = null;
+    screenings.value = []; pending.value = null; cancelId.value = null; highlighted.value = null;
     void load();
-    if (props.initialScreeningId) void openScreening(props.initialScreeningId);
 }, { immediate: true });
-watch(() => props.initialScreeningId, id => { if (id) void openScreening(id); });
+watch(() => props.initialScreeningId, () => { screenings.value = []; cancelId.value = null; void load(); });
 watch(() => props.initialDate, value => {
     const date = parseDate(value);
     if (!date) return;
     navigation++; selected.value = key(date); month.value = new Date(date.getFullYear(), date.getMonth(), 1);
-    highlighted.value = null; expanded.value = null; cancelId.value = null;
+    highlighted.value = null; cancelId.value = null;
 });
 watch(() => props.active, active => { polling(); if (active) void load(); else { navigation++; cancelId.value = null; } });
 onMounted(() => { polling(); window.addEventListener(CINECLUB_CALENDAR_CHANGED_EVENT, onChanged); document.addEventListener('visibilitychange', visibility); });
@@ -189,34 +211,76 @@ onBeforeUnmount(() => { disposed = true; epoch++; clearInterval(timer); window.r
                 <button v-if="day" type="button" class="calendar-day" :class="{ selected: display !== 'month' && selected === day.id, 'has-events': day.count > 0 }"
                     :data-day="day.id" :aria-pressed="display === 'month' ? undefined : selected === day.id" :aria-current="day.id === key(new Date()) ? 'date' : undefined"
                     :aria-haspopup="display === 'month' && day.count > 0 ? 'dialog' : undefined"
-                    :aria-label="`${day.date.toLocaleDateString(locale, { dateStyle: 'full' })}${day.count ? `, ${t('calendar.eventCount', '{count} proiezioni', { count: day.count })}` : ''}`"
+                    :aria-label="dayLabel(day.date, day.count)"
                     @click="selectDay(day.id, day.count)" @keydown="dayKeydown($event, day.date)">
-                    {{ day.number }}<span v-if="day.count" class="day-count" aria-hidden="true">{{ day.count }}</span>
+                    {{ day.number }}
+                    <span v-if="day.count && display === 'month'" class="calendar-ticket-mark" aria-hidden="true">
+                        <i class="fas fa-clapperboard"></i><span v-if="day.count > 1">{{ day.count }}</span>
+                    </span>
+                    <span v-else-if="day.count" class="day-count" aria-hidden="true">{{ day.count }}</span>
                 </button>
                 <span v-else class="calendar-blank" aria-hidden="true"></span>
             </template>
         </div>
+        <p v-if="display === 'month' && days.some(day => day && day.count > 0)" class="calendar-legend">
+            <span class="calendar-legend-icon" aria-hidden="true"><i class="fas fa-clapperboard"></i></span>
+            {{ t('calendar.scheduledLegend', 'Proiezioni in programma') }}
+        </p>
         <div v-if="error" class="calendar-error" role="alert"><p>{{ error }}</p><button type="button" @click="load">{{ t('calendar.retry', 'Riprova') }}</button></div>
         <p v-if="display === 'month' && loading" class="calendar-loading" role="status">{{ t('calendar.loading', 'Caricamento proiezioni…') }}</p>
         <div v-if="display !== 'month'" class="calendar-agenda" :aria-busy="loading">
-            <h3>{{ new Date(`${selected}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) }}</h3>
-            <p v-if="loading" role="status">{{ t('calendar.loading', 'Caricamento proiezioni…') }}</p>
-            <p v-else-if="!dayEvents.length && !error" class="calendar-empty">{{ t('calendar.empty', 'Nessuna proiezione in questo giorno. Scegli un film dalle proposte e organizza la prossima serata.') }}</p>
-            <article v-for="event in dayEvents" :key="event.id" :data-screening-id="event.id" tabindex="-1" class="screening" :class="{ highlighted: highlighted === event.id }">
-                <div class="screening-heading"><h4>{{ event.title }}</h4><span v-if="event.status === 'cancelled'" class="screening-status">{{ t('calendar.cancelled', 'Annullata') }}</span></div>
-                <p class="screening-meta"><time :datetime="event.startsAt">{{ dateLabel(event) }}</time> · {{ event.timeZone }}</p>
-                <p v-if="event.location" class="screening-location"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ event.location }}</p>
-                <p class="screening-response">{{ t('calendar.yourResponse', 'La tua risposta') }}: <strong>{{ responseLabel(event.myResponse, event.myRespondedAt) }}</strong></p>
-                <div class="screening-actions" :aria-label="t('calendar.respond', 'Rispondi all’invito')">
-                    <button v-for="response in responses" :key="response" type="button" :data-response="response"
-                        :aria-pressed="event.myResponse === response && (response !== 'pending' || !!event.myRespondedAt)" :disabled="!canRespond(event) || !!pending" @click="mutate(event, response)">{{ responseLabel(response, 'explicit') }}</button>
+            <h3 v-if="!initialScreeningId">{{ new Date(`${selected}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) }}</h3>
+            <p v-if="loading && !dayEvents.length" role="status">{{ t('calendar.loading', 'Caricamento proiezioni…') }}</p>
+            <p v-else-if="!initialScreeningId && !dayEvents.length && !error" class="calendar-empty">{{ t('calendar.empty', 'Nessuna proiezione in questo giorno. Scegli un film dalle proposte e organizza la prossima serata.') }}</p>
+            <article v-for="event in dayEvents" :key="event.id" :data-screening-id="event.id" tabindex="-1" class="screening" :class="{ highlighted: (initialScreeningId ?? highlighted) === event.id }">
+                <header class="screening-hero">
+                    <button class="screening-poster" type="button" :aria-label="t('calendar.openFilm', 'Apri il dettaglio di {title}', { title: event.title })"
+                        @click="emit('openMovie', event.tmdbId)">
+                        <img :src="gridPosterUrl(event.posterPath)" alt="" width="87" height="130" @error="fallbackPoster" />
+                    </button>
+                    <div class="screening-heading">
+                        <span v-if="event.status === 'cancelled'" class="screening-status">{{ t('calendar.cancelled', 'Annullata') }}</span>
+                        <h4>{{ event.title }}</h4>
+                        <p class="screening-meta"><i class="fas fa-calendar-days" aria-hidden="true"></i><time :datetime="event.startsAt">{{ dateLabel(event) }}</time><span> · {{ event.timeZone }}</span></p>
+                        <p v-if="event.location" class="screening-location"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ event.location }}</p>
+                    </div>
+                </header>
+                <div class="screening-rsvp">
+                    <p class="screening-response" aria-live="polite">{{ t('calendar.yourResponse', 'La tua risposta') }}: <strong>{{ responseLabel(event.myResponse, event.myRespondedAt) }}</strong></p>
+                    <div class="screening-actions" role="group" :aria-label="t('calendar.respond', 'Rispondi all’invito')">
+                        <button v-for="response in responses" :key="response" type="button" :data-response="response"
+                            :aria-pressed="event.myResponse === response && (response !== 'pending' || !!event.myRespondedAt)" :disabled="!canRespond(event) || !!pending"
+                            @click="mutate(event, response)"><i class="fas" :class="responseIcons[response]" aria-hidden="true"></i>{{ responseLabel(response, 'explicit') }}</button>
+                    </div>
                 </div>
-                <div class="screening-tools">
-                    <button type="button" :aria-expanded="expanded === event.id" @click="expanded = expanded === event.id ? null : event.id">{{ t('calendar.participants', 'Invitati') }} ({{ event.participants.length }})</button>
-                    <template v-if="event.canManage && canRespond(event)"><button type="button" :disabled="!!pending" @click="emit('edit', event)">{{ t('calendar.edit', 'Modifica') }}</button><button type="button" :disabled="!!pending" @click="cancelId = event.id">{{ t('calendar.cancelScreening', 'Annulla proiezione') }}</button></template>
-                </div>
-                <ul v-if="expanded === event.id" class="participant-list"><li v-for="person in event.participants" :key="person.userId"><span>{{ person.displayName }}</span><span>{{ responseLabel(person.response, person.respondedAt) }}</span></li></ul>
-                <div v-if="cancelId === event.id" class="cancel-confirm" role="group" :aria-label="t('calendar.cancelQuestion', 'Annullare questa proiezione?')"><p>{{ t('calendar.cancelQuestion', 'Annullare questa proiezione?') }}</p><button type="button" :disabled="!!pending" @click="cancelId = null">{{ t('calendar.keep', 'Mantieni') }}</button><button type="button" :disabled="!!pending" @click="mutate(event)">{{ t('calendar.confirmCancel', 'Sì, annulla') }}</button></div>
+                <section class="screening-participants">
+                    <div class="participant-heading">
+                        <h5 :id="`screening-participants-${event.id}`"><i class="fas fa-users" aria-hidden="true"></i>{{ t('calendar.participants', 'Invitati') }} ({{ event.participants.length }})</h5>
+                        <span>{{ confirmedLabel(event) }}</span>
+                    </div>
+                    <div class="participant-scroll" tabindex="0" role="region" :aria-labelledby="`screening-participants-${event.id}`">
+                        <ul class="participant-list">
+                            <li v-for="person in event.participants" :key="person.userId">
+                                <span class="participant-name"><span class="participant-initials" aria-hidden="true">{{ memberInitials(person.displayName) }}</span>{{ person.displayName }}</span>
+                                <span class="participant-status" :class="person.response">
+                                    <i class="fas" :class="person.respondedAt || person.response !== 'pending' ? responseIcons[person.response] : 'fa-clock'" aria-hidden="true"></i>
+                                    {{ responseLabel(person.response, person.respondedAt) }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+                <template v-if="event.canManage && canRespond(event)">
+                    <div v-if="cancelId === event.id" class="cancel-confirm" role="group" :aria-label="t('calendar.cancelQuestion', 'Annullare questa proiezione?')">
+                        <p>{{ t('calendar.cancelQuestion', 'Annullare questa proiezione?') }}</p>
+                        <button type="button" :disabled="!!pending" @click="cancelId = null">{{ t('calendar.keep', 'Mantieni') }}</button>
+                        <button type="button" class="screening-cancel" :disabled="!!pending" @click="mutate(event)">{{ t('calendar.confirmCancel', 'Sì, annulla') }}</button>
+                    </div>
+                    <footer class="screening-tools">
+                        <button type="button" :disabled="!!pending" @click="emit('edit', event)"><i class="fas fa-edit" aria-hidden="true"></i>{{ t('calendar.edit', 'Modifica') }}</button>
+                        <button type="button" class="screening-cancel" :disabled="!!pending" @click="cancelId = event.id"><i class="fas fa-calendar-xmark" aria-hidden="true"></i>{{ t('calendar.cancelScreening', 'Annulla proiezione') }}</button>
+                    </footer>
+                </template>
             </article>
         </div>
     </section>
@@ -245,27 +309,59 @@ onBeforeUnmount(() => { disposed = true; epoch++; clearInterval(timer); window.r
 .calendar-month-only .calendar-grid { gap: 2px; }
 .club-calendar.calendar-month-only .calendar-day { min-height: 44px; font-size: .875rem; gap: 2px; }
 .calendar-month-only .calendar-day:not(.has-events) { cursor: default; }
-.calendar-month-only .has-events { color: var(--action-club-text); font-weight: 800; }
-.calendar-month-only .day-count { width: 5px; min-width: 5px; height: 5px; font-size: 0; line-height: 5px; background: var(--action-club-text); }
+.calendar-month-only .calendar-day.has-events, .calendar-legend-icon {
+    border: 1px solid rgba(var(--sand-rgb), .65);
+    background: color-mix(in srgb, var(--sand) 16%, var(--bg-3));
+    color: var(--sand-soft);
+}
+.calendar-month-only .calendar-day[aria-current="date"] { border-color: var(--text-secondary); border-style: dashed; }
+.calendar-month-only .calendar-day.has-events { font-weight: 800; }
+.calendar-month-only .calendar-day.has-events:hover { background: color-mix(in srgb, var(--sand) 25%, var(--bg-3)); }
+.calendar-ticket-mark { display: flex; align-items: center; gap: 3px; font-size: .625rem; line-height: 1; }
+.calendar-legend { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border-1); margin: 12px 0 0; padding-top: 10px; color: var(--text-secondary); font-size: .8125rem; }
+.calendar-legend-icon { display: grid; flex: 0 0 18px; height: 18px; place-items: center; border-radius: 4px; font-size: .625rem; }
 .calendar-month-only .weekday { padding-bottom: 6px; font-size: .75rem; }
 .calendar-loading { margin: 10px 0 0; color: var(--text-secondary); font-size: .875rem; }
-.calendar-agenda h3 { margin: 0 0 16px; font-size: 1rem; text-transform: capitalize; }
+.calendar-agenda h3 { margin: 0 0 12px; color: var(--text-secondary); font-size: .875rem; text-transform: capitalize; }
+.calendar-agenda:has(.screening) > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .calendar-empty, .screening-meta, .screening-location { color: var(--text-secondary); line-height: 1.5; }
-.screening { padding: 20px 0; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
-.screening.highlighted { border-top-color: var(--action-club-border); }
-.screening-heading { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.screening h4 { margin: 0; font: 500 1.55rem/1.25 'Newsreader', Georgia, serif; }
-.screening-status { font-size: .85rem; color: var(--text-secondary); }
-.screening-meta, .screening-location { margin: 8px 0; font-size: .875rem; }
-.screening-response { font-size: .875rem; margin: 16px 0 10px; }
+.screening { overflow-wrap: anywhere; }
+.screening + .screening { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-2); }
+.screening:focus-visible { outline-offset: -2px; }
+.screening-hero { display: flex; align-items: center; gap: 22px; padding: 4px 33px 20px 0; }
+.club-calendar .screening-poster { position: relative; flex: 0 0 87px; width: 87px; padding: 0; overflow: hidden; border: 0; }
+.screening-poster img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; transition: transform 230ms var(--ease-out); }
+@media (hover: hover) { .screening-poster:hover img { transform: scale(1.05); } }
+.screening-heading { min-width: 0; }
+.screening h4 { margin: 0 0 9px; font: 400 clamp(1.8rem, 5vw, 2.8rem)/1.02 'Newsreader', Georgia, serif; letter-spacing: -.025em; }
+.screening-status { color: var(--text-secondary); font-size: .85rem; }
+.screening-meta, .screening-location { margin: 6px 0 0; font-size: .875rem; }
+.screening-meta i, .screening-location i { margin-inline-end: 6px; color: var(--sand-soft); }
+.screening-rsvp, .screening-participants { padding: 14px 0; border-top: 1px solid var(--border-1); }
+.screening-response { margin: 0 0 9px; font-size: .875rem; }
 .screening-actions, .screening-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-.screening-actions button[aria-pressed="true"] { border-color: var(--action-club-border); background: var(--action-club-bg); color: var(--action-club-text); }
-.screening-tools { margin-top: 8px; }
-.screening-tools button { border-color: transparent; text-decoration: underline; text-underline-offset: 4px; font-size: .85rem; }
-.participant-list { list-style: none; padding: 12px 0 0; margin: 0; }
-.participant-list li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: .875rem; }
-.participant-list li span:last-child { color: var(--text-secondary); }
+.screening-actions button, .screening-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: .875rem; }
+.screening-actions button[aria-pressed="true"], .screening-actions button[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: var(--sand); background: var(--sand); color: var(--text-on-accent); font-weight: 800;
+}
+.screening-actions button:active i { transform: scale(.85); }
+.screening-actions button i { transition: transform 150ms var(--ease-out); }
+.participant-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.participant-heading h5 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sand-soft); font-size: .875rem; }
+.participant-heading > span { color: var(--text-secondary); font-size: .8125rem; }
+.participant-scroll { max-height: 11rem; overflow-y: auto; overscroll-behavior: contain; }
+.participant-scroll:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
+.participant-list { list-style: none; padding: 0; margin: 0; }
+.participant-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 8px; min-height: 44px; padding: 5px 3px; font-size: .875rem; }
+.participant-list li + li { border-top: 1px solid var(--border-1); }
+.participant-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.participant-initials { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border: 1px solid var(--border-2); border-radius: 50%; background: var(--bg-4); color: var(--text-secondary); font: 800 .6875rem/1 var(--font-body); }
+.participant-status { color: var(--text-secondary); text-align: right; font-size: .8125rem; }
+.participant-status.accepted { color: var(--sand-soft); }
+.screening-tools { justify-content: flex-end; gap: 2px; padding-top: 7px; border-top: 1px solid var(--border-1); }
+.club-calendar .screening-tools button { border-color: transparent; color: var(--text-secondary); }
+.club-calendar .screening-cancel, .club-calendar .screening-tools .screening-cancel { color: var(--danger); }
 .calendar-error, .cancel-confirm { margin-top: 14px; padding: 14px; background: var(--bg-3); border-radius: 8px; }
 .cancel-confirm button + button { margin-left: 6px; }
-@media (max-width: 420px) { .calendar-grid { gap: 0; } .club-calendar .calendar-day { min-height: 48px; } .calendar-header h2 { font-size: 1.55rem; } .screening-actions button { flex: 1; padding-inline: 6px; font-size: .8rem; } }
+@media (max-width: 420px) { .calendar-grid { gap: 0; } .club-calendar .calendar-day { min-height: 48px; } .calendar-header h2 { font-size: 1.55rem; } .screening-hero { gap: 12px; padding-inline-end: 27px; } .club-calendar .screening-poster { flex-basis: 62px; width: 62px; } .screening-actions button { padding-inline: 7px; font-size: .8rem; } }
 </style>

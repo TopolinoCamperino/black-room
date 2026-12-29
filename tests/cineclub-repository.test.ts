@@ -83,7 +83,10 @@ describe('CineClubRepository multi-club scope', () => {
 
     it('counts only likes and treats a historical neutral vote as no preference', async () => {
         const { repository, responses } = fixture();
-        responses.cineclub_proposals = [{ id: 'proposal-1', tmdb_id: 42, title: 'Film', poster_path: null, proposed_by: 'user-1', proposed_at: null }];
+        responses.cineclub_proposals = [
+            { id: 'proposal-1', tmdb_id: 42, title: 'Film', poster_path: null, proposed_by: 'user-1', proposed_at: null },
+            { id: 'proposal-2', tmdb_id: 43, title: 'Film senza like', poster_path: null, proposed_by: 'user-1', proposed_at: null }
+        ];
         responses.cineclub_votes = [
             { proposal_id: 'proposal-1', user_id: 'user-1', vote_type: 'neutral' },
             { proposal_id: 'proposal-1', user_id: 'user-2', vote_type: 'like' },
@@ -91,6 +94,7 @@ describe('CineClubRepository multi-club scope', () => {
         ];
         responses.get_cineclub_members = [{ user_id: 'user-2', display_name: 'Ada' }];
         const films = await repository.forClub('club-1').getProposals();
+        expect(films.map(film => film.tmdbId)).toEqual([42]);
         expect(films[0]).toMatchObject({ myVote: null, votes: { like: 1, neutral: 0, dislike: 0 }, voters: { like: ['Ada'], neutral: [], dislike: [] } });
     });
 

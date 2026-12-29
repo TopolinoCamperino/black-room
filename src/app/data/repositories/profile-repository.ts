@@ -49,6 +49,31 @@ export class ProfileRepository extends RepositoryBase {
         const payload = Object.fromEntries(
             Object.entries(allowed).filter(([, value]) => value !== undefined)
         );
+        // Cover and privacy controls edit different keys of the same JSON object.
+        // Compare the previous value before writing so another device's change survives.
+        const settings = changes.privacy_settings;
+        if (settings && typeof settings === 'object' && !Array.isArray(settings)) {
+            for (let attempt = 0; attempt < 3; attempt += 1) {
+                const previous = await this.gateway.execute<Pick<DatabaseProfile, 'privacy_settings'> | null>(client => client.from('user_profiles')
+                    .select('privacy_settings').eq('user_id', userId).maybeSingle());
+                const before = previous?.privacy_settings;
+                const merged = { ...(before && typeof before === 'object' && !Array.isArray(before) ? before : {}), ...settings };
+                const values = { ...payload, privacy_settings: merged };
+                const updated = await this.gateway.execute<DatabaseProfile | null>(client => {
+                    if (!previous) return client.from('user_profiles')
+                        .upsert({ ...values, user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
+                        .select('*').maybeSingle();
+                    const write = client.from('user_profiles').update(values).eq('user_id', userId);
+                    return (before == null ? write.is('privacy_settings', null)
+                        : write.filter('privacy_settings', 'eq', JSON.stringify(before))).select('*').maybeSingle();
+                });
+                if (updated) {
+                    await this.invalidate('profile');
+                    return updated;
+                }
+            }
+            throw new Error('Profile settings changed concurrently');
+        }
         const profile = await this.gateway.execute<DatabaseProfile>(client => client
             .from('user_profiles')
             .upsert({ user_id: userId, ...payload }, { onConflict: 'user_id' })

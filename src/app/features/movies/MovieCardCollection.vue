@@ -20,6 +20,10 @@ withDefaults(defineProps<{
         :show-remove-button="options.showRemoveButton || false"
         :current-list-type="options.currentListType || null"
         :show-rating="options.showRating || false"
+        :shared-watched="options.sharedWatched || false"
+        :interactive="!!(options.onOpen || options.onAction)"
+        @open="options.onOpen?.($event)"
+        @action="(action, movie, button) => options.onAction?.(action, movie, button)"
         :show-cine-club-proposal-button="options.showCineClubProposalButton || false"
     />
 </template>

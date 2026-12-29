@@ -37,10 +37,9 @@ const currentKey = ref('');
 const index = computed(() => Math.max(0, slides.value.findIndex(slide => slide.key === currentKey.value)));
 const current = computed(() => slides.value[index.value]);
 const hovered = ref(false); const focused = ref(false); const visible = ref(true); const hidden = ref(false);
-const mounted = ref(false); const reducedMotion = ref(false); const userPlaying = ref<boolean | null>(null);
-const paused = computed(() => !(userPlaying.value ?? !reducedMotion.value));
+const mounted = ref(false); const reducedMotion = ref(false);
 const autoplay = computed(() => props.autoplayEnabled && mounted.value && props.active && slides.value.length > 1
-    && !paused.value && visible.value && !hidden.value && !hovered.value && !focused.value);
+    && !reducedMotion.value && visible.value && !hidden.value && !hovered.value && !focused.value);
 const failedBackdrops = ref(new Set<string>());
 const failedPosters = ref(new Set<string>());
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -192,22 +191,9 @@ onBeforeUnmount(() => {
                 </article>
             </Transition>
         </div>
-        <div class="club-home-navigation">
-            <div class="club-home-thumbnails" :aria-label="label || t('homeCarousel.title', 'In primo piano')">
-                <button v-for="slide in slides" :key="slide.key" class="club-home-thumbnail" type="button" :data-slide-target="slide.key"
-                    :aria-current="slide.key === currentKey ? 'true' : undefined" :aria-label="t('homeCarousel.goTo', 'Vai a {title}', { title: title(slide) })"
-                    :title="`${slide.kind === 'event' ? t('homeCarousel.event', 'Evento') : t('toWatch', 'Da vedere')}: ${title(slide)}`" @click="currentKey = slide.key">
-                    <img :src="poster(slide)" alt="" width="28" height="42" loading="lazy" @error="failedPosters.add(poster(slide))">
-                    <i :class="slide.kind === 'event' ? 'fas fa-calendar-alt' : 'fas fa-bookmark'" :data-kind="slide.kind" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="club-home-controls">
-                <button class="club-home-icon" type="button" :disabled="slides.length <= 1" :aria-label="t('homeCarousel.previous', 'Precedente')" @click="move(-1)"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-                <span class="club-home-position">{{ t('homeCarousel.position', '{current} / {total}', { current: index + 1, total: slides.length }) }}</span>
-                <button class="club-home-icon" type="button" :disabled="slides.length <= 1" :aria-label="t('homeCarousel.next', 'Successivo')" @click="move(1)"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
-                <button v-if="autoplayEnabled" class="club-home-icon club-home-playback" type="button" :disabled="slides.length <= 1" :aria-label="paused ? t('homeCarousel.play', 'Riprendi') : t('homeCarousel.pause', 'Pausa')"
-                    @click="userPlaying = paused"><i :class="paused ? 'fas fa-play' : 'fas fa-pause'" aria-hidden="true"></i></button>
-            </div>
+        <div class="club-home-navigation club-home-controls">
+            <button class="club-home-icon" type="button" :disabled="slides.length <= 1" :aria-label="t('homeCarousel.previous', 'Precedente')" @click="move(-1)"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+            <button class="club-home-icon" type="button" :disabled="slides.length <= 1" :aria-label="t('homeCarousel.next', 'Successivo')" @click="move(1)"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
         </div>
     </section>
 </template>
@@ -241,16 +227,7 @@ onBeforeUnmount(() => {
 .club-home-event-action, .club-home-details { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--action-club-border); border-radius: 8px; background: var(--action-club-bg); color: var(--action-club-text); font-size: .875rem; font-weight: 800; line-height: 1.4; }
 .club-home-details { border-color: transparent; background: transparent; color: var(--text-primary); }
 .club-home-poster { display: block; width: 200px; height: 300px; object-fit: cover; border-radius: 8px; background: var(--bg-2); box-shadow: 0 12px 28px rgb(0 0 0 / .35); }
-.club-home-navigation { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 24px; border-top: 1px solid var(--border-1); }
-.club-home-thumbnails { display: flex; gap: 4px; min-width: 0; overflow-x: auto; padding: 4px; scrollbar-width: thin; scrollbar-color: var(--sand) transparent; }
-.club-home-thumbnail { position: relative; flex: 0 0 44px; display: grid; place-items: center; width: 44px; height: 56px; padding: 4px; border: 1px solid transparent; border-radius: 6px; color: var(--text-primary); background: transparent; opacity: .56; }
-.club-home-thumbnail[aria-current=true] { opacity: 1; border-color: var(--sand, #c5ae89); }
-.club-home-thumbnail img { width: 28px; height: 42px; object-fit: cover; border-radius: 3px; }
-.club-home-thumbnail i { position: absolute; bottom: 1px; right: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; font-size: 10px; background: var(--status-watchlist-bg); color: var(--status-watchlist-text); }
-.club-home-thumbnail i[data-kind=event] { background: var(--action-club-bg); color: var(--action-club-text); }
-.club-home-controls { display: flex; flex-shrink: 0; align-items: center; gap: 2px; }
-.club-home-position { min-width: 50px; color: var(--text-secondary); text-align: center; font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.club-home-playback { margin-left: 8px; }
+.club-home-navigation { display: flex; justify-content: flex-end; align-items: center; gap: 2px; padding: 12px 24px; border-top: 1px solid var(--border-1); }
 .club-home-carousel button:disabled { opacity: .35; cursor: default; }
 .club-home-carousel:focus-visible, .club-home-carousel button:focus-visible { outline: 2px solid var(--sand, #c5ae89); outline-offset: -3px; }
 .club-home-carousel button { transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out); }
@@ -259,7 +236,6 @@ onBeforeUnmount(() => {
     .club-home-icon:hover:not(:disabled), .club-home-details:hover { background: var(--bg-3); }
     .club-home-vote[aria-pressed=true]:hover:not(:disabled) { background: var(--sand-soft, #c5ae89); }
     .club-home-event-action:hover, .club-home-schedule:hover { background: var(--action-club-hover); }
-    .club-home-thumbnail:hover { opacity: 1; }
 }
 .club-home-slide-enter-active, .club-home-slide-leave-active { transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
 .club-home-slide-leave-active { position: absolute; inset: 0; pointer-events: none; }
@@ -268,14 +244,14 @@ onBeforeUnmount(() => {
 .club-home-compact .club-home-slide { grid-template-columns: minmax(0, 1fr) 110px; gap: 20px; min-height: 310px; padding: 24px; }
 .club-home-compact .club-home-poster { width: 110px; height: 165px; }
 .club-home-compact .club-home-copy h3 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
-.club-home-compact .club-home-navigation { gap: 8px; padding: 8px 12px; }
+.club-home-compact .club-home-navigation { padding: 8px 12px; }
 .club-home-compact .club-home-actions { gap: 4px; margin-top: 20px; }
 .club-home-compact .club-home-details { padding-inline: 8px; }
 @media (max-width: 760px) {
     .club-home-slide { grid-template-columns: minmax(0, 1fr) 140px; gap: 24px; padding: 28px; }
     .club-home-poster { width: 140px; height: 210px; }
     .club-home-copy h3 { font-size: 2.5rem; }
-    .club-home-navigation { gap: 12px; padding-inline: 16px; }
+    .club-home-navigation { padding-inline: 16px; }
 }
 @media (max-width: 520px) {
     .club-home-slide { grid-template-columns: minmax(0, 1fr) 72px; align-items: start; gap: 16px; min-height: 400px; padding: 20px; }
@@ -283,14 +259,11 @@ onBeforeUnmount(() => {
     .club-home-copy h3 { margin: 16px 0 12px; font-size: 1.75rem; }
     .club-home-actions { margin-top: 18px; }
     .club-home-slide::before { background: linear-gradient(0deg, #020a0d 2%, rgb(2 10 13 / .94) 50%, rgb(2 10 13 / .4) 100%); }
-    .club-home-navigation { gap: 8px; padding: 8px; }
-    .club-home-thumbnails { flex: 1; }
+    .club-home-navigation { padding: 8px; }
     .club-home-date, .club-home-meta { font-size: .875rem; }
     .club-home-compact .club-home-slide { grid-template-columns: minmax(0, 1fr) 64px; gap: 12px; padding: 20px; }
     .club-home-compact .club-home-poster { width: 64px; height: 96px; }
     .club-home-compact .club-home-copy h3 { font-size: 1.75rem; }
-    .club-home-compact .club-home-navigation { flex-wrap: wrap; }
-    .club-home-compact .club-home-controls { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
     .club-home-carousel button { transition: none; }

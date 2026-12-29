@@ -170,7 +170,7 @@ describe('sezione amici riprogettata', () => {
         expect(document.getElementById('friend-lists-modal')?.classList.contains('modal')).toBe(false);
         expect(document.querySelector('#friend-lists-modal .modal-backdrop')).toBeNull();
         expect(document.getElementById('friendlist-overview')?.hidden).toBe(true);
-        expect(document.getElementById('friend-lists-modal-title')?.textContent).toBe('Liste di Luca');
+        expect(document.getElementById('friend-lists-modal-title')?.textContent).toBe('Luca');
         expect(document.querySelector('#friend-lists-avatar img')?.getAttribute('src'))
             .toBe('data:image/png;base64,luca');
         expect(feature.loadFriendModalLists).toHaveBeenCalledWith('friend-1');
@@ -239,18 +239,18 @@ describe('sezione amici riprogettata', () => {
         expect(feature.getCachedMovieDetails).toHaveBeenCalledWith(123);
         expect(document.getElementById('friend-watchlist-count')?.textContent).toBe('0');
         expect(document.getElementById('friend-watched-count')?.textContent).toBe('1');
-        const watchedCard = document.querySelector('#friend-watched-movies .friend-movie-card');
+        const watchedCard = document.querySelector('#friend-watched-movies .movie-card');
         expect(watchedCard?.textContent).toContain('Titolo localizzato');
-        expect(watchedCard?.querySelector('.friend-info-icon')).not.toBeNull();
+        expect(watchedCard?.querySelector('button[data-action="view-rating"]')).not.toBeNull();
         expect(watchedCard?.querySelector('img')?.getAttribute('src')).toContain('data:image/svg+xml');
 
         feature.initGlobalTooltip();
-        watchedCard?.querySelector('.friend-info-icon')?.click();
+        watchedCard?.querySelector('button[data-action="view-rating"]')?.click();
         expect(document.getElementById('global-friend-tooltip')?.textContent).toContain('11 agosto 2026');
         expect(document.getElementById('global-friend-tooltip')?.textContent).toContain('Ottimo');
     });
 
-    it('mostra voto e data dei film visti solo nel pannello informazioni', async () => {
+    it('riusa la card Visti e apre i dettagli condivisi dal voto', async () => {
         const feature = createFeature();
         feature.showMovieDetail = vi.fn();
         feature.getMoviePlaceholder = vi.fn(() => 'placeholder.png');
@@ -267,11 +267,11 @@ describe('sezione amici riprogettata', () => {
         }], 'watched', true);
 
         const container = document.getElementById('friend-watched-movies');
-        const infoButton = container.querySelector('.friend-info-icon');
-        expect(container.querySelector('.friend-rating-badge')).toBeNull();
-        expect(container.textContent).not.toContain('8.0');
+        const infoButton = container.querySelector('button[data-action="view-rating"]');
+        expect(infoButton?.textContent.trim()).toBe('8.0');
+        expect(infoButton?.matches('.movie-poster .movie-rating--glass')).toBe(true);
+        expect(container.querySelector('.movie-action-dial-trigger')).toBeNull();
         expect(container.textContent).not.toContain('11 agosto 2026');
-        expect(infoButton?.closest('.friend-movie-caption')).not.toBeNull();
 
         feature.initGlobalTooltip();
         infoButton?.click();
@@ -285,6 +285,17 @@ describe('sezione amici riprogettata', () => {
         expect(popover?.textContent).not.toContain('Dettagli della visione');
         expect(popover?.querySelector('.friend-viewing-popover-heading')).toBeNull();
         expect(infoButton?.getAttribute('aria-expanded')).toBe('true');
+        expect(feature.showMovieDetail).not.toHaveBeenCalled();
+
+        await feature.renderFriendMovieGrid('friend-watched-movies', [{
+            id: 789, title: 'Film di prova', userRating: 8, review: 'Molto bello'
+        }], 'watched', false);
+        expect(container.querySelector('.movie-card')).not.toBeNull();
+        expect(container.querySelector('.movie-rating')).toBeNull();
+        expect(container.querySelector('.movie-action-dial-trigger')).toBeNull();
+        expect(popover?.hidden).toBe(true);
+        container.querySelector('.movie-title-button')?.click();
+        expect(feature.showMovieDetail).toHaveBeenCalledWith('789');
     });
 
     it('rimuove la relazione usando friendship_id dopo la conferma', async () => {

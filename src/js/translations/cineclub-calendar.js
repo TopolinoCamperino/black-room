@@ -1,8 +1,9 @@
 export const itCalendar = {
     upcoming: 'Eventi programmati', openEvent: 'Dettagli evento', openEventFor: 'Apri evento: {title}',
-    schedule: 'Calendarizza', scheduled: 'Calendarizzato', scheduledOn: 'Calendarizzato per {date}', tab: 'Calendario', dayTitle: 'Visioni del CineClub',
+    openFilm: 'Apri il dettaglio di {title}', confirmedOne: '1 confermato', confirmedCount: '{count} confermati',
+    schedule: 'Calendarizza', scheduled: 'Calendarizzato', scheduledOn: 'Calendarizzato per {date}', tab: 'Calendario', dayTitle: 'Visioni del CineClub', eventTitle: 'Dettaglio proiezione',
     title: 'Calendario del CineClub', navigate: 'Naviga il calendario', today: 'Oggi', previous: 'Mese precedente', next: 'Mese successivo',
-    eventCount: '{count} proiezioni', awaiting: 'In attesa', accepted: 'Partecipo', pending: 'Neutro', declined: 'Non partecipo',
+    oneEvent: '1 proiezione', eventCount: '{count} proiezioni', scheduledLegend: 'Proiezioni in programma', awaiting: 'In attesa', accepted: 'Partecipo', pending: 'Neutro', declined: 'Non partecipo',
     loadError: 'Impossibile caricare le proiezioni. Riprova.', unavailable: 'Questa proiezione non è disponibile nel CineClub.',
     openError: 'Impossibile aprire la proiezione. Potresti non essere tra gli invitati.', saveError: 'La modifica non è stata salvata. Riprova.',
     retry: 'Riprova', loading: 'Caricamento proiezioni…', empty: 'Nessuna proiezione in questo giorno. Scegli un film dalle proposte e organizza la prossima serata.',
@@ -19,9 +20,10 @@ export const itCalendar = {
 
 export const enCalendar = {
     upcoming: 'Upcoming events', openEvent: 'Event details', openEventFor: 'Open event: {title}',
-    schedule: 'Schedule', scheduled: 'Scheduled', scheduledOn: 'Scheduled for {date}', tab: 'Calendar', dayTitle: 'CineClub screenings',
+    openFilm: 'Open film details for {title}', confirmedOne: '1 confirmed', confirmedCount: '{count} confirmed',
+    schedule: 'Schedule', scheduled: 'Scheduled', scheduledOn: 'Scheduled for {date}', tab: 'Calendar', dayTitle: 'CineClub screenings', eventTitle: 'Screening details',
     title: 'CineClub calendar', navigate: 'Navigate the calendar', today: 'Today', previous: 'Previous month', next: 'Next month',
-    eventCount: '{count} screenings', awaiting: 'Awaiting response', accepted: 'Attending', pending: 'Undecided', declined: 'Not attending',
+    oneEvent: '1 screening', eventCount: '{count} screenings', scheduledLegend: 'Scheduled screenings', awaiting: 'Awaiting response', accepted: 'Attending', pending: 'Undecided', declined: 'Not attending',
     loadError: 'Unable to load screenings. Try again.', unavailable: 'This screening is unavailable in this CineClub.',
     openError: 'Unable to open the screening. You may not be invited.', saveError: 'Your change was not saved. Try again.',
     retry: 'Try again', loading: 'Loading screenings…', empty: 'No screenings on this day. Choose a proposed film and plan your next movie night.',

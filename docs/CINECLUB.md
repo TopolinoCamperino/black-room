@@ -41,9 +41,14 @@ del club scelto, senza cambiare la navigazione della dashboard.
 
 L'aggiunta personale a Da Vedere non avvia proposte o selezioni CineClub.
 Le card della Home offrono un terzo pulsante rapido viola «Proponi al CineClub»
-agli utenti con almeno un club. Il comando apre direttamente la scelta del club
-e non modifica la lista personale; resta disponibile anche per proporre lo
-stesso film a un altro club.
+agli utenti con almeno un club. Proporre un film aggiunge il proprio like nel
+club scelto e salva il film in Da Vedere se non è già nei Visti. Il pulsante
+evidenzia il like attivo. Per toglierlo, seleziona il club e conferma. I like
+degli altri membri e la lista personale restano disponibili.
+
+I film con almeno un like compaiono in Da Vedere del CineClub. Quando viene
+rimosso l'ultimo like, il film esce dalla lista del club e può ricomparire con
+una nuova proposta. Le proiezioni già programmate restano nel calendario.
 
 Nel modulo dei film visti, attivando «Visto con CineClub» compare il selettore
 del club. Con più club e nessuno aperto la scelta è obbligatoria. In modifica
@@ -52,6 +57,34 @@ si rimuove solo quella registrazione. Scegliere un altro club conserva le
 registrazioni negli altri. Il salvataggio cattura il destinatario prima delle
 operazioni asincrone; cambio pagina o selezione non sposta le scritture su un
 altro club, mentre logout e cambio utente invalidano il contesto.
+
+## Programma e raccolte
+
+La Home di ogni club mostra le prossime proiezioni, le proposte e la
+classifica dei visti. Le schede Da Vedere e Visti condividono la struttura
+di `CineClubMovieCollection.vue`, con ricerca e ordinamento. Il voto
+`like` sulle proposte passa dal repository del club selezionato.
+
+Il calendario e il modulo proiezione gestiscono data, fuso orario, luogo,
+inviti e risposte. La migrazione
+[`20261030120000_cineclub_screenings.sql`](../supabase/migrations/20261030120000_cineclub_screenings.sql)
+definisce proiezioni, partecipanti, autorizzazioni e notifiche. Chi pianifica
+può modificare o annullare la proiezione. Per i casi di regressione parti
+da [test database](../supabase/tests/database/cineclub_screenings.test.sql),
+[test calendario e inviti](../tests/cineclub-schedule-vue.test.ts) e
+[test raccolte](../tests/cineclub-collections.test.ts).
+
+Tre ore dopo l'inizio di una proiezione, un job Supabase Cron controlla
+ogni cinque minuti le proiezioni da completare. Sposta il film nei Visti
+del club e aggiunge la visione alle raccolte personali dei membri che hanno
+confermato. Mantiene le visioni e i voti personali già registrati e invia
+a ciascun partecipante una richiesta di valutazione con il modulo del club
+già selezionato. Gli eventi annullati vengono ignorati.
+
+La migrazione `20261121120000_cineclub_screening_completion.sql` attiva
+`pg_cron` e registra il job `complete-cineclub-screenings`. Al primo avvio,
+il job elabora anche le proiezioni già scadute ancora programmate. Distribuire
+prima il renderer che riconosce la nuova notifica, poi applicare la migrazione.
 
 ## Migrazione e verifica
 
