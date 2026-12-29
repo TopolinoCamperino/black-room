@@ -94,11 +94,10 @@
   --border-2: rgba(var(--accent-soft-rgb), 0.17);
   --border-accent: rgba(var(--accent-soft-rgb), 0.42);
 
-  /* ---------- Raggi (organico, generoso) ---------- */
-  --r-sm: 12px;
-  --r-md: 18px;
-  --r-lg: 26px;
-  --r-xl: 38px;
+  /* ---------- Raggi: controlli, riquadri, finestre ---------- */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
   --r-pill: 999px;
 
   /* ---------- Ombre & glow ---------- */
@@ -113,7 +112,8 @@
   --glow-amber: 0 6px 22px rgba(244, 190, 98, 0.20);
 
   /* ---------- Tipografia ---------- */
-  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-editorial: 'Newsreader', Georgia, serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
   --font-logo: 'RRR Climax', 'Fredoka', sans-serif;
 
@@ -124,6 +124,10 @@
   --fs-xl: 1.45rem;
   --fs-2xl: 2rem;
   --fs-3xl: 2.9rem;
+
+  /* Titoli: uno stile per le pagine (30-40 px), uno per le finestre. */
+  --title-page: 400 clamp(1.875rem, 1.6rem + 1.25vw, 2.5rem)/1.15 var(--font-editorial);
+  --title-dialog: 400 1.625rem/1.2 var(--font-editorial);
 
   /* ---------- Spaziatura ---------- */
   --sp-1: 4px;

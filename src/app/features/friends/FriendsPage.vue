@@ -442,8 +442,8 @@ defineExpose({ load, reset, openRequests, openFriends, showInvite, refresh });
     color:var(--text-1, #f3fdff); font-family:var(--font-body, 'Nunito', sans-serif);
 }
 .friends-hub__header { margin-bottom:20px; }
-.friends-hub h2 { margin:0; font-size:clamp(1.5rem,3vw,2rem); }
-.friends-hub__invite-toggle,.friends-hub__button { min-height:44px; border:1px solid var(--border-2,rgba(228,212,188,.17)); border-radius:8px; padding:9px 14px; color:var(--text-1,#f3fdff); background:var(--bg-3,#0c2228); font:600 .9rem var(--font-body,'Nunito',sans-serif); cursor:pointer; transition:background-color .16s ease,border-color .16s ease,transform .16s ease; }
+.friends-hub h2 { margin:0; font:var(--title-page); color:var(--sand-ivory); }
+.friends-hub__invite-toggle,.friends-hub__button { min-height:44px; border:1px solid var(--border-2,rgba(228,212,188,.17)); border-radius:8px; padding:9px 14px; color:var(--text-1,#f3fdff); background:var(--bg-3,#0c2228); font:700 .9rem var(--font-body,'Nunito',sans-serif); cursor:pointer; transition:background-color .16s ease,border-color .16s ease,transform .16s ease; }
 .friends-hub__invite-toggle { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:8px; color:var(--text-on-accent,#241d13); background:var(--sand,#c5ae89); border-color:var(--sand,#c5ae89); }
 .friends-hub__button:hover,.friends-hub__invite-toggle:hover { transform:translateY(-1px); }
 .friends-hub__tabs { display:flex; gap:6px; border-bottom:1px solid var(--border-1,rgba(228,212,188,.09)); margin-bottom:18px; }

@@ -368,7 +368,7 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
 .club-section-navigation { flex-shrink: 0; margin-bottom: 12px; }
 .club-identity { display: grid; flex-shrink: 0; grid-template-columns: 160px minmax(0, 1fr) 160px; align-items: center; gap: 16px; min-height: 80px; padding: 8px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; }
 .club-identity-name { grid-column: 2; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.club-identity h1 { font: 400 clamp(2rem, 3.5vw, 2.8rem)/1.12 var(--font-editorial); letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.club-identity h1 { font: var(--title-page); color: var(--sand-ivory); margin: 0; overflow-wrap: anywhere; }
 .club-header-actions { grid-column: 3; justify-self: end; display: flex; gap: 4px; }
 .club-header-action { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--action-club-text); font-size: 20px; cursor: pointer; }
 .club-header-action[aria-expanded="true"] { border-color: var(--action-club-border); background: var(--action-club-bg); }

@@ -309,6 +309,10 @@ defineExpose({ load });
         </div>
     </header>
 
+    <header v-else class="page-header">
+        <h2>{{ translate('pages.stats.title', 'Statistiche') }}</h2>
+    </header>
+
     <div v-if="!session.authenticated" class="empty-state" data-testid="stats-auth-required">
         <i class="fas fa-chart-bar"></i>
         <h3>{{ translate('stats.authRequiredTitle', 'Accedi per vedere le tue statistiche') }}</h3>

@@ -39,7 +39,7 @@ const t = useCineClubI18n();
 </template>
 
 <style scoped>
-.club-statistics-page > h2 { margin: 0 0 16px; font: 400 clamp(2.25rem, 5vw, 3.75rem)/1.08 var(--font-editorial); }
+.club-statistics-page > h2 { margin: 0 0 16px; font: var(--title-page); }
 .club-statistics-metrics, .club-statistics-ranking { border: 1px solid var(--ticket-line); border-radius: 12px; background: var(--ticket-panel); }
 .club-statistics-metrics { padding: clamp(6px, 2vw, 18px); }
 .club-statistics-metrics :deep(dd) { font-size: clamp(1.75rem, 4vw, 3rem); }

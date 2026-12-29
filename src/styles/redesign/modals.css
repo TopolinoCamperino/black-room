@@ -33,7 +33,7 @@
   overflow-y: auto;
   background: var(--bg-2);
   border: 1px solid var(--border-2);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-3);
   transform: scale(0.94) translateY(16px);
   transition: transform var(--dur-3) var(--ease-spring);
@@ -236,7 +236,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   aspect-ratio: 3 / 4;
   overflow: hidden;
   border: 1px solid var(--border-2);
-  border-radius: 24px 44px 24px 44px;
+  border-radius: var(--r-md);
   background: var(--bg-3);
   box-shadow: var(--shadow-2), var(--glow-accent-soft);
 }
@@ -319,7 +319,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   gap: 8px;
   min-height: 40px;
   border: 1px solid var(--border-2);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-md);
   background: var(--bg-3);
   color: var(--accent-soft);
   font-family: var(--font-body);
@@ -584,7 +584,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   min-height: 52px;
   margin: 0;
   border-color: var(--border-1);
-  border-radius: 15px 24px 15px 24px;
+  border-radius: var(--r-sm);
   background: rgba(var(--accent-soft-rgb), 0.04);
   color: var(--text-1);
   font: 700 var(--fs-md) / 1.2 var(--font-body);
@@ -629,7 +629,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   width: min(292px, calc(100vw - 40px));
   padding: 11px;
   border: 1px solid rgba(var(--accent-soft-rgb), 0.2);
-  border-radius: 16px 26px 16px 26px;
+  border-radius: var(--r-md);
   background: linear-gradient(145deg, rgb(15, 44, 50), rgb(5, 20, 25));
   box-shadow: 0 20px 54px rgba(0, 0, 0, 0.42), inset 0 1px rgba(255, 255, 255, 0.05);
   color: var(--text-1);
@@ -670,7 +670,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .calendar-nav-btn {
   width: 30px;
   height: 30px;
-  border-radius: 10px 14px 10px 14px;
+  border-radius: var(--r-sm);
 }
 
 .calendar-nav-btn:hover,
@@ -709,7 +709,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   height: 30px;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: 9px 13px 9px 13px;
+  border-radius: var(--r-sm);
   color: var(--text-2);
   font-size: var(--fs-xs);
   font-weight: 800;
@@ -742,7 +742,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .calendar-today-btn {
   min-height: 29px;
   padding: 5px 12px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-size: var(--fs-xs);
   font-weight: 900;
 }
@@ -1072,7 +1072,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .cineclub-date-conflict-card {
   width: min(460px, 90vw);
   padding: var(--sp-6);
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   background: var(--bg-2);
   border: 1px solid var(--border-2);
   box-shadow: var(--shadow-3);
@@ -1109,15 +1109,15 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .btn-conflict-overwrite {
   flex: 1;
   padding: 13px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-family: var(--font-display);
   font-weight: 600;
   transition: transform var(--dur-2) var(--ease-spring), box-shadow var(--dur-2), background var(--dur-2);
 }
 .btn-conflict-keep { background: var(--bg-3); border: 1px solid var(--border-2); color: var(--text-2); }
 .btn-conflict-keep:hover { background: var(--bg-4); color: var(--text-1); }
-.btn-conflict-overwrite { background: var(--gradient-accent); color: var(--text-on-accent); box-shadow: var(--glow-accent-soft); }
-.btn-conflict-overwrite:hover { transform: translateY(-2px); box-shadow: var(--glow-accent); }
+.btn-conflict-overwrite { background: var(--sand); color: var(--text-on-accent); }
+.btn-conflict-overwrite:hover { background: var(--sand-soft); }
 
 /* ==========================================================================
    BUG REPORT MODAL + FRIEND LISTS MODAL + AUTH MODALS
@@ -1216,7 +1216,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   gap: var(--sp-3);
   padding: var(--sp-3);
   border: 1px solid var(--border-1);
-  border-radius: 16px 28px 16px 28px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.03);
 }
 .friend-request-person { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
@@ -1238,7 +1238,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
   height: auto;
   gap: 7px;
   padding: 9px 13px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   font-weight: 900;
 }
@@ -1271,3 +1271,11 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .watched-rating-choice { display: flex; align-items: center; gap: 8px; margin-block: 4px 8px; }
 .watched-rating-choice input { accent-color: var(--sand); }
 .rating-input-group input[type="range"]:disabled { opacity: .48; }
+
+/* Titoli delle finestre: un solo stile per moduli, conferme e valutazioni. */
+:is(.watched-form-header, .view-rating-header, .confirmation-header, .director-modal-header, .modal-header, #bug-report-modal) h3,
+.auth-modal-content .auth-header h2,
+.cineclub-conflict-title {
+  font: var(--title-dialog);
+  color: var(--sand-ivory);
+}

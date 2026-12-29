@@ -173,7 +173,7 @@
   width: 100%;
   height: 48px;
   padding: 0 var(--sp-5) 0 48px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   border: 1.5px solid var(--border-1);
   background: var(--bg-glass);
   backdrop-filter: blur(14px);
@@ -268,14 +268,14 @@
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--bg-glass);
   border: 1px solid var(--border-1);
 }
 .language-btn {
   width: 40px;
   height: 34px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,7 +283,7 @@
   transition: opacity var(--dur-2), background var(--dur-2), transform var(--dur-2) var(--ease-spring);
 }
 .language-btn:hover { opacity: 1; transform: scale(1.08); }
-.language-btn.active { opacity: 1; background: var(--gradient-accent); box-shadow: var(--glow-accent-soft); }
+.language-btn.active { opacity: 1; background: var(--sand); }
 
 /* Menu utente */
 .user-menu { position: relative; }
@@ -295,7 +295,7 @@
   align-items: center;
   gap: 10px;
   padding: 7px 14px 7px 8px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--bg-glass);
   border: 1px solid var(--border-1);
   transition: border-color var(--dur-2), box-shadow var(--dur-2);
@@ -352,7 +352,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 22px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-sm);
   background: var(--gradient-accent);
   color: var(--text-on-accent);
   font-weight: 800;
@@ -400,18 +400,11 @@
   margin-bottom: var(--sp-5);
 }
 .page-header h2 {
-  font-size: var(--fs-2xl);
+  font: var(--title-page);
+  color: var(--sand-ivory);
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-}
-.page-header h2::before {
-  content: '';
-  width: 6px;
-  height: 30px;
-  border-radius: var(--r-pill);
-  background: var(--gradient-accent);
-  box-shadow: var(--glow-accent-soft);
 }
 
 .page-controls {
@@ -449,7 +442,7 @@
   width: min(310px, calc(100vw - 24px));
   padding: var(--sp-4);
   border: 1px solid var(--border-2);
-  border-radius: 16px 28px 16px 28px;
+  border-radius: var(--r-md);
   background: rgba(4, 20, 25, 0.98);
   box-shadow: var(--shadow-2);
   color: var(--text-2);
