@@ -1,7 +1,7 @@
 // Director Search Tool - Cerca automaticamente e salva i dati dei registi tramite API TMDB
 class DirectorSearchTool {
     constructor() {
-        this.tmdbApiKey = process.env.TMDB_API_KEY; // TMDB API Key
+        this.tmdbApiKey = typeof process !== 'undefined' ? process.env?.TMDB_API_KEY : undefined; // TMDB API Key
         this.tmdbBaseUrl = 'https://api.themoviedb.org/3';
         this.directorsList = [
             'Abbas Kiarostami', 'Adam Wingard', 'Agnes Varda', 'Akira Kurosawa', 'Alain Resnais',
