@@ -1,6 +1,6 @@
 /* ==========================================================================
    CARDS — movie card (grid + lista), director card, top movie, stati
-   Compatibile con effects.js: tilt e reveal (.card-hidden/.card-visible)
+   Compatibile con effects.js: tilt al passaggio del mouse
    ========================================================================== */
 
 /* ==========================================================================
@@ -30,15 +30,11 @@
      ritaglia l'inizio dell'ultima riga (anno/data) nell'angolo inferiore. */
   border-radius: 0;
   cursor: pointer;
-  /* reveal gestito da effects.js ScrollReveal */
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
   transform-style: flat;
   content-visibility: auto;
   contain-intrinsic-size: auto 430px;
 }
 
-.movie-card.card-hidden { opacity: 0; transform: translateY(26px) scale(0.96); }
-.movie-card.card-visible { opacity: 1; transform: translateY(0) scale(1); }
 
 .movie-poster {
   position: relative;
@@ -184,7 +180,6 @@
 .movie-card:hover .movie-poster {
   box-shadow: var(--shadow-3), var(--glow-accent);
 }
-.movie-card:hover .movie-poster img { transform: scale(1.07); }
 .movie-card:hover .movie-poster::after { opacity: 1; }
 .movie-card:hover .movie-poster-visual::before { opacity: 1; }
 
@@ -382,11 +377,6 @@
   border: 1px solid var(--border-1);
   cursor: pointer;
   transition: background var(--dur-2), border-color var(--dur-2), transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2);
-  animation: list-item-in 0.4s var(--ease-out) backwards;
-}
-@keyframes list-item-in {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: translateX(0); }
 }
 
 .movie-list-item:hover {
@@ -498,8 +488,6 @@
   text-align: center;
   transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out), box-shadow var(--dur-2), border-color var(--dur-2);
 }
-.director-card.card-hidden { opacity: 0; transform: translateY(26px) scale(0.96); }
-.director-card.card-visible { opacity: 1; transform: translateY(0) scale(1); }
 
 .director-card:hover {
   border-color: var(--border-accent);

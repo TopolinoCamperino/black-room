@@ -1,8 +1,7 @@
 /**
- * celebrations.js — WatchTracker Redesign
- * Layer giocoso ADDITIVO (zero modifiche alla logica esistente):
- *  - Confetti su canvas quando salvi un film visto e al reveal del film casuale
- *  - Conversione giocosa del tempo totale nelle statistiche ("≈ 4 giorni di fila")
+ * celebrations.js
+ *  - Coriandoli su canvas per i traguardi dei film visti
+ *  - Riempimento dello slider del voto
  * Rispetta prefers-reduced-motion.
  */
 
@@ -87,75 +86,8 @@
         tick();
     }
 
-    // Espone per riuso futuro
+    // Usata da movie-actions.js quando un film visto raggiunge un traguardo.
     window.burstConfetti = burstConfetti;
-
-    function burstAtElement(el) {
-        const rect = el.getBoundingClientRect();
-        burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    }
-
-    /* ==========================================================================
-       TRIGGER 1 — salvataggio "film visto" (form → chiusura modale = successo)
-       ========================================================================== */
-
-    function watchWatchedForm() {
-        const modal = document.getElementById('watched-form-modal');
-        if (!modal) return;
-
-        let saveClicked = false;
-
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('#watched-form-save')) saveClicked = true;
-        }, true);
-
-        new MutationObserver(() => {
-            if (saveClicked && !modal.classList.contains('show') && !modal.classList.contains('active')) {
-                saveClicked = false;
-                burstConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 110);
-            }
-        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
-    }
-
-    /* ==========================================================================
-       STATISTICHE GIOCose — "96h 30m" → "≈ 4 giorni di fila al cinema!"
-       ========================================================================== */
-
-    function playfulRuntime(text) {
-        const match = text.match(/(\d+)\s*h(?:\s*(\d+)\s*m)?/i);
-        if (!match) return null;
-        const hours = parseInt(match[1], 10) + (parseInt(match[2] || '0', 10) / 60);
-        if (hours < 24) {
-            if (hours >= 3) return `≈ ${Math.round(hours / 2)} film da 2 ore!`;
-            return null;
-        }
-        const days = hours / 24;
-        if (days < 7) return `≈ ${days.toFixed(1).replace('.0', '')} giorni di fila al cinema!`;
-        if (days < 30) return `≈ ${(days / 7).toFixed(1).replace('.0', '')} settimane no-stop!`;
-        return `≈ ${(days / 30.4).toFixed(1).replace('.0', '')} mesi di visione continua!`;
-    }
-
-    function enhanceRuntimeStat() {
-        const runtimeEl = document.getElementById('total-runtime');
-        if (!runtimeEl) return;
-
-        const apply = () => {
-            const info = runtimeEl.closest('.stat-info');
-            if (!info) return;
-            let fun = info.querySelector('.stat-fun');
-            const text = playfulRuntime(runtimeEl.textContent.trim());
-            if (!text) { fun?.remove(); return; }
-            if (!fun) {
-                fun = document.createElement('span');
-                fun.className = 'stat-fun';
-                info.appendChild(fun);
-            }
-            fun.textContent = text;
-        };
-
-        new MutationObserver(apply).observe(runtimeEl, { childList: true, characterData: true, subtree: true });
-        apply();
-    }
 
     /* ==========================================================================
        SLIDER VOTO — fill gradiente che segue il valore
@@ -175,8 +107,6 @@
        ========================================================================== */
 
     function init() {
-        watchWatchedForm();
-        enhanceRuntimeStat();
         watchRatingSlider();
     }
 

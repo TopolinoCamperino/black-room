@@ -691,7 +691,7 @@ body:has(#movie-modal.show:not(.person-modal-mode)) #app > .main-content { isola
 .calendar-weekdays {
   margin-bottom: 4px;
   color: var(--text-3);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 900;
   text-align: center;
   text-transform: uppercase;
