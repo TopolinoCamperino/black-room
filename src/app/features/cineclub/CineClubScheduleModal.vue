@@ -113,7 +113,7 @@ onBeforeUnmount(() => { disposed = true; epoch++; document.removeEventListener('
     <Teleport to="body">
         <div class="schedule-backdrop" @click="onBackdrop">
             <section ref="dialog" class="schedule-modal" role="dialog" aria-modal="true" aria-labelledby="screening-modal-title" tabindex="-1">
-                <header><h2 id="screening-modal-title">{{ screening ? t('calendar.editTitle', 'Modifica proiezione') : t('calendar.scheduleTitle', 'Organizza una proiezione') }}</h2><button type="button" class="schedule-close" :aria-label="t('calendar.close', 'Chiudi')" :disabled="saving" @click="close"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+                <header><h2 id="screening-modal-title">{{ screening ? t('calendar.editTitle', 'Modifica proiezione') : t('calendar.scheduleTitle', 'Organizza una proiezione') }}</h2><button type="button" class="schedule-close" :aria-label="t('calendar.close', 'Chiudi')" :disabled="saving" @click="close"><i class="fas fa-times" aria-hidden="true"></i></button></header>
                 <div class="schedule-film"><img v-if="poster" :src="poster" alt="" width="44" height="66"><strong>{{ selectedFilm.title }}</strong></div>
                 <form novalidate :aria-busy="saving" @submit.prevent="save">
                     <div v-if="error" class="schedule-error" role="alert" tabindex="-1">{{ error }}</div>
@@ -133,30 +133,30 @@ onBeforeUnmount(() => { disposed = true; epoch++; document.removeEventListener('
 </template>
 
 <style scoped>
-.schedule-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .72); }
-.schedule-modal { width: min(100%, 520px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: 24px; color: var(--text-primary); background: var(--bg-3); border-radius: 12px; box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
-.schedule-modal header { display: flex; align-items: start; gap: 12px; justify-content: space-between; }
-.schedule-modal h2 { margin: 0; padding-top: 6px; font: var(--title-dialog); }
-.schedule-modal button { min-height: 44px; min-width: 44px; padding: 10px 14px; color: inherit; background: transparent; border: 1px solid var(--border-color); border-radius: 8px; font: inherit; cursor: pointer; }
-.schedule-modal .schedule-close { flex-shrink: 0; border: 0; padding: 10px; }
+.schedule-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--sp-4h); background: rgb(0 0 0 / .72); }
+.schedule-modal { width: min(100%, 520px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: var(--sp-5); color: var(--text-primary); background: var(--bg-3); border-radius: var(--r-md); box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
+.schedule-modal header { display: flex; align-items: start; gap: var(--sp-3); justify-content: space-between; }
+.schedule-modal h2 { margin: 0; padding-top: var(--sp-2); font: var(--title-dialog); }
+.schedule-modal button { min-height: 44px; min-width: 44px; padding: var(--sp-2h) var(--sp-4); color: inherit; background: transparent; border: 1px solid var(--border-color); border-radius: var(--r-sm); font: inherit; cursor: pointer; }
+.schedule-modal .schedule-close { flex-shrink: 0; border: 0; padding: var(--sp-2h); }
 .schedule-modal button:disabled { opacity: .5; cursor: default; }
 .schedule-modal button:hover:not(:disabled) { background: var(--bg-2); }
 .schedule-modal .schedule-close:hover:not(:disabled) { background: transparent; }
 .schedule-modal button:focus-visible, .schedule-modal input:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: 3px; }
-.schedule-film { display: flex; align-items: center; gap: 12px; margin: 18px 0 24px; }
-.schedule-film img { width: 44px; height: 66px; object-fit: cover; border-radius: 4px; }
-.schedule-modal label { display: grid; gap: 8px; font-size: .9rem; font-weight: 700; }
-.schedule-modal input[type="date"], .schedule-modal input[type="time"], .schedule-modal input[type="text"] { width: 100%; min-width: 0; min-height: 44px; padding: 10px; color: inherit; background: var(--bg-2); border: 1px solid var(--border-color); border-radius: 8px; font: inherit; color-scheme: dark; box-sizing: border-box; }
-.schedule-datetime { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.schedule-hint { margin: 8px 0 18px; font-size: .8rem; line-height: 1.5; color: var(--text-secondary); }
-.schedule-modal fieldset { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; }
-.schedule-modal legend { font-weight: 700; margin-bottom: 6px; }
-.schedule-modal .schedule-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; cursor: pointer; }
+.schedule-film { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0 var(--sp-5); }
+.schedule-film img { width: 44px; height: 66px; object-fit: cover; border-radius: var(--r-xs); }
+.schedule-modal label { display: grid; gap: var(--sp-2); font-size: var(--fs-base); font-weight: 700; }
+.schedule-modal input[type="date"], .schedule-modal input[type="time"], .schedule-modal input[type="text"] { width: 100%; min-width: 0; min-height: 44px; padding: var(--sp-2h); color: inherit; background: var(--bg-2); border: 1px solid var(--border-color); border-radius: var(--r-sm); font: inherit; color-scheme: dark; box-sizing: border-box; }
+.schedule-datetime { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.schedule-hint { margin: var(--sp-2) 0 var(--sp-4); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-secondary); }
+.schedule-modal fieldset { border: 0; padding: 0; margin: var(--sp-5) 0 0; min-width: 0; }
+.schedule-modal legend { font-weight: 700; margin-bottom: var(--sp-2); }
+.schedule-modal .schedule-choice { display: flex; align-items: center; gap: var(--sp-2h); min-height: 44px; font-weight: 500; cursor: pointer; }
 .schedule-choice input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--action-club-text); }
-.schedule-members { max-height: 190px; overflow: auto; margin-top: 6px; padding-left: 10px; }
-.schedule-modal footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.schedule-members { max-height: 190px; overflow: auto; margin-top: var(--sp-2); padding-left: var(--sp-2h); }
+.schedule-modal footer { display: flex; justify-content: flex-end; gap: var(--sp-2h); margin-top: var(--sp-5); }
 .schedule-modal .schedule-submit { background: var(--action-club-bg); color: var(--action-club-text); border-color: var(--action-club-border); font-weight: 800; }
 .schedule-modal .schedule-submit:hover:not(:disabled) { background: var(--action-club-hover); }
-.schedule-error { margin-bottom: 16px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; line-height: 1.5; }
-@media (max-width: 420px) { .schedule-backdrop { padding: 12px; } .schedule-modal { padding: 18px; max-height: calc(100dvh - 24px); } .schedule-modal h2 { font-size: 1.55rem; } .schedule-modal footer button { flex: 1; } .schedule-datetime { gap: 8px; } }
+.schedule-error { margin-bottom: var(--sp-4); padding: var(--sp-3); border: 1px solid var(--border-color); border-radius: var(--r-sm); line-height: 1.5; }
+@media (max-width: 420px) { .schedule-backdrop { padding: var(--sp-3); } .schedule-modal { padding: var(--sp-4); max-height: calc(100dvh - 24px); } .schedule-modal h2 { font-size: var(--fs-xl); } .schedule-modal footer button { flex: 1; } .schedule-datetime { gap: var(--sp-2); } }
 </style>

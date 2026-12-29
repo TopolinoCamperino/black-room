@@ -89,14 +89,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.cineclub-picker-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .72); }
-.cineclub-picker { width: min(100%, 440px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: 24px; color: var(--text-1); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
-.cineclub-picker h2 { margin: 0 0 8px; font: var(--title-dialog); }
+.cineclub-picker-backdrop { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: var(--sp-4h); background: rgb(0 0 0 / .72); }
+.cineclub-picker { width: min(100%, 440px); max-height: calc(100dvh - 40px); overflow: auto; overflow-wrap: anywhere; padding: var(--sp-5); color: var(--text-1); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: var(--r-md); box-shadow: 0 18px 56px rgb(0 0 0 / .45); }
+.cineclub-picker h2 { margin: 0 0 var(--sp-2); font: var(--title-dialog); }
 .cineclub-picker p { color: var(--text-secondary); line-height: 1.5; }
-.cineclub-picker label { display: grid; gap: 8px; font-weight: 700; }
-.cineclub-picker select { width: 100%; min-width: 0; padding: 10px 12px; color: inherit; background: var(--bg-2); border: 1px solid var(--border-color); border-radius: 8px; font: inherit; }
+.cineclub-picker label { display: grid; gap: var(--sp-2); font-weight: 700; }
+.cineclub-picker select { width: 100%; min-width: 0; padding: var(--sp-2h) var(--sp-3); color: inherit; background: var(--bg-2); border: 1px solid var(--border-color); border-radius: var(--r-sm); font: inherit; }
 .cineclub-picker-error { color: var(--text-primary); }
-.cineclub-picker-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.cineclub-picker-actions { display: flex; justify-content: flex-end; gap: var(--sp-2h); margin-top: var(--sp-5); }
 .cineclub-picker button:focus-visible, .cineclub-picker select:focus-visible { outline: 2px solid var(--sand, #c5ae89); outline-offset: 3px; }
-@media (max-width: 480px) { .cineclub-picker { padding: 20px; } .cineclub-picker-actions button { flex: 1; } }
+@media (max-width: 480px) { .cineclub-picker { padding: var(--sp-4h); } .cineclub-picker-actions button { flex: 1; } }
 </style>

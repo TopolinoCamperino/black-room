@@ -70,7 +70,7 @@ export const friendsFeatureMethods = {
                             <dd>${ratingValue}</dd>
                         </div>
                         <div>
-                            <dt><i class="fas fa-calendar" aria-hidden="true"></i>${this.i18n.t('friends.lists.watchDateLabel')}</dt>
+                            <dt><i class="fas fa-calendar-alt" aria-hidden="true"></i>${this.i18n.t('friends.lists.watchDateLabel')}</dt>
                             <dd>${date}</dd>
                         </div>
                         ${platform ? `<div>

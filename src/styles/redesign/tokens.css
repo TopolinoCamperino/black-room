@@ -95,6 +95,7 @@
   --border-accent: rgba(var(--accent-soft-rgb), 0.42);
 
   /* ---------- Raggi: controlli, riquadri, finestre ---------- */
+  --r-xs: 6px;               /* etichette e parti di un comando */
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
@@ -117,13 +118,14 @@
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
   --font-logo: 'RRR Climax', 'Fredoka', sans-serif;
 
-  --fs-xs: 0.72rem;
-  --fs-sm: 0.82rem;
-  --fs-md: 0.95rem;
-  --fs-lg: 1.1rem;
-  --fs-xl: 1.45rem;
-  --fs-2xl: 2rem;
-  --fs-3xl: 2.9rem;
+  --fs-xs: 0.75rem;           /* 12 px: il minimo per un testo */
+  --fs-sm: 0.8125rem;         /* 13 */
+  --fs-base: 0.875rem;        /* 14 */
+  --fs-md: 1rem;              /* 16 */
+  --fs-lg: 1.125rem;          /* 18 */
+  --fs-xl: 1.5rem;            /* 24 */
+  --fs-2xl: 2rem;             /* 32 */
+  --fs-3xl: 2.75rem;          /* 44: numeri e simboli isolati */
 
   /* Titoli: uno stile per le pagine (30-40 px), uno per le finestre. */
   --title-page: 400 clamp(1.875rem, 1.6rem + 1.25vw, 2.5rem)/1.15 var(--font-editorial);
@@ -132,11 +134,17 @@
   /* ---------- Spaziatura ---------- */
   --sp-1: 4px;
   --sp-2: 8px;
+  --sp-2h: 10px;              /* solo dentro i comandi */
   --sp-3: 12px;
   --sp-4: 16px;
+  --sp-4h: 20px;              /* solo dentro i riquadri */
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
+
+  /* Punti di cambio (max-width): 360, 420, 480, 600, 760 telefono,
+     980 barra in basso, 1180 PC compatto. Da 1181, 1400 e 1600 in su: PC.
+     CSS non accetta variabili nelle media query: usare solo questi valori. */
 
   /* ---------- Layout ---------- */
   --sidebar-w: 238px;

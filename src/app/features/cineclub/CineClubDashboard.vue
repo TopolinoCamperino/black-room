@@ -247,7 +247,7 @@ watch(() => props.active, active => { if (active) void load(true); });
                 <div class="club-overview-side">
                     <section aria-labelledby="club-watched-title">
                         <div class="cineclub-carousel-heading">
-                            <h2 id="club-watched-title"><i class="fas fa-film" aria-hidden="true"></i>{{ t('watchedTogether', 'Visti insieme') }}</h2>
+                            <h2 id="club-watched-title"><i class="fas fa-eye" aria-hidden="true"></i>{{ t('watchedTogether', 'Visti insieme') }}</h2>
                             <button id="cineclub-visti-counter" class="cineclub-see-all" type="button" @click="emit('navigate', 'visti')">
                                 {{ t('seeAll', 'Vedi tutti') }}<i class="fas fa-arrow-right" aria-hidden="true"></i>
                             </button>
@@ -266,7 +266,7 @@ watch(() => props.active, active => { if (active) void load(true); });
                     </section>
                     <section aria-labelledby="club-stats-title">
                         <div class="cineclub-carousel-heading">
-                            <h2 id="club-stats-title"><i class="fas fa-chart-bar" aria-hidden="true"></i>{{ t('statistics', 'Statistiche') }}</h2>
+                            <h2 id="club-stats-title"><i class="fas fa-chart-column" aria-hidden="true"></i>{{ t('statistics', 'Statistiche') }}</h2>
                             <button class="cineclub-see-all" type="button" @click="emit('navigate', 'statistiche')">
                                 {{ t('openStatistics', 'Apri statistiche') }}<i class="fas fa-arrow-right" aria-hidden="true"></i>
                             </button>
@@ -301,36 +301,36 @@ watch(() => props.active, active => { if (active) void load(true); });
 }
 .club-overview-columns { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--home-gap); margin-top: var(--home-gap); }
 .club-overview-side { display: grid; gap: clamp(16px, 1.4cqi, 20px); align-content: start; min-width: 0; }
-.club-box-office .cineclub-carousel-heading { min-height: 44px; margin-bottom: 7px; }
+.club-box-office .cineclub-carousel-heading { min-height: 44px; margin-bottom: var(--sp-2); }
 .club-box-office .cineclub-carousel-heading h2 { font-size: clamp(var(--fs-xl), calc(1.25rem + .45cqi), 1.65rem); }
 .club-box-office .cineclub-carousel-heading h2 i { color: var(--sand-soft); font-size: .6em; }
 .club-box-office .cineclub-see-all { font-size: var(--home-title-size); }
-.club-box-office .cineclub-collection-message { min-height: 72px; margin-bottom: 6px; }
+.club-box-office .cineclub-collection-message { min-height: 72px; margin-bottom: var(--sp-2); }
 .club-ticket-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--home-inset); max-height: calc(2 * var(--home-ticket-height) + 3 * var(--home-inset) + 2px); overflow-y: auto; padding: var(--home-inset); }
-.club-ticket-grid, .club-queue, .club-overview-card { border: 1px solid var(--ticket-line); border-radius: 10px; background: var(--ticket-panel); }
-.club-event-ticket { display: grid; grid-template-columns: clamp(55px, 4.45cqi, 64px) minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, .9cqi, 13px); min-height: var(--home-ticket-height); padding: 0 12px 0 0; border-radius: 8px; background: var(--sand-soft); color: var(--text-on-accent); text-align: left; }
+.club-ticket-grid, .club-queue, .club-overview-card { border: 1px solid var(--ticket-line); border-radius: var(--r-md); background: var(--ticket-panel); }
+.club-event-ticket { display: grid; grid-template-columns: clamp(55px, 4.45cqi, 64px) minmax(0, 1fr) auto; align-items: center; gap: clamp(10px, .9cqi, 13px); min-height: var(--home-ticket-height); padding: 0 var(--sp-3) 0 0; border-radius: var(--r-sm); background: var(--sand-soft); color: var(--text-on-accent); text-align: left; }
 .club-event-ticket:nth-child(even) { background: var(--sand); }
 .club-event-ticket:hover { filter: brightness(1.09); }
-.club-ticket-date { display: grid; align-content: center; justify-items: center; align-self: stretch; gap: 2px; border-right: 1px dashed rgb(39 31 22 / .48); font-size: .75rem; }
+.club-ticket-date { display: grid; align-content: center; justify-items: center; align-self: stretch; gap: 2px; border-right: 1px dashed rgb(39 31 22 / .48); font-size: var(--fs-xs); }
 .club-ticket-date strong { font: 400 clamp(1.75rem, calc(1.5rem + .58cqi), 2rem)/1 var(--font-editorial); }
 .club-ticket-film, .club-queue-film { display: flex; align-items: center; gap: var(--home-inset); min-width: 0; font-size: var(--home-title-size); }
-.club-ticket-film img, .club-queue-film img { flex: 0 0 auto; width: var(--home-poster-width); height: calc(var(--home-poster-width) * 1.5); border-radius: 4px; object-fit: cover; }
+.club-ticket-film img, .club-queue-film img { flex: 0 0 auto; width: var(--home-poster-width); height: calc(var(--home-poster-width) * 1.5); border-radius: var(--r-xs); object-fit: cover; }
 .club-ticket-copy, .club-queue-film > span { min-width: 0; overflow-wrap: anywhere; }
 .club-ticket-copy strong, .club-ticket-copy > span, .club-queue-film strong, .club-queue-film small { display: block; }
 .club-ticket-copy > span, .club-queue-film small { font-size: var(--home-meta-size); }
 .club-queue { overflow: hidden; }
-.club-queue-header, .club-queue-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: var(--home-inset) calc(var(--home-inset) + 2px); color: var(--sand-soft); font-size: var(--home-meta-size); }
+.club-queue-header, .club-queue-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-2h); padding: var(--home-inset) calc(var(--home-inset) + 2px); color: var(--sand-soft); font-size: var(--home-meta-size); }
 .club-queue-header { border-bottom: 1px solid var(--ticket-line); background: rgba(var(--sand-rgb), .05); }
 .club-queue-guide { border-top: 1px solid var(--ticket-line); }
-.club-queue-header i, .club-queue-guide i { margin-inline-end: 4px; }
+.club-queue-header i, .club-queue-guide i { margin-inline-end: var(--sp-1); }
 .club-queue-scroll { max-height: calc(4 * var(--home-row-height) + 4px); overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: var(--sand-dark) transparent; }
 .club-queue-list { list-style: none; margin: 0; padding: 0 var(--home-inset); }
-.club-queue-row { display: flex; align-items: center; gap: clamp(5px, .55cqi, 8px); min-height: var(--home-row-height); padding-block: 4px; }
+.club-queue-row { display: flex; align-items: center; gap: clamp(5px, .55cqi, 8px); min-height: var(--home-row-height); padding-block: var(--sp-1); }
 .club-queue-row + .club-queue-row { border-top: 1px solid var(--ticket-line); }
-.club-queue-film { flex: 1; padding: 3px; border-radius: 6px; color: var(--text-primary); text-align: left; }
+.club-queue-film { flex: 1; padding: 3px; border-radius: var(--r-xs); color: var(--text-primary); text-align: left; }
 .club-queue-film:hover { background: rgba(var(--sand-rgb), .09); }
 .club-queue-film small { color: var(--text-secondary); }
-.club-queue-action { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: clamp(44px, 3.35cqi, 48px); height: clamp(44px, 3.35cqi, 48px); padding: 4px 6px; border: 1px solid var(--ticket-line); border-radius: 8px; color: var(--sand-soft); font-size: var(--home-meta-size); }
+.club-queue-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-width: clamp(44px, 3.35cqi, 48px); height: clamp(44px, 3.35cqi, 48px); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--ticket-line); border-radius: var(--r-sm); color: var(--sand-soft); font-size: var(--home-meta-size); }
 .club-queue-action:hover:not(:disabled) { background: rgba(var(--sand-rgb), .13); }
 .club-queue-action[aria-pressed="true"], .club-queue-action[aria-pressed="true"]:hover { background: var(--sand); color: var(--text-on-accent); }
 .club-queue-action.is-scheduled { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); }
@@ -352,6 +352,6 @@ watch(() => props.active, active => { if (active) void load(true); });
 }
 @container (max-width: 600px) {
     .club-overview-columns, .club-ticket-grid { grid-template-columns: minmax(0, 1fr); }
-    .club-box-office .cineclub-carousel-heading h2 { font-size: 1.2rem; }
+    .club-box-office .cineclub-carousel-heading h2 { font-size: var(--fs-lg); }
 }
 </style>

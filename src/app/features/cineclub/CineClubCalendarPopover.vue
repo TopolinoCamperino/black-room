@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
         <Transition name="anchored-popover" appear>
             <section id="club-calendar-popover" ref="panel" class="cineclub-calendar-popover anchored-popover" role="dialog" aria-labelledby="club-calendar-popover-heading" :style="position">
                 <h2 id="club-calendar-popover-heading" class="calendar-popover-label">{{ t('calendar.tab', 'Calendario') }}</h2>
-                <button type="button" class="calendar-popover-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                <button type="button" class="calendar-popover-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close()"><i class="fas fa-times" aria-hidden="true"></i></button>
                 <CineClubCalendar class="anchored-popover__body" :source="source" :club-id="clubId" display="month" @open-day="openDay" />
             </section>
         </Transition>
@@ -109,9 +109,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.cineclub-calendar-popover { position: fixed; z-index: var(--z-modal); box-sizing: border-box; width: min(360px, calc(100vw - 24px)); overflow: auto; overscroll-behavior: contain; padding: 16px; color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-2); }
+.cineclub-calendar-popover { position: fixed; z-index: var(--z-modal); box-sizing: border-box; width: min(360px, calc(100vw - 24px)); overflow: auto; overscroll-behavior: contain; padding: var(--sp-4); color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: var(--r-md); box-shadow: var(--shadow-2); }
 .calendar-popover-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.calendar-popover-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: 1rem; cursor: pointer; }
+.calendar-popover-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: var(--fs-md); cursor: pointer; }
 .calendar-popover-close:hover { background: transparent; color: var(--text-primary); }
 .calendar-popover-close:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: -2px; }
 .cineclub-calendar-popover :deep(.club-calendar) { min-width: 0; margin: 0; }

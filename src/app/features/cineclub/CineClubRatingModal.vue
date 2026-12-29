@@ -132,8 +132,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-@media (max-width: 680px) {
-    .cineclub-visti-modal-left { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 12px; padding-inline-end: 32px; }
+@media (max-width: 760px) {
+    .cineclub-visti-modal-left { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: var(--sp-3); padding-inline-end: var(--sp-6); }
     .cineclub-visti-modal-film-info { margin-top: 0; overflow-wrap: anywhere; }
 }
 </style>

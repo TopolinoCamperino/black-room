@@ -97,15 +97,15 @@ async function submit(): Promise<void> {
             close();
         } else if (props.mode === 'register') {
             await auth.signUp(email, fields.password, { displayName: fields.name.trim() });
-            notify('Registrazione completata: controlla la tua email', 'success');
+            notify(translate('auth.registrationDone', 'Registrazione completata: controlla la tua email'), 'success');
             switchDialog('login');
         } else {
             await auth.resetPasswordForEmail(email);
-            notify('Se l’email esiste, riceverai un link per reimpostare la password', 'success');
+            notify(translate('auth.resetLinkSent', 'Se l’email esiste, riceverai un link per reimpostare la password'), 'success');
             switchDialog('login');
         }
     } catch (error) {
-        errors[props.mode === 'register' && isNicknameTakenError(error) ? 'name' : 'email'] = authErrorMessage(error, 'Operazione non riuscita');
+        errors[props.mode === 'register' && isNicknameTakenError(error) ? 'name' : 'email'] = authErrorMessage(error, translate('auth.errors.operationFailed', 'Operazione non riuscita'));
     } finally {
         loading.value = false;
     }

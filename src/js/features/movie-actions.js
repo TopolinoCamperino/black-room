@@ -6,6 +6,11 @@ import { activateModalAccessibility, deactivateModalAccessibility } from '../uti
 import { cineClubMovieSelectionMethods } from './cineclub-movie-selection.js';
 import { randomMovieFeatureMethods } from './random-movie.js';
 
+function translated(key, fallback, params) {
+    const value = window.i18n?.t?.(key, params);
+    return value && value !== key ? value : fallback;
+}
+
 export const movieActionFeatureMethods = {
     ...cineClubMovieSelectionMethods,
     ...randomMovieFeatureMethods,
@@ -709,10 +714,6 @@ showConfirmationModalAsync(message, options = {}) {
                 return;
             }
 
-            const translated = (key, fallback) => {
-                const value = window.i18n?.t?.(key);
-                return value && value !== key ? value : fallback;
-            };
             const setButtonContent = (button, iconClass, label) => {
                 const icon = document.createElement('i');
                 icon.className = iconClass;
@@ -914,7 +915,7 @@ async handleMovieAction(movieId, action, btnElement) {
             // Refresh stats page if currently visible (full refresh — counters + charts)
             this._refreshStatsIfVisible();
 
-            this.showNotification(`Film ${this.getActionText(action)}`);
+            this.showNotification(window.i18n.t('notifications.movieAdded', { action: this.getActionText(action) }));
 
             // Reset button state on success
             if (btnElement) {
@@ -1389,7 +1390,7 @@ async saveWatchedForm() {
 
             // Validazione: il rating deve essere valido se fornito
             if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 10)) {
-                this.showNotification('Errore: valore del rating non valido');
+                this.showNotification(translated('notifications.invalidRating', 'Il voto non è valido'));
                 return;
             }
 
@@ -1470,7 +1471,7 @@ async saveWatchedForm() {
             if (isEditingFromRating) {
                 this.showNotification(`"${movieTitle}" valutazione modificata`);
             } else {
-                this.showNotification(`"${movieTitle}" aggiunto ai film visti`);
+                this.showNotification(translated('notifications.watchedSaved', `“${movieTitle}” aggiunto ai film visti`, { title: movieTitle }));
                 void this.celebrateWatchedMilestone();
                 // Mostra il modal di valutazione salvata dopo aver aggiunto il film
                 // Only show if currentWatchedMovie is still available
@@ -1488,13 +1489,13 @@ async saveWatchedForm() {
             this._refreshStatsIfVisible();
 
             // Mostra notifica appropriata
-            this.showNotification(`"${movieTitle}" aggiunto ai film visti`);
+            this.showNotification(translated('notifications.watchedSaved', `“${movieTitle}” aggiunto ai film visti`, { title: movieTitle }));
 
         } catch (error) {
             console.error('Error saving watched form:', error);
             console.error('Error details:', error.message);
             console.error('Error stack:', error.stack);
-            this.showNotification(`Errore nel salvare i dati del film: ${error.message}`);
+            this.showNotification(translated('notifications.watchedSaveError', `Errore nel salvare i dati del film: ${error.message}`, { error: error.message }));
         } finally {
             // Assicurati che il loading sia nascosto e il pulsante riabilitato in caso di errore
             this.showLoading(false);
@@ -1553,14 +1554,14 @@ async saveWatchedForm() {
             ]);
 
             if (!ratingData) {
-                this.showNotification('Nessuna valutazione trovata per questo film');
+                this.showNotification(translated('notifications.ratingMissing', 'Nessuna valutazione trovata per questo film'));
                 return;
             }
 
             this.displayRatingModal(movieDetails, ratingData);
         } catch (error) {
             console.error('Error showing saved rating:', error);
-            this.showNotification('Errore nel caricamento della valutazione');
+            this.showNotification(translated('notifications.ratingLoadError', 'Errore nel caricamento della valutazione'));
         } finally {
             // Always hide loading spinner regardless of success or failure
             this.showLoading(false);
@@ -1683,7 +1684,7 @@ displayRatingModal(movie, ratingData) {
                     : new Date(ratingData.watchDate).toLocaleDateString('it-IT');
                 ratingDate.textContent = formattedDate;
             } else {
-                ratingDate.textContent = 'Data non disponibile';
+                ratingDate.textContent = translated('viewRating.dateMissing', 'Data non disponibile');
             }
         }
 
@@ -1697,7 +1698,7 @@ displayRatingModal(movie, ratingData) {
                 ratingLocationContainer.style.display = 'flex';
             } else {
                 if (ratingLocation) {
-                    ratingLocation.textContent = 'Non specificato';
+                    ratingLocation.textContent = translated('viewRating.locationMissing', 'Non specificato');
                     ratingLocation.style.opacity = '0.6';
                 }
                 ratingLocationContainer.style.display = 'flex';
@@ -1713,7 +1714,7 @@ displayRatingModal(movie, ratingData) {
                 ratingCommentContainer.style.display = 'block';
             } else {
                 if (ratingComment) {
-                    ratingComment.textContent = 'Nessun commento aggiunto';
+                    ratingComment.textContent = translated('viewRating.noComment', 'Nessun commento aggiunto');
                 }
                 ratingCommentContainer.style.display = 'block';
                 ratingComment.style.opacity = '0.6';

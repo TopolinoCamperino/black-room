@@ -23,7 +23,7 @@ html, body {
 
 body {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--text-1);
   background-color: var(--bg-1);
@@ -171,7 +171,7 @@ textarea:focus:not(:focus-visible) {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 14px 20px;
+  padding: var(--sp-4) var(--sp-4h);
   background: var(--bg-glass-strong);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-2);
@@ -186,7 +186,7 @@ textarea:focus:not(:focus-visible) {
 .notification.warning { border-left: 4px solid var(--amber); }
 .notification.error { border-left: 4px solid var(--danger); }
 .notification.info { border-left: 4px solid var(--info); }
-.notification i { font-size: 1.1rem; }
+.notification i { font-size: var(--fs-lg); }
 .notification.success i { color: var(--play); }
 .notification.warning i { color: var(--amber); }
 .notification.error i { color: var(--danger); }
@@ -218,7 +218,7 @@ textarea:focus:not(:focus-visible) {
   color: var(--text-3);
 }
 .empty-state i {
-  font-size: 3.4rem;
+  font-size: var(--fs-3xl);
   background: var(--gradient-accent);
   -webkit-background-clip: text;
   background-clip: text;

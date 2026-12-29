@@ -65,7 +65,7 @@ async function submitLogin(): Promise<void> {
         localStorage.setItem('movietracker_remember_me', String(rememberMe.value));
         await auth.signIn(email, fields.loginPassword, rememberMe.value);
     } catch (error) {
-        errors.loginPassword = authErrorMessage(error, 'Accesso non riuscito');
+        errors.loginPassword = authErrorMessage(error, t('auth.errors.loginFailed', 'Accesso non riuscito'));
     } finally {
         loading.value = false;
     }
@@ -91,7 +91,7 @@ async function submitRegistration(): Promise<void> {
         confirmationEmail.value = email;
         switchToForm('login');
     } catch (error) {
-        errors[isNicknameTakenError(error) ? 'registerName' : 'registerEmail'] = authErrorMessage(error, 'Registrazione non riuscita');
+        errors[isNicknameTakenError(error) ? 'registerName' : 'registerEmail'] = authErrorMessage(error, t('auth.errors.registerFailed', 'Registrazione non riuscita'));
     } finally {
         loading.value = false;
     }
@@ -107,10 +107,10 @@ async function submitResetRequest(): Promise<void> {
     loading.value = true;
     try {
         await auth.resetPasswordForEmail(email);
-        notify('Se l’email esiste, riceverai un link per reimpostare la password.', 'success');
+        notify(t('auth.resetLinkSent', 'Se l’email esiste, riceverai un link per reimpostare la password'), 'success');
         switchToForm('login');
     } catch (error) {
-        errors.resetEmail = authErrorMessage(error, 'Invio non riuscito');
+        errors.resetEmail = authErrorMessage(error, t('auth.errors.sendFailed', 'Invio non riuscito'));
     } finally {
         loading.value = false;
     }
@@ -119,14 +119,14 @@ async function submitResetRequest(): Promise<void> {
 async function submitNewPassword(): Promise<void> {
     clearErrors();
     if (fields.newPassword.length < 6) {
-        errors.newPassword = 'La password deve contenere almeno 6 caratteri';
+        errors.newPassword = t('auth.errors.passwordTooShort', 'La password deve essere di almeno 6 caratteri');
     }
     if (fields.newPassword !== fields.confirmNewPassword) {
-        errors.confirmNewPassword = 'Le password non corrispondono';
+        errors.confirmNewPassword = t('auth.errors.passwordsNotMatch', 'Le password non corrispondono');
     }
     if (Object.keys(errors).length > 0) return;
     if (!resetTokens.value?.access_token) {
-        errors.newPassword = 'Token di reset non disponibile';
+        errors.newPassword = t('auth.errors.resetToken', 'Token di reset non disponibile');
         return;
     }
 
@@ -136,10 +136,10 @@ async function submitNewPassword(): Promise<void> {
         resetTokens.value = null;
         fields.newPassword = '';
         fields.confirmNewPassword = '';
-        notify('Password aggiornata con successo', 'success');
+        notify(t('auth.passwordUpdated', 'Password aggiornata'), 'success');
         switchToForm('login');
     } catch (error) {
-        errors.newPassword = authErrorMessage(error, 'Aggiornamento non riuscito');
+        errors.newPassword = authErrorMessage(error, t('auth.errors.updateFailed', 'Aggiornamento non riuscito'));
     } finally {
         loading.value = false;
     }
@@ -147,7 +147,7 @@ async function submitNewPassword(): Promise<void> {
 
 function handleResetPassword(payload: PasswordResetPayload): void {
     if (!payload.access_token || payload.type !== 'recovery') {
-        notify('Link di reset password non valido', 'error');
+        notify(t('auth.errors.resetLink', 'Link per reimpostare la password non valido'), 'error');
         return;
     }
     resetTokens.value = payload;
@@ -255,10 +255,10 @@ defineExpose({ show, reset, handleResetPassword });
         </div>
 
         <form id="auth-new-password-form" class="auth-gate-form" :class="{ active: currentForm === 'new-password' }" @submit.prevent="submitNewPassword">
-            <div class="form-group"><label for="new-password">Nuova Password</label><input id="new-password" v-model="fields.newPassword" type="password" class="form-input" minlength="6" required><span id="new-password-error" class="form-error">{{ errors.newPassword }}</span></div>
-            <div class="form-group"><label for="confirm-new-password">Conferma Nuova Password</label><input id="confirm-new-password" v-model="fields.confirmNewPassword" type="password" class="form-input" minlength="6" required><span id="confirm-new-password-error" class="form-error">{{ errors.confirmNewPassword }}</span></div>
-            <button id="auth-new-password-submit" type="submit" class="btn-primary auth-submit-btn" :disabled="loading"><i class="fas fa-key"></i> Aggiorna Password</button>
-            <div class="auth-links"><a id="auth-cancel-reset" href="#" @click.prevent="switchToForm('login')">Torna al Login</a></div>
+            <div class="form-group"><label for="new-password">{{ t('auth.newPassword', 'Nuova password') }}</label><input id="new-password" v-model="fields.newPassword" type="password" class="form-input" minlength="6" required><span id="new-password-error" class="form-error">{{ errors.newPassword }}</span></div>
+            <div class="form-group"><label for="confirm-new-password">{{ t('auth.confirmNewPassword', 'Conferma nuova password') }}</label><input id="confirm-new-password" v-model="fields.confirmNewPassword" type="password" class="form-input" minlength="6" required><span id="confirm-new-password-error" class="form-error">{{ errors.confirmNewPassword }}</span></div>
+            <button id="auth-new-password-submit" type="submit" class="btn-primary auth-submit-btn" :disabled="loading"><i class="fas fa-key"></i> {{ t('auth.updatePassword', 'Aggiorna password') }}</button>
+            <div class="auth-links"><a id="auth-cancel-reset" href="#" @click.prevent="switchToForm('login')">{{ t('auth.backToLogin', 'Torna al Login') }}</a></div>
         </form>
     </div>
 

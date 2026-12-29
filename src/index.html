@@ -44,14 +44,14 @@
                         </button>
                         <button type="button" class="home-tab" data-tab="top-directors">
                             <i class="fas fa-video"></i>
-                            <span data-i18n="home.tabs.topDirectors">Top Directors</span>
+                            <span data-i18n="home.tabs.topDirectors">Registi</span>
                         </button>
                     </div>
 
                     <!-- Recent Movies Tab -->
                     <section id="recent-tab" class="home-tab-content active">
                         <div class="section-header">
-                            <h2>Ultime Uscite (3 mesi)</h2>
+                            <h2 data-i18n="home.sections.recent.title">Ultime Uscite (3 mesi)</h2>
                             <div id="movies-sort-host" class="home-filter"></div>
                         </div>
                         <div class="movie-grid" id="recent-movies"></div>
@@ -70,7 +70,7 @@
                     <!-- Top Directors Tab -->
                     <section id="top-directors-tab" class="home-tab-content">
                         <div class="section-header">
-                            <h2>Directors Collection</h2>
+                            <h2 data-i18n="home.sections.topDirectors.title">Grandi registi</h2>
                         </div>
 
                         <!-- Directors Filters -->
@@ -79,9 +79,9 @@
                             <div id="directors-era-host" class="home-filter"></div>
 
                             <div class="filter-actions">
-                            <button id="directors-reset-filters" type="button" class="reset-filters-btn" title="Reset filtri">
+                            <button id="directors-reset-filters" type="button" class="reset-filters-btn" data-i18n-title="home.sections.topDirectors.filters.reset" title="Azzera filtri">
                                     <i class="fas fa-undo"></i>
-                                    <span data-i18n="home.sections.topDirectors.filters.reset">Reset</span>
+                                    <span data-i18n="home.sections.topDirectors.filters.reset">Azzera filtri</span>
                                 </button>
                             </div>
                         </div>
@@ -122,7 +122,7 @@
                     <section id="friend-lists-modal" class="friend-lists-page-view" hidden aria-hidden="true"
                         aria-labelledby="friend-lists-modal-title">
                         <header class="friend-lists-page-header">
-                            <nav class="friend-lists-page-nav" aria-label="Navigazione liste amico">
+                            <nav class="friend-lists-page-nav" data-i18n-label="a11y.friendListsNavigation" aria-label="Navigazione liste amico">
                                 <button id="friend-lists-back" class="friend-lists-back-button" type="button">
                                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
                                     <span data-i18n="pages.friendlist.backToFriends">Torna agli amici</span>
@@ -139,7 +139,7 @@
                         </header>
 
                         <div class="friend-lists-page-body">
-                            <div class="friend-lists-tabs" role="tablist" aria-label="Liste dell'amico">
+                            <div class="friend-lists-tabs" role="tablist" data-i18n-label="a11y.friendLists" aria-label="Liste dell'amico">
                                 <button class="friend-tab active" type="button" role="tab" aria-selected="true"
                                     aria-controls="friend-watchlist-tab" data-tab="watchlist">
                                     <span data-i18n="friends.lists.watchlist">Da vedere</span>
@@ -183,7 +183,7 @@
 
     <!-- Loading Spinner -->
     <div id="loading" class="loading" role="status" aria-live="polite"
-        aria-label="Caricamento" aria-hidden="true">
+        data-i18n-label="a11y.loading" aria-label="Caricamento" aria-hidden="true">
         <div class="spinner" aria-hidden="true"></div>
     </div>
 
@@ -286,18 +286,18 @@
                                             <i class="fas fa-calendar-alt date-icon" aria-hidden="true"></i>
                                         </button>
                                         <div class="watch-date-calendar" id="watch-date-calendar" role="dialog"
-                                            aria-modal="false" aria-label="Calendario data di visione" hidden>
+                                            aria-modal="false" data-i18n-label="a11y.calendar" aria-label="Calendario data di visione" hidden>
                                             <div class="watch-date-calendar-header">
                                                 <button type="button" class="calendar-nav-btn" data-calendar-nav="previous"
-                                                    aria-label="Mese precedente"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                                                    data-i18n-label="a11y.previousMonth" aria-label="Mese precedente"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
                                                 <strong class="calendar-month-label"></strong>
                                                 <button type="button" class="calendar-nav-btn" data-calendar-nav="next"
-                                                    aria-label="Mese successivo"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                                                    data-i18n-label="a11y.nextMonth" aria-label="Mese successivo"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
                                             </div>
                                             <div class="calendar-weekdays" aria-hidden="true"></div>
                                             <div class="calendar-days"></div>
                                             <div class="watch-date-calendar-footer">
-                                                <button type="button" class="calendar-today-btn" data-calendar-today>Oggi</button>
+                                                <button type="button" class="calendar-today-btn" data-calendar-today data-i18n="a11y.today">Oggi</button>
                                             </div>
                                         </div>
                                     </div>
@@ -309,7 +309,7 @@
                                     <div class="watched-input-wrapper location-input-wrapper">
                                         <i class="fas fa-location-dot field-icon" aria-hidden="true"></i>
                                         <input class="form-input watched-field-input" type="text" id="watch-location"
-                                            data-i18n="watchedForm.locationPlaceholder"
+                                            data-i18n-placeholder="watchedForm.locationPlaceholder"
                                             placeholder="E.g. Cinema Odeon, Home, Netflix...">
                                     </div>
                                 </div>
@@ -318,7 +318,7 @@
                             <!-- Commento -->
                             <div class="form-group comment-group">
                                 <label for="movie-comment" data-i18n="watchedForm.comment">Personal comment</label>
-                                <textarea id="movie-comment" rows="4" data-i18n="watchedForm.commentPlaceholder"
+                                <textarea id="movie-comment" rows="4" data-i18n-placeholder="watchedForm.commentPlaceholder"
                                     placeholder="Write your thoughts about the movie..."></textarea>
                             </div>
                         </div>
@@ -346,23 +346,23 @@
             aria-labelledby="cineclub-conflict-heading">
             <h4 id="cineclub-conflict-heading" class="cineclub-conflict-title">
                 <i class="fas fa-calendar-alt"></i>
-                Data di visione diversa
+                <span data-i18n="dateConflict.title">Data di visione diversa</span>
             </h4>
             <div class="cineclub-conflict-dates">
                 <div class="conflict-date-row">
-                    <span class="conflict-label">Data registrata:</span>
+                    <span class="conflict-label" data-i18n="dateConflict.existing">Data registrata:</span>
                     <span class="conflict-date" id="conflict-existing-date">—</span>
                 </div>
                 <div class="conflict-date-row">
-                    <span class="conflict-label">Data inserita:</span>
+                    <span class="conflict-label" data-i18n="dateConflict.entered">Data inserita:</span>
                     <span class="conflict-date" id="conflict-new-date">—</span>
                 </div>
             </div>
             <div class="cineclub-conflict-actions">
-                <button class="btn-conflict-keep" id="conflict-keep-existing" type="button">
+                <button class="btn-conflict-keep" id="conflict-keep-existing" type="button" data-i18n="dateConflict.keep">
                     Usa data esistente
                 </button>
-                <button class="btn-conflict-overwrite" id="conflict-use-new" type="button">
+                <button class="btn-conflict-overwrite" id="conflict-use-new" type="button" data-i18n="dateConflict.overwrite">
                     Sovrascrivi con nuova data
                 </button>
             </div>
@@ -378,7 +378,7 @@
                     <h2 id="random-movie-heading" data-i18n="buttons.randomMovie">Film casuale</h2>
                     <p id="random-movie-source" data-i18n="randomMovie.watchlistSource">Dalla tua lista Da Vedere</p>
                 </div>
-                <button class="random-close-btn" type="button" aria-label="Chiudi" title="Chiudi">
+                <button class="random-close-btn" type="button" data-i18n-label="modal.close" aria-label="Chiudi" data-i18n-title="modal.close" title="Chiudi">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </header>
@@ -429,7 +429,7 @@
                     <i class="fas fa-video"></i>
                     <span id="director-modal-name"></span>
                 </h3>
-                <button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi">
+                <button class="modal-close" type="button" data-i18n-label="modal.close" aria-label="Chiudi" data-i18n-title="modal.close" title="Chiudi">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
@@ -440,25 +440,25 @@
                         <img id="director-modal-photo" src="" alt="">
                     </div>
                     <div class="director-details">
-                        <h4>Informazioni</h4>
+                        <h4 data-i18n="person.info">Informazioni</h4>
                         <div class="director-detail-item">
-                            <strong>Film diretti:</strong> <span id="director-modal-movies-count">0</span>
+                            <strong data-i18n="person.directedCount">Film diretti:</strong> <span id="director-modal-movies-count">0</span>
                         </div>
                         <div id="director-modal-birthday" class="director-detail-item" style="display: none;">
-                            <strong>Data di nascita:</strong> <span></span>
+                            <strong data-i18n="person.birthDate">Data di nascita:</strong> <span></span>
                         </div>
                         <div id="director-modal-place" class="director-detail-item" style="display: none;">
-                            <strong>Luogo di nascita:</strong> <span></span>
+                            <strong data-i18n="person.birthPlace">Luogo di nascita:</strong> <span></span>
                         </div>
                         <div id="director-modal-bio" class="director-biography" style="display: none;">
-                            <strong>Biografia:</strong>
+                            <strong data-i18n="person.biography">Biografia:</strong>
                             <p></p>
                         </div>
                     </div>
                 </div>
 
                 <div class="director-filmography-section">
-                    <h4>Filmografia (<span id="director-modal-filmography-count">0</span> film)</h4>
+                    <h4><span data-i18n="person.filmography">Filmografia</span> (<span id="director-modal-filmography-count">0</span> <span data-i18n="person.moviesUnit">film</span>)</h4>
                     <div class="movie-grid person-movies director-movies-grid" id="director-modal-movies-grid">
                     </div>
                 </div>
@@ -476,7 +476,7 @@
                     <i class="fas fa-star"></i>
                     La tua valutazione
                 </h3>
-                <button class="modal-close" type="button" aria-label="Chiudi"
+                <button class="modal-close" type="button" data-i18n-label="modal.close" aria-label="Chiudi"
                     title="Chiudi" data-i18n-title="viewRating.close">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
@@ -514,19 +514,19 @@
                 <div class="rating-row-2">
                     <div class="metadata-section">
                         <div class="metadata-item">
-                            <i class="fas fa-calendar"></i>
+                            <i class="fas fa-calendar-alt"></i>
                             <span data-i18n="viewRating.watchDate">Data di visione:</span>
                             <strong id="view-rating-date"></strong>
                         </div>
                         <div class="metadata-item" id="view-rating-location-container">
-                            <i class="fas fa-map-marker-alt"></i>
+                            <i class="fas fa-location-dot"></i>
                             <span data-i18n="viewRating.watchLocation">Luogo:</span>
                             <strong id="view-rating-location"></strong>
                         </div>
                     </div>
 
                     <div class="comment-section" id="view-rating-comment-container">
-                        <h4 data-i18n="viewRating.comment">💭 Il tuo commento</h4>
+                        <h4 data-i18n="viewRating.comment">Il tuo commento</h4>
                         <div class="comment-text" id="view-rating-comment"></div>
                     </div>
                 </div>
@@ -548,10 +548,10 @@
             aria-labelledby="bug-report-heading">
             <div class="bug-report-header">
                 <h3 id="bug-report-heading">
-                    <i>🐛</i>
-                    Segnala Bug o Feedback
+                    <i class="fas fa-bug" aria-hidden="true"></i>
+                    <span data-i18n="feedback.title">Segnala bug o feedback</span>
                 </h3>
-                <button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi">
+                <button class="modal-close" type="button" data-i18n-label="modal.close" aria-label="Chiudi" data-i18n-title="modal.close" title="Chiudi">
                     <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
@@ -559,25 +559,25 @@
             <div class="bug-report-body">
                 <form id="bug-report-form" class="bug-report-form">
                     <div class="form-group">
-                        <label for="report-type">Tipo di segnalazione</label>
+                        <label for="report-type" data-i18n="feedback.type">Tipo di segnalazione</label>
                         <select id="report-type" class="form-select">
-                            <option value="bug">🐛 Bug / Errore</option>
-                            <option value="feature">💡 Idea / Suggerimento</option>
-                            <option value="feedback">💬 Feedback / Opinione</option>
+                            <option value="bug" data-i18n="feedback.bug">Errore</option>
+                            <option value="feature" data-i18n="feedback.idea">Suggerimento</option>
+                            <option value="feedback" data-i18n="feedback.opinion">Opinione</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="report-message">Descrizione</label>
-                        <textarea id="report-message" rows="6"
+                        <label for="report-message" data-i18n="feedback.message">Descrizione</label>
+                        <textarea id="report-message" rows="6" data-i18n-placeholder="feedback.placeholder"
                             placeholder="Descrivi il problema, l'idea o il feedback in dettaglio..."></textarea>
                     </div>
 
                     <label class="feedback-privacy-consent" for="report-include-identity">
                         <input id="report-include-identity" type="checkbox">
-                        <span>Includi il mio nome e la mia email per permettere una risposta.</span>
+                        <span data-i18n="feedback.identity">Includi il mio nome e la mia email per permettere una risposta.</span>
                     </label>
-                    <p class="feedback-privacy-note">Se non selezioni questa opzione, la segnalazione viene inviata in forma anonima.</p>
+                    <p class="feedback-privacy-note" data-i18n="feedback.privacy">Se non selezioni questa opzione, la segnalazione viene inviata in forma anonima.</p>
 
                 </form>
             </div>
@@ -585,11 +585,11 @@
             <div class="bug-report-actions">
                 <button class="btn-secondary" id="bug-report-cancel" type="button">
                     <i class="fas fa-times"></i>
-                    Annulla
+                    <span data-i18n="buttons.cancel">Annulla</span>
                 </button>
                 <button class="btn-primary" id="bug-report-send" type="button">
                     <i class="fas fa-paper-plane"></i>
-                    Invia Segnalazione
+                    <span data-i18n="feedback.send">Invia segnalazione</span>
                 </button>
             </div>
         </div>

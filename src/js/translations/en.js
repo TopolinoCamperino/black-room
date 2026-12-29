@@ -371,10 +371,12 @@ export default {
     },
 
     viewRating: {
+        dateMissing: "Date not available",
+        locationMissing: "Not specified",
         title: 'Your Rating',
         watchDate: 'Watch date:',
         watchLocation: 'Location:',
-        comment: '💭 Your comment',
+        comment: 'Your comment',
         close: 'Close',
         edit: 'Edit rating',
         noComment: 'No comment added'
@@ -444,6 +446,16 @@ export default {
     },
 
     person: {
+        info: "Information",
+        directedCount: "Directed movies:",
+        birthDate: "Date of birth:",
+        birthPlace: "Place of birth:",
+        biography: "Biography:",
+        moviesUnit: "movies",
+        directorConfirm: "For “{{query}}” I found {{name}}. Is this the right director?",
+        directorConfirmTitle: "Confirm director",
+        directorNotFound: "“{{name}}” not found. Try the search at the top.",
+        directorError: "Could not load the filmography of “{{name}}”. Try again.",
         filmography: 'Filmography',
         filmographyCount: 'Filmography ({{count}} works)',
         contentCount: '{{count}} works',
@@ -491,6 +503,11 @@ export default {
     },
 
     notifications: {
+        watchedSaved: "“{{title}}” added to watched movies",
+        invalidRating: "The rating is not valid",
+        watchedSaveError: "Could not save the movie data: {{error}}",
+        ratingMissing: "No rating found for this movie",
+        ratingLoadError: "Could not load the rating",
         watchedMilestone: "Milestone reached: {{count}} movies watched!",
         title: "Notifications",
         unreadCount: "{{count}} unread",
@@ -600,6 +617,14 @@ export default {
     },
 
     auth: {
+        newPassword: "New password",
+        confirmNewPassword: "Confirm new password",
+        updatePassword: "Update password",
+        registrationDone: "Registration complete: check your email",
+        resetLinkSent: "If the email exists, you will receive a password reset link",
+        passwordUpdated: "Password updated",
+        profile: "Profile",
+        signOut: "Sign out",
         emailConfirmationSent: "Confirmation email sent",
         emailConfirmationBody: "We sent a verification link to:",
         emailConfirmationNextStep: "Open it to confirm your address, then return here to sign in.",
@@ -613,6 +638,7 @@ export default {
         forgotPassword: 'Forgot password?',
         resetPassword: 'Reset Password',
         sendResetEmail: 'Send Reset Email',
+        rememberMe: 'Remember me',
         backToLogin: 'Back to Login',
         alreadyHaveAccount: 'Already have an account?',
         dontHaveAccount: "Don't have an account?",
@@ -625,6 +651,17 @@ export default {
         authenticationRequired: 'Sign in to save movies to your lists',
         checkYourEmail: 'Check your email',
         errors: {
+            credentials: "Incorrect email or password",
+            emailRegistered: "Email already registered",
+            rateLimit: "Too many requests. Wait a minute and try again",
+            resetToken: "Reset token unavailable",
+            resetLink: "Invalid password reset link",
+            loginFailed: "Sign in failed",
+            registerFailed: "Registration failed",
+            sendFailed: "Could not send the email",
+            updateFailed: "Update failed",
+            operationFailed: "Operation failed",
+            logoutFailed: "Sign out failed",
             invalidEmail: 'Invalid email',
             passwordTooShort: 'Password must be at least 6 characters',
             passwordsNotMatch: 'Passwords do not match',
@@ -734,7 +771,86 @@ export default {
         }
     },
 
+    feedback: {
+        title: "Report a bug or feedback",
+        type: "Report type",
+        bug: "Bug",
+        idea: "Suggestion",
+        opinion: "Feedback",
+        message: "Description",
+        placeholder: "Describe the problem, idea or feedback in detail...",
+        identity: "Include my name and email so you can reply.",
+        privacy: "If you leave this unchecked, the report is sent anonymously.",
+        send: "Send report",
+        sending: "Sending…",
+        empty: "Write a description",
+        sent: "Report sent. Thank you!",
+        mailFallback: "Finish sending from your email app",
+        error: "Could not send. Try again later."
+    },
+
+    dateConflict: {
+        title: "Different watch date",
+        existing: "Saved date:",
+        entered: "Entered date:",
+        keep: "Keep saved date",
+        overwrite: "Replace with new date"
+    },
+
+    a11y: {
+        loading: "Loading",
+        calendar: "Watch date calendar",
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+        today: "Today",
+        friendListsNavigation: "Friend lists navigation",
+        friendLists: "Friend’s lists"
+    },
+
     profile: {
+        performance: {
+            title: "Performance",
+            mode: "Graphics mode",
+            desc: "Auto adapts effects to your hardware; Lite reduces animations and GPU usage.",
+            auto: "Auto",
+            full: "Full",
+            lite: "Lite",
+            active: "Active mode: {{mode}}",
+            liteOn: "Lite mode enabled",
+            fullOn: "Full mode enabled"
+        },
+        loadError: "Could not load the profile",
+        joinedUnknown: "Member since: --",
+        messages: {
+            nameEmpty: "The username cannot be empty",
+            nameSaved: "Username updated",
+            nameError: "Could not update the username",
+            privacySaved: "Privacy settings updated",
+            privacyError: "Could not update privacy settings",
+            avatarType: "Choose an image file",
+            avatarSize: "The image cannot exceed 5 MB",
+            avatarSaved: "Avatar updated",
+            avatarError: "Could not update the avatar",
+            emailSame: "The new email matches the current one",
+            emailSent: "Check your new inbox to confirm the change",
+            emailError: "Email change failed",
+            passwordSaved: "Password updated",
+            passwordError: "Password change failed",
+            exportDone: "{{format}} export completed",
+            exportError: "Export failed",
+            deleted: "Account permanently deleted",
+            deleteError: "Deletion failed",
+            deleteMismatch: "Type {{word}} to confirm"
+        },
+        dialogs: {
+            currentEmail: "Current email",
+            newEmail: "New email",
+            updateEmail: "Update email",
+            deleteWarning: "This action cannot be undone and will permanently delete all your data.",
+            deleteWord: "DELETE",
+            deletePrompt: "Type “{{word}}” to confirm",
+            deleteSubmit: "Delete permanently"
+        },
         covers: {
             change: 'Change cover',
             save: 'Save cover',

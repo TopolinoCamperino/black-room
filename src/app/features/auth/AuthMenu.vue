@@ -103,7 +103,7 @@ async function logout(): Promise<void> {
         await auth.logout();
     } catch (error) {
         console.error('Logout failed:', error);
-        notify('Errore durante la disconnessione', 'error');
+        notify(t('auth.errors.logoutFailed', 'Errore durante la disconnessione'), 'error');
     } finally {
         loading.value = false;
     }

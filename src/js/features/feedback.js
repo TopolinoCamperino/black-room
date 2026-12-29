@@ -101,7 +101,7 @@ validateBugReportForm() {
 
 async sendBugReport() {
         if (!this.validateBugReportForm()) {
-            this.showNotification('Per favore compila la descrizione');
+            this.showNotification(window.i18n.t('feedback.empty'));
             return;
         }
 
@@ -112,7 +112,8 @@ async sendBugReport() {
 
         const sendBtn = document.getElementById('bug-report-send');
         sendBtn.disabled = true;
-        sendBtn.textContent = 'Invio...';
+        const sendLabel = sendBtn.querySelector('span');
+        sendLabel.textContent = window.i18n.t('feedback.sending');
 
         try {
             // Prepare template parameters
@@ -134,7 +135,7 @@ async sendBugReport() {
 
             // Show success message
             this.hideBugReportModal();
-            this.showNotification('Segnalazione inviata con successo! Grazie per il feedback 🙏');
+            this.showNotification(window.i18n.t('feedback.sent'));
 
         } catch (error) {
             console.error('Error sending bug report:', error);
@@ -146,14 +147,14 @@ async sendBugReport() {
                 const body = `Tipo: ${type}\n\nDescrizione:\n${message}\n\n${userInfo.email ? `Email contatto: ${userInfo.email}\n\n` : ''}--- Inviato da WatchTracker ---`;
                 const mailtoLink = `mailto:${encodedEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
                 window.location.href = mailtoLink;
-                this.showNotification('Email client aperto come fallback');
+                this.showNotification(window.i18n.t('feedback.mailFallback'));
             } catch (fallbackError) {
                 console.error('Fallback failed:', fallbackError);
-                this.showNotification('Errore nell\'invio. Riprova più tardi.');
+                this.showNotification(window.i18n.t('feedback.error'));
             }
         } finally {
             sendBtn.disabled = false;
-            sendBtn.textContent = 'Invia Segnalazione';
+            sendLabel.textContent = window.i18n.t('feedback.send');
         }
     },
 

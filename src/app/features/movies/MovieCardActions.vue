@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
     color: var(--button-text, var(--text-1));
     box-shadow: none;
     backdrop-filter: none;
-    font-size: 13px;
+    font-size: var(--fs-sm);
 }
 :is(#app, .person-movies) .movie-action-dial .action-btn::before {
     content: '';
@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
     isolation: isolate;
     pointer-events: auto;
     color: var(--amber);
-    font-size: 16px;
+    font-size: var(--fs-md);
 }
 :is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger i {
     text-shadow: 0 1px 3px var(--bg-1);

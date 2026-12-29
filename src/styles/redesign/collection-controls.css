@@ -29,7 +29,7 @@
 .personal-movie-list-page .collection-page-header--compact {
     flex-direction: row;
     align-items: flex-start;
-    gap: 12px 24px;
+    gap: var(--sp-3) var(--sp-5);
 }
 .personal-movie-list-page .collection-page-header--compact .collection-toolbar {
     --collection-control-size: 44px;
@@ -76,7 +76,7 @@
     }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
     /* Titolo, poi tutti i comandi su una riga; la ricerca aperta prende la riga sopra. */
     .personal-movie-list-page .collection-page-header--compact { flex-direction: column; align-items: stretch; }
     .personal-movie-list-page .collection-page-header--compact .collection-toolbar { width: 100%; justify-content: flex-start; }

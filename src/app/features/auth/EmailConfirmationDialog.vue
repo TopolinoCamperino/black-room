@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
     display: grid;
     place-items: center;
     overflow-y: auto;
-    padding: 24px;
+    padding: var(--sp-5);
     background: rgb(2 10 13 / .84);
 }
 
@@ -73,16 +73,16 @@ onBeforeUnmount(() => {
     place-items: center;
     width: 52px;
     height: 52px;
-    margin: 0 auto 18px;
+    margin: 0 auto var(--sp-4);
     border: 1px solid rgba(var(--sand-rgb), .38);
     border-radius: 50%;
     color: var(--sand);
     background: rgba(var(--sand-rgb), .1);
-    font-size: 20px;
+    font-size: var(--fs-lg);
 }
 
 .email-confirmation-dialog h2 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--sp-3);
     color: var(--text-1);
     font: 600 clamp(1.45rem, 5vw, 1.8rem)/1.2 var(--font-display);
     text-wrap: balance;
@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
 }
 
 .email-confirmation-dialog .email-confirmation-address {
-    margin: 6px 0 14px;
+    margin: var(--sp-2) 0 var(--sp-4);
     color: var(--sand-soft);
     font-weight: 800;
 }
@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
 .email-confirmation-close {
     min-width: 136px;
     min-height: 44px;
-    margin-top: 24px;
+    margin-top: var(--sp-5);
 }
 
 .email-confirmation-dialog :focus-visible {
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 480px) {
-    .email-confirmation-overlay { padding: 16px; }
+    .email-confirmation-overlay { padding: var(--sp-4); }
     .email-confirmation-dialog { border-radius: var(--r-lg); }
 }
 </style>

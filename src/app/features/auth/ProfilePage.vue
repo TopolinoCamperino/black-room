@@ -49,11 +49,17 @@ const languageVersion = ref(0);
 let request = 0;
 let originalNickname = '';
 
-function t(key: string, fallback: string): string {
+function t(key: string, fallback: string, params?: Record<string, unknown>): string {
     void languageVersion.value;
-    return translate(key, fallback);
+    return translate(key, fallback, params);
 }
 
+const deleteWord = computed(() => t('profile.dialogs.deleteWord', 'ELIMINA'));
+const activeModeText = computed(() => t('profile.performance.active', 'Modalità attiva: {{mode}}', {
+    mode: effectivePerformanceMode.value === 'lite'
+        ? t('profile.performance.lite', 'Lite')
+        : t('profile.performance.full', 'Completa')
+}));
 const joinedText = computed(() => {
     if (!joinedAt.value) return t('profile.joinedUnknown', 'Membro dal: --');
     const date = new Date(joinedAt.value);
@@ -140,7 +146,7 @@ async function saveNickname(): Promise<void> {
     const nextName = nicknameElement.value?.textContent?.trim().slice(0, 50) ?? '';
     if (!nextName) {
         if (nicknameElement.value) nicknameElement.value.textContent = originalNickname;
-        notify('Il nome utente non può essere vuoto', 'error');
+        notify(t('profile.messages.nameEmpty', 'Il nome utente non può essere vuoto'), 'error');
         return;
     }
     if (nextName === displayName.value) return;
@@ -151,12 +157,12 @@ async function saveNickname(): Promise<void> {
         await auth.updateUserMetadata({ display_name: nextName });
         displayName.value = nextName;
         props.onProfileChanged();
-        notify('Nome utente aggiornato', 'success');
+        notify(t('profile.messages.nameSaved', 'Nome utente aggiornato'), 'success');
     } catch (cause) {
         console.error('Nickname update failed:', cause);
         if (nicknameElement.value) nicknameElement.value.textContent = displayName.value;
         notify(isNicknameTakenError(cause) ? t('auth.errors.displayNameTaken', 'Questo nickname è già in uso')
-            : 'Errore durante l’aggiornamento del nome', 'error');
+            : t('profile.messages.nameError', 'Errore durante l’aggiornamento del nome'), 'error');
     } finally {
         saving.value = false;
     }
@@ -198,12 +204,12 @@ async function savePrivacy(previousPublic: boolean, previousDetails: boolean): P
                 show_movie_details: showMovieDetails.value
             }
         });
-        notify('Impostazioni privacy aggiornate', 'success');
+        notify(t('profile.messages.privacySaved', 'Impostazioni privacy aggiornate'), 'success');
     } catch (cause) {
         console.error('Privacy update failed:', cause);
         publicLists.value = previousPublic;
         showMovieDetails.value = previousDetails;
-        notify('Errore durante l’aggiornamento della privacy', 'error');
+        notify(t('profile.messages.privacyError', 'Errore durante l’aggiornamento della privacy'), 'error');
     } finally {
         saving.value = false;
     }
@@ -238,11 +244,11 @@ async function uploadAvatar(event: Event): Promise<void> {
     input.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-        notify('Seleziona un file immagine', 'error');
+        notify(t('profile.messages.avatarType', 'Seleziona un file immagine'), 'error');
         return;
     }
     if (file.size > 5 * 1024 * 1024) {
-        notify('L’immagine non può superare 5 MB', 'error');
+        notify(t('profile.messages.avatarSize', 'L’immagine non può superare 5 MB'), 'error');
         return;
     }
 
@@ -252,10 +258,10 @@ async function uploadAvatar(event: Event): Promise<void> {
         await profiles.updateAvatar(data);
         avatar.value = data;
         props.onProfileChanged();
-        notify('Avatar aggiornato', 'success');
+        notify(t('profile.messages.avatarSaved', 'Avatar aggiornato'), 'success');
     } catch (cause) {
         console.error('Avatar update failed:', cause);
-        notify('Errore durante l’aggiornamento dell’avatar', 'error');
+        notify(t('profile.messages.avatarError', 'Errore durante l’aggiornamento dell’avatar'), 'error');
     } finally {
         saving.value = false;
     }
@@ -291,20 +297,20 @@ async function changeEmail(): Promise<void> {
     operationError.value = '';
     const value = newEmail.value.trim();
     if (!isValidEmail(value)) {
-        operationError.value = 'Email non valida';
+        operationError.value = t('auth.errors.invalidEmail', 'Email non valida');
         return;
     }
     if (value === email.value) {
-        operationError.value = 'La nuova email coincide con quella attuale';
+        operationError.value = t('profile.messages.emailSame', 'La nuova email coincide con quella attuale');
         return;
     }
     saving.value = true;
     try {
         await auth.updateEmail(value);
         closeDialog();
-        notify('Controlla la nuova casella email per confermare il cambio', 'success');
+        notify(t('profile.messages.emailSent', 'Controlla la nuova casella email per confermare il cambio'), 'success');
     } catch (cause) {
-        operationError.value = authErrorMessage(cause, 'Cambio email non riuscito');
+        operationError.value = authErrorMessage(cause, t('profile.messages.emailError', 'Cambio email non riuscito'));
     } finally {
         saving.value = false;
     }
@@ -313,20 +319,20 @@ async function changeEmail(): Promise<void> {
 async function changePassword(): Promise<void> {
     operationError.value = '';
     if (newPassword.value.length < 6) {
-        operationError.value = 'La password deve contenere almeno 6 caratteri';
+        operationError.value = t('auth.errors.passwordTooShort', 'La password deve essere di almeno 6 caratteri');
         return;
     }
     if (newPassword.value !== confirmPassword.value) {
-        operationError.value = 'Le password non corrispondono';
+        operationError.value = t('auth.errors.passwordsNotMatch', 'Le password non corrispondono');
         return;
     }
     saving.value = true;
     try {
         await auth.updatePassword(newPassword.value);
         closeDialog();
-        notify('Password aggiornata', 'success');
+        notify(t('profile.messages.passwordSaved', 'Password aggiornata'), 'success');
     } catch (cause) {
-        operationError.value = authErrorMessage(cause, 'Cambio password non riuscito');
+        operationError.value = authErrorMessage(cause, t('profile.messages.passwordError', 'Cambio password non riuscito'));
     } finally {
         saving.value = false;
     }
@@ -346,10 +352,10 @@ async function exportProfile(format: 'csv' | 'json'): Promise<void> {
         anchor.click();
         anchor.remove();
         URL.revokeObjectURL(url);
-        notify(`Esportazione ${format.toUpperCase()} completata`, 'success');
+        notify(t('profile.messages.exportDone', 'Esportazione {{format}} completata', { format: format.toUpperCase() }), 'success');
     } catch (cause) {
         console.error('Profile export failed:', cause);
-        notify('Errore durante l’esportazione', 'error');
+        notify(t('profile.messages.exportError', 'Errore durante l’esportazione'), 'error');
     } finally {
         saving.value = false;
     }
@@ -357,17 +363,17 @@ async function exportProfile(format: 'csv' | 'json'): Promise<void> {
 
 async function deleteAccount(): Promise<void> {
     operationError.value = '';
-    if (deleteConfirmation.value !== 'ELIMINA') {
-        operationError.value = 'Scrivi ELIMINA per confermare';
+    if (deleteConfirmation.value.trim() !== deleteWord.value) {
+        operationError.value = t('profile.messages.deleteMismatch', 'Scrivi {{word}} per confermare', { word: deleteWord.value });
         return;
     }
     saving.value = true;
     try {
         await auth.deleteAccount();
         closeDialog();
-        notify('Account eliminato definitivamente', 'success');
+        notify(t('profile.messages.deleted', 'Account eliminato definitivamente'), 'success');
     } catch (cause) {
-        operationError.value = authErrorMessage(cause, 'Eliminazione non riuscita');
+        operationError.value = authErrorMessage(cause, t('profile.messages.deleteError', 'Eliminazione non riuscita'));
     } finally {
         saving.value = false;
     }
@@ -387,8 +393,8 @@ function changePerformanceMode(): void {
     synchronizePerformancePreference();
     notify(
         effectivePerformanceMode.value === 'lite'
-            ? 'Modalità Lite attivata'
-            : 'Modalità completa attivata',
+            ? t('profile.performance.liteOn', 'Modalità Lite attivata')
+            : t('profile.performance.fullOn', 'Modalità completa attivata'),
         'success'
     );
 }
@@ -461,14 +467,14 @@ defineExpose({ load, reset });
                 <h3>{{ t('profile.performance.title', 'Prestazioni') }}</h3>
                 <div class="performance-settings">
                     <label class="account-item" for="performance-mode">
-                        <span class="account-info"><i class="fas fa-gauge-high"></i><span class="account-details"><span class="account-title">Modalità grafica</span><span class="account-desc">Auto adatta gli effetti all’hardware; Lite riduce animazioni e consumo della GPU.</span></span></span>
+                        <span class="account-info"><i class="fas fa-gauge-high"></i><span class="account-details"><span class="account-title">{{ t('profile.performance.mode', 'Modalità grafica') }}</span><span class="account-desc">{{ t('profile.performance.desc', 'Auto adatta gli effetti all’hardware; Lite riduce animazioni e consumo della GPU.') }}</span></span></span>
                         <select id="performance-mode" v-model="performanceMode" class="form-select performance-mode-select" @change="changePerformanceMode">
-                            <option value="auto">Auto</option>
-                            <option value="full">Completa</option>
-                            <option value="lite">Lite</option>
+                            <option value="auto">{{ t('profile.performance.auto', 'Auto') }}</option>
+                            <option value="full">{{ t('profile.performance.full', 'Completa') }}</option>
+                            <option value="lite">{{ t('profile.performance.lite', 'Lite') }}</option>
                         </select>
                     </label>
-                    <p class="performance-mode-status" aria-live="polite">Modalità attiva: {{ effectivePerformanceMode === 'lite' ? 'Lite' : 'Completa' }}</p>
+                    <p class="performance-mode-status" aria-live="polite">{{ activeModeText }}</p>
                 </div>
             </div>
 
@@ -477,14 +483,14 @@ defineExpose({ load, reset });
                 <div class="account-item"><div class="account-info"><i class="fas fa-envelope"></i><div class="account-details"><span class="account-title">{{ t('profile.account.changeEmail.title', 'Cambia Email') }}</span><span class="account-desc">{{ t('profile.account.changeEmail.desc', 'Aggiorna il tuo indirizzo email') }}</span></div></div><button id="change-email-btn" class="account-btn" type="button" @click="openDialog('email')"><i class="fas fa-edit"></i> {{ t('profile.account.edit', 'Modifica') }}</button></div>
                 <div class="account-item"><div class="account-info"><i class="fas fa-lock"></i><div class="account-details"><span class="account-title">{{ t('profile.account.changePassword.title', 'Cambia Password') }}</span><span class="account-desc">{{ t('profile.account.changePassword.desc', 'Aggiorna la tua password di accesso') }}</span></div></div><button id="change-password-btn" class="account-btn" type="button" @click="openDialog('password')"><i class="fas fa-key"></i> {{ t('profile.account.edit', 'Modifica') }}</button></div>
                 <div class="account-item"><div class="account-info"><i class="fas fa-download"></i><div class="account-details"><span class="account-title">{{ t('profile.account.export.title', 'Esporta Liste') }}</span><span class="account-desc">{{ t('profile.account.export.desc', 'Scarica le tue liste in formato CSV o JSON') }}</span></div></div><div class="export-buttons"><button id="export-csv-btn" type="button" class="account-btn export-btn" :disabled="saving" @click="exportProfile('csv')"><i class="fas fa-file-csv"></i> CSV</button><button id="export-json-btn" type="button" class="account-btn export-btn" :disabled="saving" @click="exportProfile('json')"><i class="fas fa-file-code"></i> JSON</button></div></div>
-                <div class="account-item danger"><div class="account-info"><i class="fas fa-trash-alt"></i><div class="account-details"><span class="account-title">{{ t('profile.account.delete.title', 'Elimina Account') }}</span><span class="account-desc">{{ t('profile.account.delete.desc', 'Elimina definitivamente il tuo account e tutti i dati') }}</span></div></div><button id="delete-account-btn" class="account-btn danger-btn" type="button" @click="openDialog('delete')"><i class="fas fa-exclamation-triangle"></i> {{ t('profile.account.deleteBtn', 'Elimina') }}</button></div>
+                <div class="account-item danger"><div class="account-info"><i class="fas fa-trash"></i><div class="account-details"><span class="account-title">{{ t('profile.account.delete.title', 'Elimina Account') }}</span><span class="account-desc">{{ t('profile.account.delete.desc', 'Elimina definitivamente il tuo account e tutti i dati') }}</span></div></div><button id="delete-account-btn" class="account-btn danger-btn" type="button" @click="openDialog('delete')"><i class="fas fa-exclamation-triangle"></i> {{ t('profile.account.deleteBtn', 'Elimina') }}</button></div>
             </div></div>
         </template>
     </div>
 
-    <div v-if="activeDialog === 'email'" id="change-email-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="change-email-title"><div class="auth-header"><h2 id="change-email-title"><i class="fas fa-envelope" aria-hidden="true"></i> Cambia Email</h2><button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><form id="change-email-form" class="auth-form" @submit.prevent="changeEmail"><div class="form-group"><label for="current-email">Email attuale</label><input id="current-email" :value="email" class="form-input" readonly></div><div class="form-group"><label for="new-email">Nuova email</label><input id="new-email" v-model="newEmail" type="email" class="form-input" required aria-describedby="new-email-error" :aria-invalid="Boolean(operationError)"><span id="new-email-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-primary auth-submit-btn" :disabled="saving">Aggiorna Email</button></form></div></div>
-    <div v-if="activeDialog === 'password'" id="change-password-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title"><div class="auth-header"><h2 id="change-password-title"><i class="fas fa-lock" aria-hidden="true"></i> Cambia Password</h2><button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><form id="change-password-form" class="auth-form" @submit.prevent="changePassword"><div class="form-group"><label for="profile-new-password">Nuova password</label><input id="profile-new-password" v-model="newPassword" type="password" class="form-input" minlength="6" required></div><div class="form-group"><label for="profile-confirm-password">Conferma password</label><input id="profile-confirm-password" v-model="confirmPassword" type="password" class="form-input" minlength="6" required aria-describedby="profile-password-error" :aria-invalid="Boolean(operationError)"><span id="profile-password-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-primary auth-submit-btn" :disabled="saving">Aggiorna Password</button></form></div></div>
-    <div v-if="activeDialog === 'delete'" id="delete-account-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title"><div class="modal-header"><h3 id="delete-account-title"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Elimina Account</h3><button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><div class="modal-body"><p>Questa azione è irreversibile e cancellerà definitivamente tutti i tuoi dati.</p><form id="delete-account-form" @submit.prevent="deleteAccount"><div class="form-group"><label for="delete-confirm">Scrivi “ELIMINA” per confermare</label><input id="delete-confirm" v-model="deleteConfirmation" class="form-input" required aria-describedby="delete-account-error" :aria-invalid="Boolean(operationError)"><span id="delete-account-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-danger" :disabled="saving"><i class="fas fa-trash-alt"></i> Elimina definitivamente</button></form></div></div></div>
+    <div v-if="activeDialog === 'email'" id="change-email-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="change-email-title"><div class="auth-header"><h2 id="change-email-title"><i class="fas fa-envelope" aria-hidden="true"></i> {{ t('profile.account.changeEmail.title', 'Cambia Email') }}</h2><button class="modal-close" type="button" :aria-label="t('buttons.close', 'Chiudi')" :title="t('buttons.close', 'Chiudi')" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><form id="change-email-form" class="auth-form" @submit.prevent="changeEmail"><div class="form-group"><label for="current-email">{{ t('profile.dialogs.currentEmail', 'Email attuale') }}</label><input id="current-email" :value="email" class="form-input" readonly></div><div class="form-group"><label for="new-email">{{ t('profile.dialogs.newEmail', 'Nuova email') }}</label><input id="new-email" v-model="newEmail" type="email" class="form-input" required aria-describedby="new-email-error" :aria-invalid="Boolean(operationError)"><span id="new-email-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-primary auth-submit-btn" :disabled="saving">{{ t('profile.dialogs.updateEmail', 'Aggiorna email') }}</button></form></div></div>
+    <div v-if="activeDialog === 'password'" id="change-password-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title"><div class="auth-header"><h2 id="change-password-title"><i class="fas fa-lock" aria-hidden="true"></i> {{ t('profile.account.changePassword.title', 'Cambia Password') }}</h2><button class="modal-close" type="button" :aria-label="t('buttons.close', 'Chiudi')" :title="t('buttons.close', 'Chiudi')" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><form id="change-password-form" class="auth-form" @submit.prevent="changePassword"><div class="form-group"><label for="profile-new-password">{{ t('auth.newPassword', 'Nuova password') }}</label><input id="profile-new-password" v-model="newPassword" type="password" class="form-input" minlength="6" required></div><div class="form-group"><label for="profile-confirm-password">{{ t('auth.confirmNewPassword', 'Conferma nuova password') }}</label><input id="profile-confirm-password" v-model="confirmPassword" type="password" class="form-input" minlength="6" required aria-describedby="profile-password-error" :aria-invalid="Boolean(operationError)"><span id="profile-password-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-primary auth-submit-btn" :disabled="saving">{{ t('auth.updatePassword', 'Aggiorna password') }}</button></form></div></div>
+    <div v-if="activeDialog === 'delete'" id="delete-account-modal" class="modal show" aria-hidden="false" @click.self="closeDialog"><div class="modal-backdrop" @click="closeDialog"></div><div class="modal-content danger-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title"><div class="modal-header"><h3 id="delete-account-title"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{ t('profile.account.delete.title', 'Elimina Account') }}</h3><button class="modal-close" type="button" :aria-label="t('buttons.close', 'Chiudi')" :title="t('buttons.close', 'Chiudi')" @click="closeDialog"><i class="fas fa-times" aria-hidden="true"></i></button></div><div class="modal-body"><p>{{ t('profile.dialogs.deleteWarning', 'Questa azione è irreversibile e cancellerà definitivamente tutti i tuoi dati.') }}</p><form id="delete-account-form" @submit.prevent="deleteAccount"><div class="form-group"><label for="delete-confirm">{{ t('profile.dialogs.deletePrompt', 'Scrivi “ELIMINA” per confermare', { word: deleteWord }) }}</label><input id="delete-confirm" v-model="deleteConfirmation" class="form-input" required aria-describedby="delete-account-error" :aria-invalid="Boolean(operationError)"><span id="delete-account-error" class="form-error" aria-live="polite">{{ operationError }}</span></div><button type="submit" class="btn-danger" :disabled="saving"><i class="fas fa-trash"></i> {{ t('profile.dialogs.deleteSubmit', 'Elimina definitivamente') }}</button></form></div></div></div>
 </template>
 
 <style scoped>
@@ -499,20 +505,24 @@ defineExpose({ load, reset });
 .cover-options {
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));
-    gap:10px;
+    gap:var(--sp-2h);
     max-block-size:min(50vh,28rem);
     overflow-y:auto;
-    padding:4px;
+    padding:var(--sp-1);
     scrollbar-gutter:stable;
 }
-.cover-options button { overflow:hidden; padding:0; text-align:start; color:var(--text-1); background:var(--bg-2); border:2px solid var(--border-1); border-radius:8px; }
+.cover-options button { overflow:hidden; padding:0; text-align:start; color:var(--text-1); background:var(--bg-2); border:2px solid var(--border-1); border-radius:var(--r-sm); }
 .cover-options button[aria-pressed="true"] { border-color:var(--sand); color:var(--sand-soft); }
 .cover-options img { display:block; width:100%; height:auto; }
-.cover-options span { display:block; padding:5px 9px; }
-.cover-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin:14px 0; }
+.cover-options span { display:block; padding:var(--sp-1) var(--sp-2); }
+.cover-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--sp-2h); margin:var(--sp-4) 0; }
 .cover-actions .account-btn { width:auto; justify-content:center; }
 @media (max-width: 760px) {
     .cover-edit { justify-content:center; }
     .profile-header.profile-cover { background-image:linear-gradient(0deg, rgba(2,10,13,.92), rgba(2,10,13,.5) 75%, rgba(2,10,13,.25)), var(--friend-cover-image); background-position:center, var(--friend-cover-mobile-position); }
 }
+.danger-modal { width: min(480px, calc(100vw - 32px)); }
+.danger-modal .modal-header { padding: var(--sp-5) var(--sp-5) 0; }
+.danger-modal .modal-body { display: grid; gap: var(--sp-4); padding: var(--sp-5); }
+.danger-modal .btn-danger { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 </style>

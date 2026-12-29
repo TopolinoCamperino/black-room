@@ -254,7 +254,7 @@ export default {
             cult: 'Film Cult',
             trending: 'In tendenza',
             upcoming: 'Prossime uscite',
-            topDirectors: 'Top Directors'
+            topDirectors: 'Registi'
         },
 
         sections: {
@@ -268,22 +268,22 @@ export default {
             trending: { title: 'Film di tendenza della settimana' },
             upcoming: { title: 'Prossime uscite' },
             topDirectors: {
-                title: 'Directors Collection',
+                title: 'Grandi registi',
                 filters: {
                     sortBy: 'Ordina per:',
                     era: 'Epoca:',
-                    reset: 'Reset',
+                    reset: 'Azzera filtri',
                     alphabetical: 'Alfabetico',
                     recent: 'Più Recenti',
                     classic: 'Grandi Classici',
                     popularity: 'Popolarità',
                     allEras: 'Tutte le Epoche',
                     silent: 'Cinema Muto (1890-1930)',
-                    golden: 'Golden Age (1900-1960)',
-                    newWave: 'New Wave (1920-1980)',
-                    modern: 'Modern Cinema (1940-2000)',
+                    golden: 'Età dell’oro (1900-1960)',
+                    newWave: 'Nuove onde (1920-1980)',
+                    modern: 'Cinema moderno (1940-2000)',
                     contemporary: 'Contemporaneo (1960-Oggi)',
-                    resetSuccess: 'Filtri resettati'
+                    resetSuccess: 'Filtri azzerati'
                 }
             }
         },
@@ -371,10 +371,12 @@ export default {
     },
 
     viewRating: {
+        dateMissing: "Data non disponibile",
+        locationMissing: "Non specificato",
         title: 'La tua valutazione',
         watchDate: 'Data di visione:',
         watchLocation: 'Luogo:',
-        comment: '💭 Il tuo commento',
+        comment: 'Il tuo commento',
         close: 'Chiudi',
         edit: 'Modifica valutazione',
         noComment: 'Nessun commento aggiunto'
@@ -444,6 +446,16 @@ export default {
     },
 
     person: {
+        info: "Informazioni",
+        directedCount: "Film diretti:",
+        birthDate: "Data di nascita:",
+        birthPlace: "Luogo di nascita:",
+        biography: "Biografia:",
+        moviesUnit: "film",
+        directorConfirm: "Per “{{query}}” ho trovato {{name}}. È il regista giusto?",
+        directorConfirmTitle: "Conferma regista",
+        directorNotFound: "“{{name}}” non trovato. Prova dalla ricerca in alto.",
+        directorError: "Impossibile caricare la filmografia di “{{name}}”. Riprova.",
         filmography: 'Filmografia',
         filmographyCount: 'Filmografia ({{count}} contenuti)',
         contentCount: '{{count}} contenuti',
@@ -491,6 +503,11 @@ export default {
     },
 
     notifications: {
+        watchedSaved: "“{{title}}” aggiunto ai film visti",
+        invalidRating: "Il voto non è valido",
+        watchedSaveError: "Errore nel salvare i dati del film: {{error}}",
+        ratingMissing: "Nessuna valutazione trovata per questo film",
+        ratingLoadError: "Errore nel caricamento della valutazione",
         watchedMilestone: "Traguardo raggiunto: {{count}} film visti!",
         title: "Notifiche",
         unreadCount: "{{count}} non lette",
@@ -542,7 +559,7 @@ export default {
 
     actions: {
         addedToWatched: 'aggiunto ai visti',
-        addedToWatchlist: 'aggiunto alla watchlist',
+        addedToWatchlist: 'aggiunto a Da Vedere',
         watched: 'Visto!',
         watchlist: 'In Lista!',
         done: 'Fatto!'
@@ -600,11 +617,20 @@ export default {
     },
 
     auth: {
+        newPassword: "Nuova password",
+        confirmNewPassword: "Conferma nuova password",
+        updatePassword: "Aggiorna password",
+        registrationDone: "Registrazione completata: controlla la tua email",
+        resetLinkSent: "Se l’email esiste, riceverai un link per reimpostare la password",
+        passwordUpdated: "Password aggiornata",
+        profile: "Profilo",
+        signOut: "Esci",
         emailConfirmationSent: "Email di conferma inviata",
         emailConfirmationBody: "Abbiamo inviato un link di verifica a:",
         emailConfirmationNextStep: "Aprilo per confermare l’indirizzo, poi torna qui per accedere.",
         emailConfirmationClose: "Ho capito",
         login: 'Accedi',
+        rememberMe: 'Ricordami',
         register: 'Registrati',
         email: 'Email',
         password: 'Password',
@@ -625,6 +651,17 @@ export default {
         authenticationRequired: 'Accedi per salvare film nelle tue liste',
         checkYourEmail: 'Controlla la tua email',
         errors: {
+            credentials: "Email o password non corretti",
+            emailRegistered: "Email già registrata",
+            rateLimit: "Troppe richieste. Attendi un minuto e riprova",
+            resetToken: "Token di reset non disponibile",
+            resetLink: "Link per reimpostare la password non valido",
+            loginFailed: "Accesso non riuscito",
+            registerFailed: "Registrazione non riuscita",
+            sendFailed: "Invio non riuscito",
+            updateFailed: "Aggiornamento non riuscito",
+            operationFailed: "Operazione non riuscita",
+            logoutFailed: "Errore durante la disconnessione",
             invalidEmail: 'Email non valida',
             passwordTooShort: 'La password deve essere di almeno 6 caratteri',
             passwordsNotMatch: 'Le password non corrispondono',
@@ -734,7 +771,86 @@ export default {
         }
     },
 
+    feedback: {
+        title: "Segnala bug o feedback",
+        type: "Tipo di segnalazione",
+        bug: "Errore",
+        idea: "Suggerimento",
+        opinion: "Opinione",
+        message: "Descrizione",
+        placeholder: "Descrivi il problema, l'idea o il feedback in dettaglio...",
+        identity: "Includi il mio nome e la mia email per permettere una risposta.",
+        privacy: "Se non selezioni questa opzione, la segnalazione viene inviata in forma anonima.",
+        send: "Invia segnalazione",
+        sending: "Invio…",
+        empty: "Scrivi una descrizione",
+        sent: "Segnalazione inviata. Grazie!",
+        mailFallback: "Completa l’invio dal tuo programma di posta",
+        error: "Invio non riuscito. Riprova più tardi."
+    },
+
+    dateConflict: {
+        title: "Data di visione diversa",
+        existing: "Data registrata:",
+        entered: "Data inserita:",
+        keep: "Usa data esistente",
+        overwrite: "Sovrascrivi con nuova data"
+    },
+
+    a11y: {
+        loading: "Caricamento",
+        calendar: "Calendario data di visione",
+        previousMonth: "Mese precedente",
+        nextMonth: "Mese successivo",
+        today: "Oggi",
+        friendListsNavigation: "Navigazione liste amico",
+        friendLists: "Liste dell’amico"
+    },
+
     profile: {
+        performance: {
+            title: "Prestazioni",
+            mode: "Modalità grafica",
+            desc: "Auto adatta gli effetti all’hardware; Lite riduce animazioni e consumo della GPU.",
+            auto: "Auto",
+            full: "Completa",
+            lite: "Lite",
+            active: "Modalità attiva: {{mode}}",
+            liteOn: "Modalità Lite attivata",
+            fullOn: "Modalità completa attivata"
+        },
+        loadError: "Impossibile caricare il profilo",
+        joinedUnknown: "Membro dal: --",
+        messages: {
+            nameEmpty: "Il nome utente non può essere vuoto",
+            nameSaved: "Nome utente aggiornato",
+            nameError: "Impossibile aggiornare il nome utente",
+            privacySaved: "Impostazioni privacy aggiornate",
+            privacyError: "Impossibile aggiornare la privacy",
+            avatarType: "Seleziona un file immagine",
+            avatarSize: "L’immagine non può superare 5 MB",
+            avatarSaved: "Avatar aggiornato",
+            avatarError: "Impossibile aggiornare l’avatar",
+            emailSame: "La nuova email coincide con quella attuale",
+            emailSent: "Controlla la nuova casella email per confermare il cambio",
+            emailError: "Cambio email non riuscito",
+            passwordSaved: "Password aggiornata",
+            passwordError: "Cambio password non riuscito",
+            exportDone: "Esportazione {{format}} completata",
+            exportError: "Esportazione non riuscita",
+            deleted: "Account eliminato definitivamente",
+            deleteError: "Eliminazione non riuscita",
+            deleteMismatch: "Scrivi {{word}} per confermare"
+        },
+        dialogs: {
+            currentEmail: "Email attuale",
+            newEmail: "Nuova email",
+            updateEmail: "Aggiorna email",
+            deleteWarning: "Questa azione è irreversibile e cancellerà definitivamente tutti i tuoi dati.",
+            deleteWord: "ELIMINA",
+            deletePrompt: "Scrivi “{{word}}” per confermare",
+            deleteSubmit: "Elimina definitivamente"
+        },
         covers: {
             change: 'Cambia copertina',
             save: 'Salva copertina',
