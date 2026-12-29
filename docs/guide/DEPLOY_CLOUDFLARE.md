@@ -16,8 +16,7 @@ reindirizzamento di entrambi i siti.
 In **Workers & Pages > Create > Pages > Connect to Git**, seleziona il repository
 e usa:
 
-- Root directory: `/` se il repository contiene direttamente questo progetto;
-  `movietracker` se viene pubblicata l'intera cartella `KimiEXP`.
+- Root directory: `/`
 - Build command: `npm run build:web`
 - Build output directory: `renderer-dist`
 - Node.js: variabile `NODE_VERSION` con valore `22`

@@ -1,4 +1,9 @@
-# AGENTS.md — MovieTracker / WatchTracker
+# AGENTS.md — Black Room
+
+> Il progetto si chiamava MovieTracker / WatchTracker. Questi nomi restano solo in
+> identificativi tecnici come il protocollo `watchtracker://`: non rinominarli.
+> Indice dei documenti: `docs/README.md`. Quanto si trova in `docs/archivio/` è
+> storico e non descrive lo stato attuale.
 
 ## Cos'è questo progetto
 
@@ -16,7 +21,7 @@ RPC ed Edge Functions; dati film da **TMDb/OMDb/YouTube API**.
 **Vite + TypeScript + Vue 3 incrementale.** Il renderer legacy resta in
 JavaScript ES Modules ed e caricato da `src/app/bootstrap.ts`; le feature vengono
 migrate una alla volta come isole Vue. Statistiche, CineClub, card, dettaglio
-  film, liste personali, autenticazione, profilo e shell sono gia migrati.
+film, liste personali, autenticazione, profilo e shell sono gia migrati.
 
 - `src/index.html` — unica shell dell'app (pagine + modali)
 - `src/app/data/` — gateway Supabase autenticato e repository per film, rating,
@@ -26,25 +31,31 @@ migrate una alla volta come isole Vue. Statistiche, CineClub, card, dettaglio
 - `src/app/features/statistics/` — prima feature Vue completa, con componente,
   contratto dati e mount compatibile con la shell legacy
 - `src/app/features/cineclub/` — feature Vue completa per membership, dashboard,
-  proposte, voti, film visti, utenti e modale valutazioni
+  proposte, voti, film visti, utenti, modale valutazioni, calendario delle
+  proiezioni, partecipazione (`CineClubScreeningAttendance.vue`) e statistiche
+  del club (`CineClubStatisticsPage.vue`). Vedi `docs/funzioni/CINECLUB.md`
 - `src/app/features/movies/` — contratti film, card griglia/lista e dettaglio Vue;
   mantiene temporaneamente i bridge delle azioni verso `app.js`
 - `src/app/features/personal-lists/` — pagine Vue Da Vedere e Film Visti;
   ricerca e preferenza griglia/elenco sono locali, i dati arrivano dal
   MovieRepository Supabase-first
+- `src/app/features/home/` — film in evidenza e filtri della Home
+- `src/app/components/` — componenti condivisi: ricerca espandibile, ordinamento e
+  pulsante del film casuale
 - `src/app/features/auth/` — Auth Gate, menu, dialoghi e profilo Vue; usa il
   gestore sessione Supabase e il ProfileRepository tramite contratti tipizzati
 - `src/app/features/shell/` — sidebar, navigazione, contatori, ricerca globale,
   lingua e header Vue; preserva i selettori pubblici della shell
 - `src/app/features/friends/` — directory amici, invito e richieste ricevute/inviate
-  in Vue; le raccolte condivise mantengono il bridge legacy con la privacy originale
+  in Vue; le raccolte condivise mantengono il bridge legacy con la privacy originale. `friend-covers.ts` gestisce
+  le copertine del profilo, con immagini in `src/assets/friend-covers/`
 - `src/app/features/notifications/` — centro notifiche nell'header, letto/non letto,
   polling e navigazione al contesto; eventi prodotti dai trigger Postgres
 - `src/app/stores/` — store Pinia limitati allo stato realmente condiviso
-- `src/app/` — include inoltre config, session, shared e cartelle di migrazione
-  per feature/componenti
+- `src/app/` — include inoltre `config/`, `session/`, `legacy/` (bridge verso
+  `app.js`) e `ui-preview/` (anteprima di sviluppo)
 - `renderer-dist/` — output Vite generato e ignorato da Git
-- `src/js/app.js` — coordinatore minimo (~344 righe): bootstrap, autenticazione,
+- `src/js/app.js` — coordinatore minimo (meno di 400 righe): bootstrap, autenticazione,
   composizione e dispatch pagine. **Non reinserire qui logica di dominio o UI.**
 - `src/js/features/` — adapter legacy residui separati per home, amici, persone,
   azioni film/valutazioni, feedback e runtime applicativo
@@ -57,10 +68,11 @@ migrate una alla volta come isole Vue. Statistiche, CineClub, card, dettaglio
 
 ## Design system ("Black Room organico", dal redesign 2026-07)
 
-**Fonte di verità: `src/styles/redesign/`, caricata in questo ordine da `index.html`:**
+**Fonte di verità: `src/styles/redesign/`, caricata in questo ordine da `app.css`:**
 
 | File | Contenuto |
 |---|---|
+| `fonts.css`, `icons.css` | Font locali e icone Font Awesome usate (`icons.css` è generato) |
 | `tokens.css` | Tutte le variabili: colori, raggi, ombre, motion, z-index + alias legacy |
 | `base.css` | Reset, `@font-face` RRR Climax, sfondo aurora+grana, scrollbar, spinner, toast, empty state |
 | `layout.css` | Sidebar, header/search, navigazione pagine (`.page`/`.active`) |
@@ -69,7 +81,14 @@ migrate una alla volta come isole Vue. Statistiche, CineClub, card, dettaglio
 | `pages.css` | Home, statistiche, profilo, amici, auth gate, **CineClub** |
 | `modals.css` | Tutte le modali + overlay random |
 | `motion.css` | Keyframes, aurora/breath (effects.js), ripple, `prefers-reduced-motion` |
-| `black-room.css` | Layer finale del brand: shell organica, portale, responsive e override completi |
+| `black-room.css` | Layer del brand: shell organica, portale, responsive e override |
+| `cineclub.css` | Layer condiviso del CineClub |
+| `editorial.css` | Navigazione superiore e composizione editoriale |
+| `collections.css` | Raccolte: tabella, griglia e inspector |
+| `collection-controls.css` | Toolbar e controlli condivisi dalle raccolte |
+
+Fuori da `app.css`: `random-movie.css` ed `expandable-search.css`, importati
+direttamente dai moduli che li usano.
 
 **Palette**: bg petrolio `#020A0D` family · accento Sabbia `#C5AE89` e neutri
 avorio `#F4EEE4` · ambra rating `#F4BE62`. Shell, azioni play/successo e CineClub
@@ -79,10 +98,8 @@ condividono i token `--sand-*` in `tokens.css`; non reintrodurre varianti lilla 
 locali incluse da Vite; `RRR Climax` (in `src/RRR-Climax/`) e usato per logo,
 hero e titoli principali. Non aggiungere CDN al renderer.
 
-Sul branch `main`, `editorial.css` e `collections.css` chiudono la
-cascata: navigazione superiore, scoperta cinematografica e archivio operativo.
 Newsreader (locale, OFL) serve i titoli editoriali; Nunito i controlli.
-Vedi `DESIGN.md` e `docs/UI_REDESIGN.md` per il checkpoint e il cambio branch.
+Composizione delle pagine e comportamento dei componenti: `docs/DESIGN.md`.
 
 ## Regole d'oro per NON rompere l'app
 
@@ -119,7 +136,7 @@ Vedi `DESIGN.md` e `docs/UI_REDESIGN.md` per il checkpoint e il cambio branch.
 
 I vecchi temi (classic/cinema) sono stati **eliminati dal disco**: `styles/` contiene
 solo `redesign/`. Rimossi anche `index-classic.html`, `switch-theme.bat` e
-`scripts/optimize-css.js`. Recuperabili solo via git history.
+`scripts/optimize-css.js`. Non reintrodurli.
 
 ## Convenzioni
 
@@ -127,7 +144,7 @@ solo `redesign/`. Rimossi anche `index-classic.html`, `switch-theme.bat` e
 - Commit: nessuna convenzione rigida; non committare senza richiesta esplicita.
 - Supabase locale: `npm run supabase:start`; reset solo locale con
   `npm run supabase:db:reset:local`.
-- Setup e rollback: `docs/DEVELOPMENT.md` e `docs/operations/rollback.md`.
+- Setup e rollback: `docs/guide/DEVELOPMENT.md` e `docs/guide/ROLLBACK.md`.
 - Segnalazioni npm: consultare la valutazione in `docs/security/electron-hardening.md`;
   nei riepiloghi distinguere sempre l'esposizione del runtime da quella degli
   strumenti di test/build, rispettando versioni e configurazione verificate.

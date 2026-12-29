@@ -21,7 +21,7 @@ seed ed Edge Functions del progetto Supabase-first.
 - 66 test pgTAP, lint locale/remoto, controllo tipi, drift e smoke test disponibili.
 
 L'inventario ricavato dall'API REST e disponibile in
-`docs/migration/remote-schema-inventory.md`. Non sostituisce una migrazione:
+`docs/archivio/migration/remote-schema-inventory.md`. Non sostituisce una migrazione:
 non contiene policy RLS, trigger, indici, vincoli completi, ruoli o funzioni SQL.
 
 ## Flusso sicuro per acquisire la baseline

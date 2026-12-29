@@ -14,8 +14,8 @@ cache di lettura eliminabile e non abilita il lavoro offline.
 ## Prima installazione
 
 ```powershell
-git clone <repository-url>
-cd movietracker
+git clone https://github.com/TopolinoCamperino/black-room.git
+cd black-room
 npm ci
 Copy-Item .env.example .env
 ```
@@ -36,6 +36,13 @@ Vite ascolta soltanto su `127.0.0.1:5173`; Electron apre il renderer con sandbox
 e context isolation. Impostare temporaneamente `OPEN_DEVTOOLS=true` solo quando
 servono i DevTools.
 
+## Anteprima dei componenti
+
+Con `npm run dev:renderer` attivo, aprire
+http://127.0.0.1:5173/ui-preview.html. Mostra i componenti reali con dati di
+esempio, senza account e senza scritture sul backend. Esiste solo in sviluppo e
+non entra nella build.
+
 ## Controlli rapidi
 
 ```powershell
@@ -46,7 +53,7 @@ npm run build:renderer
 npm run check
 ```
 
-`npm run check` e il controllo locale predefinito: lint, tipi,  test, build,
+`npm run check` e il controllo locale predefinito: lint, tipi, test, build,
 smoke del tooling e audit npm. Non richiede Docker e non modifica Supabase.
 
 ## Supabase locale
@@ -81,10 +88,10 @@ Regole per lo schema:
 ## CineClub
 
 Per il modello multi-club, le autorizzazioni e il test remoto CineClub vedere
-[CINECLUB.md](CINECLUB.md).
+[CINECLUB.md](../funzioni/CINECLUB.md).
 
 Per eventi sociali, centro notifiche, permessi e distribuzione vedere
-[NOTIFICATIONS.md](NOTIFICATIONS.md).
+[NOTIFICATIONS.md](../funzioni/NOTIFICATIONS.md).
 
 ## Pacchetto Windows
 
@@ -99,5 +106,5 @@ l'ASAR e blocca `.env`, database, log, sorgenti renderer, source map, riferiment
 service-role e vecchio server locale. Lo smoke usa una cartella utente
 temporanea e arresta l'eseguibile dopo sei secondi.
 
-Per la procedura completa vedere `docs/RELEASE_CHECKLIST.md`; per tornare a un
-checkpoint vedere `docs/operations/rollback.md`.
+Per la procedura completa vedere [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md); per
+tornare a una versione precedente vedere [ROLLBACK.md](ROLLBACK.md).

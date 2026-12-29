@@ -67,12 +67,12 @@ di `CineClubMovieCollection.vue`, con ricerca e ordinamento. Il voto
 
 Il calendario e il modulo proiezione gestiscono data, fuso orario, luogo,
 inviti e risposte. La migrazione
-[`20261030120000_cineclub_screenings.sql`](../supabase/migrations/20261030120000_cineclub_screenings.sql)
+[`20261030120000_cineclub_screenings.sql`](../../supabase/migrations/20261030120000_cineclub_screenings.sql)
 definisce proiezioni, partecipanti, autorizzazioni e notifiche. Chi pianifica
 può modificare o annullare la proiezione. Per i casi di regressione parti
-da [test database](../supabase/tests/database/cineclub_screenings.test.sql),
-[test calendario e inviti](../tests/cineclub-schedule-vue.test.ts) e
-[test raccolte](../tests/cineclub-collections.test.ts).
+da [test database](../../supabase/tests/database/cineclub_screenings.test.sql),
+[test calendario e inviti](../../tests/cineclub-schedule-vue.test.ts) e
+[test raccolte](../../tests/cineclub-collections.test.ts).
 
 Tre ore dopo l'inizio di una proiezione, un job Supabase Cron controlla
 ogni cinque minuti le proiezioni da completare. Sposta il film nei Visti

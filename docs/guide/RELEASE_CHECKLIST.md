@@ -11,7 +11,7 @@ devono restare verdi.
 - [ ] `npm run check` e verde.
 - [ ] `npm audit --audit-level=high` riporta zero vulnerabilita.
 - [ ] Le segnalazioni distinguono l'esposizione dell'app da quella degli strumenti
-  di test/build, usando la [valutazione di applicabilita](security/electron-hardening.md#applicabilita-delle-segnalazioni-npm--14-settembre-2026).
+  di test/build, usando la [valutazione di applicabilita](../security/electron-hardening.md#applicabilita-delle-segnalazioni-npm--14-settembre-2026).
 - [ ] Docker/Supabase locale parte da zero.
 - [ ] `npm run test:phase2` e verde.
 - [ ] `npm run supabase:db:diff:check` non rileva drift.
@@ -26,7 +26,7 @@ devono restare verdi.
 - [ ] Registrazione, conferma email, login, logout e recupero password.
 - [ ] Deep link `watchtracker://` ricevuto dall'istanza gia aperta.
 - [ ] Ricerca film e apertura di dettaglio/trailer esterno.
-- [ ] Aggiunta/rimozione in Da vedere, Visti e Preferiti.
+- [ ] Aggiunta/rimozione in Da Vedere e Visti.
 - [ ] Rating/recensione, profilo, privacy e statistiche.
 - [ ] Amicizie e flussi CineClub con almeno due utenti di test.
 - [ ] Cancellazione cache locale senza perdita dei dati Supabase.
@@ -37,4 +37,4 @@ devono restare verdi.
 - Nessun push di migrazioni remote senza dry-run e revisione.
 - Nessuna service role o chiave TMDb/OMDb nel renderer, in Git o nell'ASAR.
 - Nessun rilascio se audit, RLS, drift o verifica pacchetto falliscono.
-- Per ogni rollback seguire `docs/operations/rollback.md`.
+- Per ogni rollback seguire [ROLLBACK.md](ROLLBACK.md).
