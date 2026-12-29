@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -42,7 +42,7 @@ describe('contratto responsive dell’interfaccia', () => {
 
     it('mantiene accessibili i pulsanti di esportazione su mobile', () => {
         const blackRoom = source('src/styles/redesign/black-room.css');
-        const mobile = blackRoom.slice(blackRoom.indexOf('@media (max-width: 680px)'));
+        const mobile = blackRoom.slice(blackRoom.indexOf('@media (max-width: 760px)'));
         expect(mobile).toMatch(/\.export-buttons \.account-btn\s*\{[^}]*flex:\s*1 1 0/);
     });
 
@@ -76,9 +76,9 @@ describe('contratto responsive dell’interfaccia', () => {
     it('mantiene il controllo di chiusura dell’estrazione dentro il viewport mobile', () => {
         const index = source('src/index.html');
         const blackRoom = source('src/styles/redesign/black-room.css');
-        const mobile = blackRoom.slice(blackRoom.indexOf('@media (max-width: 680px)'));
+        const mobile = blackRoom.slice(blackRoom.indexOf('@media (max-width: 760px)'));
 
-        expect(index).toContain('class="random-close-btn" type="button" aria-label="Chiudi" title="Chiudi"');
+        expect(index).toMatch(/class="random-close-btn" type="button"[^>]* aria-label="Chiudi"[^>]* title="Chiudi"/);
         expect(mobile).toMatch(/\.random-close-btn\s*\{[^}]*top:\s*12px;[^}]*right:\s*12px/);
     });
 
@@ -105,12 +105,29 @@ describe('contratto responsive dell’interfaccia', () => {
 
     it('rende scorrevole il dettaglio film nei viewport mobili stretti', () => {
         const modals = source('src/styles/redesign/modals.css');
-        const narrow = modals.slice(modals.indexOf('@media (max-width: 560px)'));
+        const narrow = modals.slice(modals.indexOf('@media (max-width: 600px)'));
 
         expect(modals).toMatch(/#movie-modal \.modal-content\s*\{[^}]*max-height:\s*calc\(100dvh - \(2 \* var\(--sp-5\)\)\)/);
         expect(modals).toMatch(/#movie-modal \.modal-content\s*\{[^}]*overflow-y:\s*auto/);
         expect(narrow).toMatch(/#movie-modal \.movie-detail\s*\{[^}]*grid-template-columns:\s*92px minmax\(0,1fr\)/);
         expect(narrow).toMatch(/#movie-modal \.movie-info\s*\{[^}]*grid-column:\s*1 \/ -1/);
         expect(narrow).toMatch(/#movie-modal \.movie-detail-controls\s*\{[^}]*grid-column:\s*1 \/ -1/);
+    });
+
+    it('usa solo la scala dei caratteri e i punti di cambio condivisi', () => {
+        const folder = 'src/styles/redesign';
+        const vue = path => readdirSync(resolve(process.cwd(), path), { withFileTypes: true }).flatMap(entry =>
+            entry.isDirectory() ? vue(`${path}/${entry.name}`) : entry.name.endsWith('.vue') ? [`${path}/${entry.name}`] : []);
+        const css = [
+            ...readdirSync(resolve(process.cwd(), folder))
+                .filter(name => name.endsWith('.css') && !['tokens.css', 'fonts.css', 'icons.css'].includes(name))
+                .map(name => source(`${folder}/${name}`)),
+            ...['src/app/components', 'src/app/features'].flatMap(vue)
+                .map(path => [...source(path).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(match => match[1]).join('\n'))
+        ].join('\n');
+
+        expect(css.match(/font-size:\s*[\d.]+(?:px|rem)/g) ?? []).toEqual([]);
+        const breakpoints = [...css.matchAll(/@media[^{]*max-width:\s*(\d+)px/g)].map(match => Number(match[1]));
+        expect([...new Set(breakpoints)].filter(value => ![360, 420, 480, 600, 760, 980, 1180].includes(value))).toEqual([]);
     });
 });

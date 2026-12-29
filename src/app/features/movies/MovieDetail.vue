@@ -343,7 +343,7 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
                     <span>{{ translate('modal.cineClubProposed', 'Proposto al CineClub') }} · {{ status.clubName }}</span>
                 </span>
                 <span v-if="status.watched" class="movie-club-status" :data-club-id="status.clubId" data-club-status="watched">
-                    <i class="fas fa-check" aria-hidden="true"></i>
+                    <i class="fas fa-eye" aria-hidden="true"></i>
                     <span>{{ translate('cineclub.watchedWithClub', 'Visto con CineClub') }} · {{ status.clubName }}</span>
                 </span>
             </template>
@@ -430,11 +430,11 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
                 <section v-if="userStatus === 'watched'" class="movie-state-panel movie-state-panel--watched">
                     <button class="movie-state-action movie-state-action--review" type="button" data-action="view-rating"
                         :disabled="loadingAction === 'view-rating'" @click="handleAction('view-rating', $event)">
-                        <i class="fas fa-comment" aria-hidden="true"></i><span>{{ translate('modal.viewReview', 'Visualizza recensione') }}</span>
+                        <i class="fas fa-star" aria-hidden="true"></i><span>{{ translate('modal.viewReview', 'Visualizza recensione') }}</span>
                     </button>
                 </section>
                 <button v-if="userStatus" class="detail-remove" type="button" data-action="remove" @click="handleAction('remove', $event)">
-                    <i class="fas fa-trash-alt" aria-hidden="true"></i>{{ translate('redesign.collection.remove', 'Rimuovi dalla lista') }}
+                    <i class="fas fa-trash" aria-hidden="true"></i>{{ translate('redesign.collection.remove', 'Rimuovi dalla lista') }}
                 </button>
             </div>
         </aside>
@@ -452,18 +452,18 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
 </template>
 
 <style scoped>
-#movie-modal .movie-detail-statuses { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#movie-modal .movie-detail-statuses { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 #movie-modal .movie-club-status {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: var(--sp-2);
     max-width: 100%;
-    padding: .35rem .65rem;
+    padding: var(--sp-2) var(--sp-2h);
     border: 1px solid var(--action-club-border);
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     background: var(--action-club-bg);
     color: var(--action-club-text);
-    font-size: .82rem;
+    font-size: var(--fs-sm);
     font-weight: 600;
     line-height: 1.4;
 }
@@ -544,8 +544,8 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
 
 #movie-modal .detail-remove {
     border: 1px solid var(--action-remove-border);
-    border-radius: 6px;
-    padding: 10px 12px;
+    border-radius: var(--r-xs);
+    padding: var(--sp-2h) var(--sp-3);
     justify-content: center;
     background: var(--action-remove-bg);
     color: var(--action-remove-text);
@@ -572,11 +572,11 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
 #movie-modal .movie-collection-status {
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
+    gap: var(--sp-2);
     width: fit-content;
-    padding: .35rem .65rem;
-    border-radius: 999px;
-    font-size: .82rem;
+    padding: var(--sp-2) var(--sp-2h);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-sm);
     font-weight: 600;
 }
 

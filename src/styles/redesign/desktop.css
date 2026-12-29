@@ -17,8 +17,8 @@
   .home-spotlight { min-height: clamp(300px, 46vh, 560px); }
   .home-spotlight-slide { display: flex; align-items: flex-end; }
   .home-spotlight-content { max-width: 52%; padding: clamp(30px, 2.6vw, 56px); }
-  .home-spotlight h2 { font-size: clamp(2.5rem, 3.4vw, 4.25rem); line-height: 1.05; margin-bottom: 14px; }
-  .home-spotlight-meta { font-size: 16px; }
+  .home-spotlight h2 { font-size: clamp(2.5rem, 3.4vw, 4.25rem); line-height: 1.05; margin-bottom: var(--sp-4); }
+  .home-spotlight-meta { font-size: var(--fs-md); }
 
   .personal-movie-list-page .collection-body--list { grid-template-columns: minmax(0, 1fr) minmax(380px, 34%); gap: clamp(24px, 2vw, 44px); }
 
@@ -32,7 +32,7 @@
   #movie-modal .movie-detail { grid-template-columns: clamp(230px, 17vw, 380px) minmax(0, 1fr) clamp(280px, 18vw, 380px); gap: 28px clamp(38px, 3vw, 72px); max-width: 2400px; padding: clamp(120px, 17vh, 220px) var(--content-pad) 48px; }
   #movie-modal .movie-detail::before { height: clamp(360px, 62vh, 760px); }
   #movie-modal:not(.person-modal-mode) .modal-close { margin-left: calc(var(--content-pad) + max(0px, (100vw - 2400px) / 2)); }
-  #movie-modal #modal-overview { max-width: 80ch; font-size: 17px; }
+  #movie-modal #modal-overview { max-width: 80ch; font-size: var(--fs-lg); }
 
   /* Finestre: si allargano in orizzontale invece di allungarsi. */
   .watched-form-content { max-width: 920px; }
@@ -50,7 +50,7 @@
 .search-shortcut { display: none; }
 @media (min-width: 1400px) {
   #app .header .search-container.expandable-search--open { width: clamp(280px, 19vw, 400px); }
-  .search-shortcut { position: absolute; right: 10px; display: grid; place-items: center; min-width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: 5px; color: var(--text-3); font: 700 12px var(--font-body); pointer-events: none; }
+  .search-shortcut { position: absolute; right: 10px; display: grid; place-items: center; min-width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: var(--r-xs); color: var(--text-3); font: 700 12px var(--font-body); pointer-events: none; }
   .search-container:focus-within .search-shortcut { opacity: 0; }
 }
 

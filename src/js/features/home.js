@@ -121,7 +121,7 @@ async switchHomeTab(tabName) {
         if (movieGrid && !hasLoadedContent && movieGrid.childElementCount === 0) {
             movieGrid.style.opacity = '0.5';
             movieGrid.setAttribute('aria-busy', 'true');
-            setSanitizedHtml(movieGrid, '<div class="tab-loading">Caricamento...</div>');
+            setSanitizedHtml(movieGrid, `<div class="tab-loading">${window.i18n.t('common.loading')}</div>`);
         }
 
         try {
@@ -142,7 +142,7 @@ async switchHomeTab(tabName) {
                 movieGrid.style.opacity = '1';
                 movieGrid.removeAttribute('aria-busy');
                 if (!hasLoadedContent) {
-                    setSanitizedHtml(movieGrid, '<div class="error-state">Errore nel caricamento</div>');
+                    setSanitizedHtml(movieGrid, `<div class="error-state">${window.i18n.t('common.error')}</div>`);
                 }
             }
         }
@@ -222,7 +222,7 @@ async loadTopDirectors() {
         } catch (error) {
             console.error('Error loading top directors:', error);
             const container = document.getElementById('top-directors');
-            container.innerHTML = '<div class="error-state">Errore nel caricamento dei registi</div>';
+            container.innerHTML = `<div class="error-state">${window.i18n.t('common.error')}</div>`;
         }
     },
 

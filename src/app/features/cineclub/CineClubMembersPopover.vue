@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
                 <header class="members-popover-header">
                     <h2 id="cineclub-members-heading">{{ t('clubMembers', 'Membri del club') }}</h2>
                     <span v-if="members.length" class="members-popover-count">{{ members.length === 1 ? t('memberCountOne', '1 persona') : t('memberCount', '{count} persone', { count: members.length }) }}</span>
-                    <button type="button" class="members-popover-close" :aria-label="t('close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                    <button type="button" class="members-popover-close" :aria-label="t('close', 'Chiudi')" @click="close()"><i class="fas fa-times" aria-hidden="true"></i></button>
                 </header>
                 <div ref="body" class="members-popover-body anchored-popover__body" :aria-busy="loading">
                     <p v-if="loading" class="cineclub-collection-message" role="status">{{ t('loading', 'Caricamento...') }}</p>
@@ -156,18 +156,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.cineclub-members-popover { position: fixed; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(360px, calc(100vw - 24px)); overflow: visible; padding: 16px; color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-2); }
-.members-popover-header { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding-bottom: 6px; }
+.cineclub-members-popover { position: fixed; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(360px, calc(100vw - 24px)); overflow: visible; padding: var(--sp-4); color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.members-popover-header { display: flex; flex: 0 0 auto; align-items: center; gap: var(--sp-2); padding-bottom: var(--sp-2); }
 .members-popover-header h2 { flex: 1; min-width: 0; margin: 0; font: 400 24px/1.15 var(--font-editorial, 'Newsreader', Georgia, serif); overflow-wrap: anywhere; }
-.members-popover-count { color: var(--text-secondary); font-size: .8125rem; white-space: nowrap; }
-.members-popover-close { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: 1rem; cursor: pointer; }
+.members-popover-count { color: var(--text-secondary); font-size: var(--fs-sm); white-space: nowrap; }
+.members-popover-close { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: var(--fs-md); cursor: pointer; }
 .members-popover-close:hover { background: transparent; color: var(--text-primary); }
 .members-popover-close:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: -2px; }
 .members-popover-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .cineclub-members-popover .cineclub-member-item {
     min-height: 54px;
-    padding: 8px 0;
-    gap: 10px;
+    padding: var(--sp-2) 0;
+    gap: var(--sp-2h);
     border-radius: 0;
     background: transparent;
 }
@@ -187,18 +187,18 @@ onBeforeUnmount(() => {
     background: rgba(var(--sand-rgb), .12);
     color: var(--sand-soft);
 }
-.members-popover-identity { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.4; }
-.members-popover-identity .cineclub-admin-badge { display: inline-block; margin-inline-start: 5px; vertical-align: 1px; }
-.cineclub-members-popover .member-sessions { color: var(--text-secondary); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.members-popover-identity { flex: 1; min-width: 0; font-size: var(--fs-base); line-height: 1.4; }
+.members-popover-identity .cineclub-admin-badge { display: inline-block; margin-inline-start: var(--sp-1); vertical-align: 1px; }
+.cineclub-members-popover .member-sessions { color: var(--text-secondary); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .members-popover-footer {
     position: relative;
     display: flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 8px;
-    padding-top: 10px;
+    gap: var(--sp-2h);
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2h);
     border-top: 1px solid var(--border-1);
 }
 .members-popover-footer > .cineclub-see-all { min-height: 44px; }
@@ -210,5 +210,5 @@ onBeforeUnmount(() => {
 }
 .members-popover-footer :deep(.cineclub-invite-trigger:hover) { background: rgba(var(--sand-rgb), .22); }
 .members-popover-footer :deep(.cineclub-invite-panel) { right: 0; left: auto; width: 100%; }
-@media (max-width: 360px) { .members-popover-header h2 { font-size: 1.3125rem; } }
+@media (max-width: 360px) { .members-popover-header h2 { font-size: var(--fs-xl); } }
 </style>

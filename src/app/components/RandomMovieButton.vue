@@ -91,7 +91,7 @@ onBeforeUnmount(() => animation?.cancel());
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--r-xs);
     background: transparent;
     color: var(--ticket-ink);
     cursor: pointer;
@@ -126,7 +126,7 @@ onBeforeUnmount(() => animation?.cancel());
     width: 24px;
     height: 22px;
     border: 1px solid currentColor;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     background: var(--ticket-face);
 }
 
@@ -213,7 +213,7 @@ onBeforeUnmount(() => animation?.cancel());
 .box-office__ticket {
     display: block;
     height: 19px;
-    padding: 5px 3px 0;
+    padding: var(--sp-1) 3px 0;
     border-radius: 1px;
     background: var(--ticket-paper);
     color: #fff0d2;

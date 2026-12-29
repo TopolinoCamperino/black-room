@@ -39,14 +39,14 @@ const t = useCineClubI18n();
 </template>
 
 <style scoped>
-.club-statistics-page > h2 { margin: 0 0 16px; font: var(--title-page); }
-.club-statistics-metrics, .club-statistics-ranking { border: 1px solid var(--ticket-line); border-radius: 12px; background: var(--ticket-panel); }
+.club-statistics-page > h2 { margin: 0 0 var(--sp-4); font: var(--title-page); }
+.club-statistics-metrics, .club-statistics-ranking { border: 1px solid var(--ticket-line); border-radius: var(--r-md); background: var(--ticket-panel); }
 .club-statistics-metrics { padding: clamp(6px, 2vw, 18px); }
 .club-statistics-metrics :deep(dd) { font-size: clamp(1.75rem, 4vw, 3rem); }
-.club-statistics-ranking { margin-top: 16px; padding: clamp(12px, 3vw, 24px); }
-.club-ranking-title { margin: 0 0 5px; font: 400 28px/1.1 var(--font-editorial); }
-.club-ranking-description { margin: 0 0 12px; color: var(--text-secondary); }
+.club-statistics-ranking { margin-top: var(--sp-4); padding: clamp(12px, 3vw, 24px); }
+.club-ranking-title { margin: 0 0 var(--sp-1); font: 400 28px/1.1 var(--font-editorial); }
+.club-ranking-description { margin: 0 0 var(--sp-3); color: var(--text-secondary); }
 .cineclub-top-films-list { max-height: none; }
-.cineclub-top-film-item { min-height: 56px; padding-inline: 8px; }
+.cineclub-top-film-item { min-height: 56px; padding-inline: var(--sp-2); }
 .cineclub-top-film-item .film-votes { flex: 0 0 76px; font-variant-numeric: tabular-nums; }
 </style>

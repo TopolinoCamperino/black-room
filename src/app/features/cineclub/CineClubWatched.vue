@@ -134,12 +134,12 @@ onActivated(() => { if (!loading.value) void load(true); });
 </template>
 
 <style scoped>
-.club-participants-button { position: absolute; z-index: 3; inset-block-start: 4px; inset-inline-start: 4px; display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg-2); color: var(--sand-soft); }
+.club-participants-button { position: absolute; z-index: 3; inset-block-start: 4px; inset-inline-start: 4px; display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--border-2); border-radius: var(--r-sm); background: var(--bg-2); color: var(--sand-soft); }
 .club-participants-button:hover { background: var(--bg-4); color: var(--text-primary); }
 .club-participants-button:focus-visible { outline: 2px solid var(--sand-soft); outline-offset: 2px; }
 .club-average-rating { inset-inline: auto 4px; pointer-events: none; }
 .club-row-participants { display: none; }
 @media (max-width: 1180px) {
-    .club-row-participants { display: inline-flex; width: auto; gap: 6px; min-height: 36px; align-items: center; }
+    .club-row-participants { display: inline-flex; width: auto; gap: var(--sp-2); min-height: 36px; align-items: center; }
 }
 </style>

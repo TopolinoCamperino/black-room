@@ -50,7 +50,7 @@ const days = computed(() => {
 const responses: CineClubScreeningResponse[] = ['accepted', 'pending', 'declined'];
 const responseLabel = (response: CineClubScreeningResponse, respondedAt: string | null) => response === 'pending' && !respondedAt
     ? t('calendar.awaiting', 'In attesa') : t(`calendar.${response}`, { accepted: 'Partecipo', pending: 'Neutro', declined: 'Non partecipo' }[response]);
-const responseIcons = { accepted: 'fa-check', pending: 'fa-question', declined: 'fa-xmark' };
+const responseIcons = { accepted: 'fa-check', pending: 'fa-question', declined: 'fa-times' };
 function confirmedLabel(event: CineClubScreening): string {
     const count = event.participants.filter(person => person.response === 'accepted').length;
     return count === 1 ? t('calendar.confirmedOne', '1 confermato') : t('calendar.confirmedCount', '{count} confermati', { count });
@@ -241,7 +241,7 @@ onBeforeUnmount(() => { disposed = true; epoch++; clearInterval(timer); window.r
                     <div class="screening-heading">
                         <span v-if="event.status === 'cancelled'" class="screening-status">{{ t('calendar.cancelled', 'Annullata') }}</span>
                         <h4>{{ event.title }}</h4>
-                        <p class="screening-meta"><i class="fas fa-calendar-days" aria-hidden="true"></i><time :datetime="event.startsAt">{{ dateLabel(event) }}</time><span> · {{ event.timeZone }}</span></p>
+                        <p class="screening-meta"><i class="fas fa-calendar-alt" aria-hidden="true"></i><time :datetime="event.startsAt">{{ dateLabel(event) }}</time><span> · {{ event.timeZone }}</span></p>
                         <p v-if="event.location" class="screening-location"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ event.location }}</p>
                     </div>
                 </header>
@@ -288,26 +288,26 @@ onBeforeUnmount(() => { disposed = true; epoch++; clearInterval(timer); window.r
 
 <style scoped>
 .club-calendar { min-width: 0; color: var(--text-primary); }
-.calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .calendar-header h2 { margin: 0; font: 500 1.8rem/1.2 'Newsreader', Georgia, serif; text-transform: capitalize; }
-.calendar-header nav { display: flex; gap: 4px; }
-.club-calendar button { min-height: 44px; min-width: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.calendar-header nav { display: flex; gap: var(--sp-1); }
+.club-calendar button { min-height: 44px; min-width: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border-color); border-radius: var(--r-sm); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .club-calendar button:disabled { opacity: .5; cursor: default; }
 .club-calendar button:focus-visible, .screening:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: 2px; }
 .club-calendar button:hover:not(:disabled) { background: var(--bg-3); }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-.weekday { padding: 6px 0 10px; text-align: center; color: var(--text-secondary); font-size: .8rem; }
-.club-calendar .calendar-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 5px 1px; border-color: transparent; font-variant-numeric: tabular-nums; }
+.weekday { padding: var(--sp-2) 0 var(--sp-2h); text-align: center; color: var(--text-secondary); font-size: var(--fs-sm); }
+.club-calendar .calendar-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: var(--sp-1) 1px; border-color: transparent; font-variant-numeric: tabular-nums; }
 .club-calendar .calendar-day.selected { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); font-weight: 800; }
 .calendar-day[aria-current="date"] { border-color: var(--action-club-border); }
-.day-count { min-width: 14px; height: 14px; font-size: .65rem; line-height: 14px; border-radius: 50%; background: var(--bg-3); color: var(--text-primary); }
-.calendar-agenda { margin-top: 28px; }
-.calendar-month-only .calendar-header { min-height: 44px; padding-right: 44px; margin-bottom: 8px; gap: 4px; flex-wrap: nowrap; }
-.calendar-month-only .calendar-header h2 { min-width: 0; font-size: 1.125rem; }
+.day-count { min-width: 14px; height: 14px; font-size: var(--fs-xs); line-height: 14px; border-radius: 50%; background: var(--bg-3); color: var(--text-primary); }
+.calendar-agenda { margin-top: var(--sp-5); }
+.calendar-month-only .calendar-header { min-height: 44px; padding-right: 44px; margin-bottom: var(--sp-2); gap: var(--sp-1); flex-wrap: nowrap; }
+.calendar-month-only .calendar-header h2 { min-width: 0; font-size: var(--fs-lg); }
 .calendar-month-only .calendar-header nav { gap: 0; flex-shrink: 0; }
-.calendar-month-only .calendar-header button { padding: 8px; }
+.calendar-month-only .calendar-header button { padding: var(--sp-2); }
 .calendar-month-only .calendar-grid { gap: 2px; }
-.club-calendar.calendar-month-only .calendar-day { min-height: 44px; font-size: .875rem; gap: 2px; }
+.club-calendar.calendar-month-only .calendar-day { min-height: 44px; font-size: var(--fs-base); gap: 2px; }
 .calendar-month-only .calendar-day:not(.has-events) { cursor: default; }
 .calendar-month-only .calendar-day.has-events, .calendar-legend-icon {
     border: 1px solid rgba(var(--sand-rgb), .65);
@@ -317,51 +317,51 @@ onBeforeUnmount(() => { disposed = true; epoch++; clearInterval(timer); window.r
 .calendar-month-only .calendar-day[aria-current="date"] { border-color: var(--text-secondary); border-style: dashed; }
 .calendar-month-only .calendar-day.has-events { font-weight: 800; }
 .calendar-month-only .calendar-day.has-events:hover { background: color-mix(in srgb, var(--sand) 25%, var(--bg-3)); }
-.calendar-ticket-mark { display: flex; align-items: center; gap: 3px; font-size: .625rem; line-height: 1; }
-.calendar-legend { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border-1); margin: 12px 0 0; padding-top: 10px; color: var(--text-secondary); font-size: .8125rem; }
-.calendar-legend-icon { display: grid; flex: 0 0 18px; height: 18px; place-items: center; border-radius: 4px; font-size: .625rem; }
-.calendar-month-only .weekday { padding-bottom: 6px; font-size: .75rem; }
-.calendar-loading { margin: 10px 0 0; color: var(--text-secondary); font-size: .875rem; }
-.calendar-agenda h3 { margin: 0 0 12px; color: var(--text-secondary); font-size: .875rem; text-transform: capitalize; }
+.calendar-ticket-mark { display: flex; align-items: center; gap: 3px; font-size: var(--fs-xs); line-height: 1; }
+.calendar-legend { display: flex; align-items: center; gap: var(--sp-2); border-top: 1px solid var(--border-1); margin: var(--sp-3) 0 0; padding-top: var(--sp-2h); color: var(--text-secondary); font-size: var(--fs-sm); }
+.calendar-legend-icon { display: grid; flex: 0 0 18px; height: 18px; place-items: center; border-radius: var(--r-xs); font-size: var(--fs-xs); }
+.calendar-month-only .weekday { padding-bottom: var(--sp-2); font-size: var(--fs-xs); }
+.calendar-loading { margin: var(--sp-2h) 0 0; color: var(--text-secondary); font-size: var(--fs-base); }
+.calendar-agenda h3 { margin: 0 0 var(--sp-3); color: var(--text-secondary); font-size: var(--fs-base); text-transform: capitalize; }
 .calendar-agenda:has(.screening) > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .calendar-empty, .screening-meta, .screening-location { color: var(--text-secondary); line-height: 1.5; }
 .screening { overflow-wrap: anywhere; }
-.screening + .screening { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-2); }
+.screening + .screening { margin-top: var(--sp-4h); padding-top: var(--sp-4h); border-top: 1px solid var(--border-2); }
 .screening:focus-visible { outline-offset: -2px; }
-.screening-hero { display: flex; align-items: center; gap: 22px; padding: 4px 33px 20px 0; }
+.screening-hero { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-1) var(--sp-6) var(--sp-4h) 0; }
 .club-calendar .screening-poster { position: relative; flex: 0 0 87px; width: 87px; padding: 0; overflow: hidden; border: 0; }
 .screening-poster img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; transition: transform 230ms var(--ease-out); }
 @media (hover: hover) { .screening-poster:hover img { transform: scale(1.05); } }
 .screening-heading { min-width: 0; }
-.screening h4 { margin: 0 0 9px; font: 400 clamp(1.8rem, 5vw, 2.8rem)/1.02 'Newsreader', Georgia, serif; letter-spacing: -.025em; }
-.screening-status { color: var(--text-secondary); font-size: .85rem; }
-.screening-meta, .screening-location { margin: 6px 0 0; font-size: .875rem; }
-.screening-meta i, .screening-location i { margin-inline-end: 6px; color: var(--sand-soft); }
-.screening-rsvp, .screening-participants { padding: 14px 0; border-top: 1px solid var(--border-1); }
-.screening-response { margin: 0 0 9px; font-size: .875rem; }
-.screening-actions, .screening-tools { display: flex; flex-wrap: wrap; gap: 6px; }
-.screening-actions button, .screening-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: .875rem; }
+.screening h4 { margin: 0 0 var(--sp-2); font: 400 clamp(1.8rem, 5vw, 2.8rem)/1.02 'Newsreader', Georgia, serif; letter-spacing: -.025em; }
+.screening-status { color: var(--text-secondary); font-size: var(--fs-base); }
+.screening-meta, .screening-location { margin: var(--sp-2) 0 0; font-size: var(--fs-base); }
+.screening-meta i, .screening-location i { margin-inline-end: var(--sp-2); color: var(--sand-soft); }
+.screening-rsvp, .screening-participants { padding: var(--sp-4) 0; border-top: 1px solid var(--border-1); }
+.screening-response { margin: 0 0 var(--sp-2); font-size: var(--fs-base); }
+.screening-actions, .screening-tools { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.screening-actions button, .screening-tools button { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: var(--fs-base); }
 .screening-actions button[aria-pressed="true"], .screening-actions button[aria-pressed="true"]:hover:not(:disabled) {
     border-color: var(--sand); background: var(--sand); color: var(--text-on-accent); font-weight: 800;
 }
 .screening-actions button:active i { transform: scale(.85); }
 .screening-actions button i { transition: transform 150ms var(--ease-out); }
-.participant-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
-.participant-heading h5 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--sand-soft); font-size: .875rem; }
-.participant-heading > span { color: var(--text-secondary); font-size: .8125rem; }
+.participant-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-1); }
+.participant-heading h5 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--sand-soft); font-size: var(--fs-base); }
+.participant-heading > span { color: var(--text-secondary); font-size: var(--fs-sm); }
 .participant-scroll { max-height: 11rem; overflow-y: auto; overscroll-behavior: contain; }
 .participant-scroll:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
 .participant-list { list-style: none; padding: 0; margin: 0; }
-.participant-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 8px; min-height: 44px; padding: 5px 3px; font-size: .875rem; }
+.participant-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: var(--sp-2); min-height: 44px; padding: var(--sp-1) 3px; font-size: var(--fs-base); }
 .participant-list li + li { border-top: 1px solid var(--border-1); }
-.participant-name { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.participant-name { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 .participant-initials { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border: 1px solid var(--border-2); border-radius: 50%; background: var(--bg-4); color: var(--text-secondary); font: 800 .6875rem/1 var(--font-body); }
-.participant-status { color: var(--text-secondary); text-align: right; font-size: .8125rem; }
+.participant-status { color: var(--text-secondary); text-align: right; font-size: var(--fs-sm); }
 .participant-status.accepted { color: var(--sand-soft); }
-.screening-tools { justify-content: flex-end; gap: 2px; padding-top: 7px; border-top: 1px solid var(--border-1); }
+.screening-tools { justify-content: flex-end; gap: 2px; padding-top: var(--sp-2); border-top: 1px solid var(--border-1); }
 .club-calendar .screening-tools button { border-color: transparent; color: var(--text-secondary); }
 .club-calendar .screening-cancel, .club-calendar .screening-tools .screening-cancel { color: var(--danger); }
-.calendar-error, .cancel-confirm { margin-top: 14px; padding: 14px; background: var(--bg-3); border-radius: 8px; }
-.cancel-confirm button + button { margin-left: 6px; }
-@media (max-width: 420px) { .calendar-grid { gap: 0; } .club-calendar .calendar-day { min-height: 48px; } .calendar-header h2 { font-size: 1.55rem; } .screening-hero { gap: 12px; padding-inline-end: 27px; } .club-calendar .screening-poster { flex-basis: 62px; width: 62px; } .screening-actions button { padding-inline: 7px; font-size: .8rem; } }
+.calendar-error, .cancel-confirm { margin-top: var(--sp-4); padding: var(--sp-4); background: var(--bg-3); border-radius: var(--r-sm); }
+.cancel-confirm button + button { margin-left: var(--sp-2); }
+@media (max-width: 420px) { .calendar-grid { gap: 0; } .club-calendar .calendar-day { min-height: 48px; } .calendar-header h2 { font-size: var(--fs-xl); } .screening-hero { gap: var(--sp-3); padding-inline-end: 27px; } .club-calendar .screening-poster { flex-basis: 62px; width: 62px; } .screening-actions button { padding-inline: var(--sp-2); font-size: var(--fs-sm); } }
 </style>

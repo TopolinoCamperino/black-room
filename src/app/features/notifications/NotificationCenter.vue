@@ -329,7 +329,7 @@ function relativeDate(value: string): string {
 }
 function kindIcon(kind: NotificationKind): string {
     if (kind === 'club_screening_rating_request') return 'fa-star';
-    return kind.startsWith('club_screening_') ? 'fa-calendar-days' : kind.startsWith('club_') ? 'fa-users' : 'fa-user-group';
+    return kind.startsWith('club_screening_') ? 'fa-calendar-alt' : kind.startsWith('club_') ? 'fa-users' : 'fa-user-group';
 }
 function kindLabel(kind: NotificationKind): string { return kind.startsWith('club_') ? t('notifications.clubCategory', 'Club') : t('notifications.friendsCategory', 'Amicizie'); }
 </script>
@@ -398,7 +398,7 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
     color: var(--text-2);
     cursor: pointer;
 }
-.notification-center__trigger { position: relative; color: var(--sand-ivory); font-size: 18px; }
+.notification-center__trigger { position: relative; color: var(--sand-ivory); font-size: var(--fs-lg); }
 .notification-center button:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
 .notification-center__trigger:is(:hover, [aria-expanded="true"]),
 .notification-center__close:hover, .notification-center__refresh:hover, .notification-center__mark-read:hover {
@@ -412,7 +412,7 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
     place-items: center;
     min-width: 20px;
     height: 20px;
-    padding-inline: 4px;
+    padding-inline: var(--sp-1);
     border: 2px solid var(--bg-1);
     border-radius: var(--r-pill);
     background: var(--sand);
@@ -436,11 +436,11 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
     box-shadow: var(--shadow-3);
 }
 .notification-center__panel:focus { outline: none; }
-.notification-center__header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 16px 10px 20px; }
+.notification-center__header { display: flex; align-items: flex-start; justify-content: space-between; padding: var(--sp-4) var(--sp-4) var(--sp-2h) var(--sp-4h); }
 .notification-center__header h2 { margin: 0; color: var(--sand-ivory); font: 800 21px/1.2 var(--font-body); }
-.notification-center__header p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
-.notification-center__close { margin: -5px -4px 0 0; font-size: 16px; }
-.notification-center__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 0 12px 10px; }
+.notification-center__header p { margin: var(--sp-1) 0 0; color: var(--text-2); font-size: var(--fs-sm); }
+.notification-center__close { margin: -5px -4px 0 0; font-size: var(--fs-md); }
+.notification-center__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-2); padding: 0 var(--sp-3) var(--sp-2h); }
 .notification-center__filters {
     display: flex;
     gap: 2px;
@@ -451,25 +451,25 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
 }
 .notification-center__filters button {
     min-height: 34px;
-    padding-inline: 10px;
+    padding-inline: var(--sp-2h);
     border-radius: var(--r-pill);
     color: var(--text-2);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 800;
 }
 .notification-center__filters button.active { background: var(--sand); color: var(--text-on-accent); }
 .notification-center__filters button:not(.active):hover { background: var(--bg-3); }
-.notification-center__toolbar-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
-.notification-center__mark-all { min-height: 44px; padding-inline: 4px; color: var(--sand-soft); cursor: pointer; font-size: 12px; text-align: start; }
+.notification-center__toolbar-actions { display: flex; align-items: center; gap: var(--sp-1); margin-inline-start: auto; }
+.notification-center__mark-all { min-height: 44px; padding-inline: var(--sp-1); color: var(--sand-soft); cursor: pointer; font-size: var(--fs-xs); text-align: start; }
 .notification-center__mark-all:disabled { opacity: .45; cursor: default; }
-.notification-center__feed { min-height: 90px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--border-1); padding: 6px 8px 8px; }
-.notification-center__state { display: grid; place-items: center; gap: 10px; min-height: 110px; padding: 22px; color: var(--text-2); font-size: 13px; text-align: center; }
+.notification-center__feed { min-height: 90px; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--border-1); padding: var(--sp-2) var(--sp-2) var(--sp-2); }
+.notification-center__state { display: grid; place-items: center; gap: var(--sp-2h); min-height: 110px; padding: var(--sp-5); color: var(--text-2); font-size: var(--fs-sm); text-align: center; }
 .notification-center__state--error, .notification-center__inline-error, .notification-center__action-error { color: var(--danger-soft, var(--danger)); }
 .notification-center__state button, .notification-center__inline-error button, .notification-center__action-error button { color: var(--sand-soft); cursor: pointer; text-decoration: underline; }
 .notification-center__item { position: relative; margin-block: 2px; border-radius: var(--r-sm); }
 .notification-center__item.is-unread { background: rgba(var(--sand-rgb), .07); }
-.notification-center__item-open { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 76px; padding: 12px 52px 12px 12px; border-radius: inherit; text-align: start; cursor: pointer; }
+.notification-center__item-open { display: flex; align-items: flex-start; gap: var(--sp-3); width: 100%; min-height: 76px; padding: var(--sp-3) 52px var(--sp-3) var(--sp-3); border-radius: inherit; text-align: start; cursor: pointer; }
 .notification-center__item-open:hover { background: var(--bg-3); }
 .notification-center__icon {
     display: grid;
@@ -480,21 +480,21 @@ function kindLabel(kind: NotificationKind): string { return kind.startsWith('clu
     border-radius: var(--r-sm);
     background: var(--bg-3);
     color: var(--sand-soft);
-    font-size: 14px;
+    font-size: var(--fs-base);
 }
 .notification-center__item.is-club .notification-center__icon { background: var(--action-club-bg); border-color: var(--action-club-border); color: var(--action-club-text); }
 .notification-center__copy { display: grid; min-width: 0; gap: 3px; }
-.notification-center__category { color: var(--sand-soft); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.notification-center__message { color: var(--text-1); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
-.notification-center__copy time { color: var(--text-3); font-size: 12px; }
+.notification-center__category { color: var(--sand-soft); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.notification-center__message { color: var(--text-1); font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+.notification-center__copy time { color: var(--text-3); font-size: var(--fs-xs); }
 .notification-center__unread-dot { position: absolute; top: 11px; right: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--sand); }
 .notification-center__mark-read { position: absolute; top: 50%; right: 3px; transform: translateY(-50%); }
 .notification-center__mark-read:disabled { opacity: .5; }
-.notification-center__load-more { display: block; width: 100%; min-height: 44px; color: var(--sand-soft); cursor: pointer; font-size: 12px; }
+.notification-center__load-more { display: block; width: 100%; min-height: 44px; color: var(--sand-soft); cursor: pointer; font-size: var(--fs-xs); }
 .notification-center__load-more:disabled { opacity: .6; cursor: wait; }
-.notification-center__inline-error { padding: 12px 16px; font-size: 12px; text-align: center; }
-.notification-center__action-error { display: flex; align-items: center; gap: 4px; padding: 0 16px 9px 60px; font-size: 12px; }
-@media (max-width: 680px) {
+.notification-center__inline-error { padding: var(--sp-3) var(--sp-4); font-size: var(--fs-xs); text-align: center; }
+.notification-center__action-error { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-4) var(--sp-2) 60px; font-size: var(--fs-xs); }
+@media (max-width: 760px) {
     .notification-center__panel { position: fixed; inset: calc(var(--header-h) + 6px) 12px auto; width: auto; max-height: calc(100dvh - var(--header-h) - 18px - env(safe-area-inset-bottom)); }
 }
 </style>

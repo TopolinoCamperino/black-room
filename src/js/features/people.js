@@ -479,10 +479,12 @@ async showDirectorFilmography(directorName) {
                         // Ask user for confirmation if name doesn't match exactly
                         const isExactMatch = director.name.toLowerCase() === cleanedName.toLowerCase();
                         if (!isExactMatch) {
-                            const confirmed = confirm(`Trovato "${director.name}" per la ricerca "${cleanedName}".\n\nConfermi che è il regista corretto?`);
+                            const confirmed = await this.showConfirmationModalAsync(
+                                window.i18n.t('person.directorConfirm', { query: cleanedName, name: director.name }),
+                                { title: window.i18n.t('person.directorConfirmTitle') }
+                            );
                             if (!confirmed) {
                                 this.showLoading(false);
-                                alert(`Ricerca annullata.\n\nPuoi cercare "${cleanedName}" manualmente nella barra di ricerca principale.`);
                                 return;
                             }
                         }
@@ -499,18 +501,18 @@ async showDirectorFilmography(directorName) {
             } catch (apiError) {
                 console.warn('API search failed:', apiError);
                 this.showLoading(false);
-                alert(`Errore durante la ricerca di "${cleanedName}": ${apiError.message}\n\nProva a cercarlo manualmente nella barra di ricerca principale.`);
+                this.showNotification(window.i18n.t('person.directorError', { name: cleanedName }), 'error');
                 return;
             }
 
             // Final fallback: show message
             this.showLoading(false);
-            alert(`Regista "${cleanedName}" non trovato.\n\nPuoi cercarlo manualmente:\n1. Usa la barra di ricerca principale\n2. Digita "${cleanedName}"\n3. Seleziona dai risultati`);
+            this.showNotification(window.i18n.t('person.directorNotFound', { name: cleanedName }), 'error');
 
         } catch (error) {
             this.showLoading(false);
             console.error('Error showing director filmography:', error);
-            alert(`Errore nel caricamento della filmografia di "${directorName}": ${error.message}`);
+            this.showNotification(window.i18n.t('person.directorError', { name: directorName }), 'error');
         }
     },
 

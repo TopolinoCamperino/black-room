@@ -315,7 +315,7 @@ defineExpose({ load });
     </header>
 
     <div v-if="!session.authenticated" class="empty-state" data-testid="stats-auth-required">
-        <i class="fas fa-chart-bar"></i>
+        <i class="fas fa-chart-column"></i>
         <h3>{{ translate('stats.authRequiredTitle', 'Accedi per vedere le tue statistiche') }}</h3>
         <p>{{ translate('stats.authRequiredText', 'Registrati o accedi per visualizzare le tue statistiche personali') }}</p>
     </div>
@@ -326,7 +326,7 @@ defineExpose({ load });
     </div>
 
     <div v-else-if="error" class="empty-state" data-testid="stats-error">
-        <i class="fas fa-triangle-exclamation"></i>
+        <i class="fas fa-exclamation-triangle"></i>
         <h3>{{ translate('common.error', 'Errore nel caricamento') }}</h3>
         <p>{{ error }}</p>
     </div>

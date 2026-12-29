@@ -11,9 +11,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--sp-2h);
   min-height: 44px;
-  padding: 10px 20px;
+  padding: var(--sp-2h) var(--sp-4h);
   border: 1px solid transparent;
   border-radius: var(--r-sm);
   font-family: var(--font-body);
@@ -44,7 +44,7 @@
    FORM: input, select, textarea
    ========================================================================== */
 
-.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--sp-4); }
+.form-group { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-4); }
 .form-group label {
   font-weight: 800;
   font-size: var(--fs-sm);
@@ -56,7 +56,7 @@
 input[type="text"].list-search-input,
 textarea,
 select {
-  padding: 13px 18px;
+  padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-sm);
   border: 1px solid var(--border-2);
   background: var(--bg-2);
@@ -92,7 +92,7 @@ select {
 select option { background: var(--bg-2); color: var(--text-1); font-weight: 600; }
 
 input[type="date"] {
-  padding: 13px 18px;
+  padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-sm);
   border: 1px solid var(--border-2);
   background: var(--bg-2);
@@ -196,8 +196,8 @@ input[type="range"]::-moz-range-thumb {
 
 .home-tabs {
   display: inline-flex;
-  gap: 6px;
-  padding: 6px;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
   border-radius: var(--r-md);
   background: var(--bg-glass);
   border: 1px solid var(--border-1);
@@ -208,8 +208,8 @@ input[type="range"]::-moz-range-thumb {
 .home-tab {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 11px 22px;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-5);
   border-radius: var(--r-sm);
   color: var(--text-2);
   font-family: var(--font-display);
@@ -217,7 +217,7 @@ input[type="range"]::-moz-range-thumb {
   font-size: var(--fs-md);
   transition: color var(--dur-2), background var(--dur-2), box-shadow var(--dur-2), transform var(--dur-2) var(--ease-spring);
 }
-.home-tab i { font-size: 0.9rem; transition: transform var(--dur-2) var(--ease-spring); }
+.home-tab i { font-size: var(--fs-base); transition: transform var(--dur-2) var(--ease-spring); }
 .home-tab:hover { color: var(--text-1); transform: translateY(-1px); }
 .home-tab:hover i { transform: scale(1.2) rotate(-8deg); }
 .home-tab.active {
@@ -235,8 +235,8 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 13px;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
   border-radius: var(--r-sm);
   color: var(--text-2);
   font-family: var(--font-display);
@@ -247,7 +247,7 @@ input[type="range"]::-moz-range-thumb {
 
 /* Tab amici */
 .friend-tab {
-  padding: 10px 20px;
+  padding: var(--sp-2h) var(--sp-4h);
   border-radius: var(--r-sm);
   color: var(--text-2);
   font-weight: 800;
@@ -264,8 +264,8 @@ input[type="range"]::-moz-range-thumb {
 
 .view-toggle {
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
   border-radius: var(--r-sm);
   background: var(--bg-2);
   border: 1px solid var(--border-1);
@@ -283,22 +283,6 @@ input[type="range"]::-moz-range-thumb {
 .view-btn:hover { color: var(--text-1); transform: scale(1.08); }
 .view-btn.active { background: var(--sand); color: var(--text-on-accent); }
 
-.sort-controls,
-.filter-group {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-.sort-controls label,
-.filter-group label {
-  font-weight: 800;
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-  white-space: nowrap;
-}
-.sort-select,
-.filter-select { min-width: 200px; }
-
 /* Ricerca dentro le liste */
 .list-search-container {
   position: relative;
@@ -309,7 +293,7 @@ input[type="range"]::-moz-range-thumb {
   position: absolute;
   left: 15px;
   color: var(--text-3);
-  font-size: 0.85rem;
+  font-size: var(--fs-base);
   pointer-events: none;
 }
 .list-search-input {
@@ -329,7 +313,7 @@ input[type="range"]::-moz-range-thumb {
   justify-content: center;
   color: var(--text-3);
   background: var(--bg-4);
-  font-size: 0.7rem;
+  font-size: var(--fs-xs);
   transition: color var(--dur-1), transform var(--dur-1) var(--ease-spring);
 }
 .search-clear-btn:hover { color: var(--danger); transform: scale(1.12) rotate(90deg); }
@@ -367,7 +351,7 @@ input[type="range"]::-moz-range-thumb {
 .movie-genres span {
   display: inline-flex;
   align-items: center;
-  padding: 6px 14px;
+  padding: var(--sp-2) var(--sp-4);
   border-radius: var(--r-pill);
   background: var(--gradient-accent-soft);
   border: 1px solid var(--border-accent);
@@ -398,8 +382,8 @@ input[type="range"]::-moz-range-thumb {
 .reset-filters-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 20px;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4h);
   border-radius: var(--r-sm);
   background: var(--bg-3);
   border: 1px solid var(--border-2);

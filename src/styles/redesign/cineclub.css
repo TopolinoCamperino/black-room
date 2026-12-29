@@ -3,61 +3,60 @@
 .cineclub-reel{width:26px;height:26px;flex-shrink:0;color:var(--accent-soft)}
 
 /* Navigazione interna */
-.cineclub-navigation{display:flex;align-items:center;gap:10px;margin-bottom:10px;width:fit-content}
-.cineclub-back-button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid var(--border-2);border-radius:10px;background:var(--bg-2);color:var(--text-1);font-family:var(--font-body);font-weight:700;cursor:pointer}
+.cineclub-navigation{display:flex;align-items:center;gap:var(--sp-2h);margin-bottom:var(--sp-2h);width:fit-content}
+.cineclub-back-button{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-2h) var(--sp-4);border:1px solid var(--border-2);border-radius:var(--r-md);background:var(--bg-2);color:var(--text-1);font-family:var(--font-body);font-weight:700;cursor:pointer}
 
 /* Titoli editoriali */
 .cineclub-dashboard-page{min-width:0}
-.cineclub-program-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cineclub-program-toolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}
 .cineclub-social-layout{display:grid;grid-template-columns:minmax(0,1fr)}
 .cineclub-program{min-width:0}
-.cineclub-program-toolbar{margin-bottom:24px}
-.cineclub-program-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.cineclub-program-toolbar{margin-bottom:var(--sp-5)}
+.cineclub-program-tabs{display:flex;gap:var(--sp-1);flex-wrap:wrap}
 .cineclub-program-tabs button,.cineclub-details-link,.cineclub-story-title{border:0;background:transparent;color:var(--text-1);font:inherit;cursor:pointer}
-.cineclub-program-tabs button{min-height:48px;padding:10px 14px;border-bottom:2px solid transparent;color:var(--text-2)}
+.cineclub-program-tabs button{min-height:48px;padding:var(--sp-2h) var(--sp-4);border-bottom:2px solid transparent;color:var(--text-2)}
 .cineclub-program-tabs button[aria-selected=true]{border-color:var(--sand);color:var(--sand-soft)}
-.cineclub-featured{position:relative;isolation:isolate;display:grid;align-items:end;min-height:360px;overflow:hidden;border-radius:12px;background:var(--bg-2);margin-bottom:28px}
+.cineclub-featured{position:relative;isolation:isolate;display:grid;align-items:end;min-height:360px;overflow:hidden;border-radius:var(--r-md);background:var(--bg-2);margin-bottom:var(--sp-5)}
 .cineclub-featured>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .cineclub-featured::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg-1),rgba(2,10,13,.8) 55%,rgba(2,10,13,.25))}
-.cineclub-featured-copy{padding:28px;max-width:65ch}
+.cineclub-featured-copy{padding:var(--sp-5);max-width:65ch}
 .cineclub-featured h2{font:400 clamp(28px,3vw,44px)/1.1 var(--font-editorial);overflow-wrap:anywhere}
-.cineclub-proposer,.cineclub-preferences,.cineclub-featured-actions,.cineclub-story-vote{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.cineclub-proposer,.cineclub-preferences{margin-top:12px;color:var(--text-2);line-height:1.5}
+.cineclub-proposer,.cineclub-preferences,.cineclub-featured-actions,.cineclub-story-vote{display:flex;align-items:center;gap:var(--sp-2h);flex-wrap:wrap}
+.cineclub-proposer,.cineclub-preferences{margin-top:var(--sp-3);color:var(--text-2);line-height:1.5}
 .cineclub-preferences{color:var(--sand-soft)}
-.cineclub-featured-actions{margin-top:20px}
-.cineclub-vote-primary{min-height:44px;padding:10px 16px;border:1px solid var(--sand);border-radius:8px;background:var(--sand);color:var(--text-on-accent);font:700 15px var(--font-body);cursor:pointer}
+.cineclub-featured-actions{margin-top:var(--sp-4h)}
+.cineclub-vote-primary{min-height:44px;padding:var(--sp-2h) var(--sp-4);border:1px solid var(--sand);border-radius:var(--r-sm);background:var(--sand);color:var(--text-on-accent);font:700 15px var(--font-body);cursor:pointer}
 .cineclub-vote-primary[aria-pressed=true]{background:var(--bg-1);color:var(--sand-soft)}
 .cineclub-vote-primary:disabled{opacity:.6;cursor:wait}
-.cineclub-details-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--sand-soft)}
-.cineclub-story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cineclub-details-link{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;color:var(--sand-soft)}
+.cineclub-story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4)}
 .cineclub-story-card{min-width:0}
-.cineclub-story-card>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bg-2)}
-.cineclub-story-copy{padding-top:12px}
+.cineclub-story-card>img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r-sm);background:var(--bg-2)}
+.cineclub-story-copy{padding-top:var(--sp-3)}
 .cineclub-story-title{font-weight:800;text-align:left;overflow-wrap:anywhere;min-height:44px}
-.cineclub-story-copy p{margin:6px 0;color:var(--text-2);font-size:14px;line-height:1.5}
-.cineclub-story-vote{justify-content:space-between;margin-top:12px;font-size:14px;color:var(--sand-soft)}
-.cineclub-ranking{margin-top:32px}
-.cineclub-schedule-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--action-club-border);border-radius:8px;background:var(--action-club-bg);color:var(--action-club-text);font:700 14px var(--font-body);cursor:pointer}
+.cineclub-story-copy p{margin:var(--sp-2) 0;color:var(--text-2);font-size:var(--fs-base);line-height:1.5}
+.cineclub-story-vote{justify-content:space-between;margin-top:var(--sp-3);font-size:var(--fs-base);color:var(--sand-soft)}
+.cineclub-ranking{margin-top:var(--sp-6)}
+.cineclub-schedule-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-2h) var(--sp-4);border:1px solid var(--action-club-border);border-radius:var(--r-sm);background:var(--action-club-bg);color:var(--action-club-text);font:700 14px var(--font-body);cursor:pointer}
 .cineclub-schedule-btn:hover{background:var(--action-club-hover)}
 .cineclub-schedule-btn:focus-visible{outline:2px solid var(--action-club-text);outline-offset:2px}
 .cineclub-program-tabs button:focus-visible,.cineclub-vote-primary:focus-visible,.cineclub-details-link:focus-visible,.cineclub-story-title:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
-@media(max-width:600px){.cineclub-featured-copy{padding:20px}.cineclub-featured{min-height:320px}.cineclub-story-grid{grid-template-columns:minmax(0,1fr)}}
-.cineclub-page-header{margin-bottom:20px}
-.cineclub-page-header h1{display:flex;align-items:center;gap:12px;margin:0}
-.cineclub-page-header h1+.cineclub-page-controls{margin-top:16px}
+@media(max-width:600px){.cineclub-featured-copy{padding:var(--sp-4h)}.cineclub-featured{min-height:320px}.cineclub-story-grid{grid-template-columns:minmax(0,1fr)}}
+.cineclub-page-header{margin-bottom:var(--sp-4h)}
+.cineclub-page-header h1{display:flex;align-items:center;gap:var(--sp-3);margin:0}
+.cineclub-page-header h1+.cineclub-page-controls{margin-top:var(--sp-4)}
 .cineclub-page-header h1 i{color:var(--sand-soft)}
-.cineclub-page-header p{color:var(--text-2);font-weight:600;margin-top:8px}
+.cineclub-page-header p{color:var(--text-2);font-weight:600;margin-top:var(--sp-2)}
 .cineclub-carousel-heading h2,.cineclub-community-heading h2,.cineclub-ranking>h2{margin:0;font-family:var(--font-editorial);font-size:var(--fs-xl);font-weight:400;line-height:1.2;letter-spacing:-.01em;color:var(--text-1)}
-.cineclub-ranking>h2{margin-bottom:14px}
+.cineclub-ranking>h2{margin-bottom:var(--sp-4)}
 
 /* Community */
-.cineclub-carousel-heading,.cineclub-community-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.cineclub-carousel-heading,.cineclub-community-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-2h);margin-bottom:var(--sp-4)}
 .cineclub-community-heading{margin-bottom:0}
-.cineclub-admin-badge{flex-shrink:0;color:var(--sand);font:700 .72rem/1.2 var(--font-body);border:1px solid var(--border-color);border-radius:4px;padding:2px 7px}
-.cineclub-see-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 6px;border:0;background:transparent;color:var(--sand-soft);font-family:var(--font-body);font-weight:700;cursor:pointer}
-.cineclub-see-all .counter-number{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cineclub-admin-badge{flex-shrink:0;color:var(--sand);font:700 .72rem/1.2 var(--font-body);border:1px solid var(--border-color);border-radius:var(--r-xs);padding:2px var(--sp-2)}
+.cineclub-see-all{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-2) var(--sp-2);border:0;background:transparent;color:var(--sand-soft);font-family:var(--font-body);font-weight:700;cursor:pointer}
 .cineclub-members-list,.cineclub-top-films-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.cineclub-member-item,.cineclub-top-film-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--border-1);border-radius:0;background:transparent;color:var(--text-1);font-family:var(--font-body);text-align:left}
+.cineclub-member-item,.cineclub-top-film-item{display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-3) 0;border:0;border-bottom:1px solid var(--border-1);border-radius:0;background:transparent;color:var(--text-1);font-family:var(--font-body);text-align:left}
 .cineclub-member-item:last-child,.cineclub-top-film-item:last-child{border-bottom:0}
 .cineclub-member-avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:var(--bg-3);color:var(--sand-soft);font-weight:800}
 .cineclub-member-item .member-name{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}
@@ -66,115 +65,105 @@
 .cineclub-top-film-item:hover{background:var(--bg-2)}
 .cineclub-top-film-item .film-rank{width:26px;flex-shrink:0;color:var(--sand-soft);font-weight:800}
 .cineclub-top-film-item .film-title{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
-.cineclub-top-film-item .film-votes{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;color:var(--amber);font-weight:800;font-size:var(--fs-sm)}
+.cineclub-top-film-item .film-votes{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);flex-wrap:wrap;color:var(--amber);font-weight:800;font-size:var(--fs-sm)}
 .cineclub-top-film-item .film-votes i{font-size:.82em}
 .cineclub-top-film-item .film-votes-count{flex-basis:100%;text-align:right;color:var(--text-3);font-weight:700}
 
 /* Carosello */
-.cineclub-carousel-heading h2{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:var(--fs-xl)}
-.cineclub-collection-message{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;min-height:120px;padding:24px;border:1px solid var(--border-1);border-radius:12px;background:var(--bg-2);color:var(--text-2);text-align:center}
+.cineclub-carousel-heading h2{display:inline-flex;align-items:center;gap:var(--sp-2h);margin:0;font-size:var(--fs-xl)}
+.cineclub-collection-message{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--sp-4);min-height:120px;padding:var(--sp-5);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-2);color:var(--text-2);text-align:center}
 
 /* Controlli raccolte */
-.cineclub-da-vedere-container,.cineclub-visti-container,.cineclub-utenti-container{display:flex;flex-direction:column;gap:8px;min-width:0}
-.cineclub-page-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.cineclub-view-toggle{display:inline-flex;align-items:center;gap:4px;height:48px;padding:1px;border:1px solid var(--border-1);border-radius:10px;background:var(--bg-2)}
-.cineclub-view-btn{width:44px;height:44px;display:inline-grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--text-2);cursor:pointer}
+.cineclub-da-vedere-container,.cineclub-visti-container,.cineclub-utenti-container{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.cineclub-page-controls{display:flex;align-items:center;gap:var(--sp-2h);flex-wrap:wrap;margin-bottom:var(--sp-4)}
+.cineclub-view-toggle{display:inline-flex;align-items:center;gap:var(--sp-1);height:48px;padding:1px;border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-2)}
+.cineclub-view-btn{width:44px;height:44px;display:inline-grid;place-items:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);cursor:pointer}
 .cineclub-view-btn:hover{background:var(--bg-3);color:var(--text-1)}
 .cineclub-view-btn.active{background:var(--sand);color:var(--text-on-accent)}
-.cineclub-export-group{display:inline-flex;gap:6px}
-.cineclub-export-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:9px 14px;border:1px solid var(--border-2);border-radius:9px;background:var(--bg-2);color:var(--text-2);font-family:var(--font-body);font-weight:700;font-size:var(--fs-sm);cursor:pointer}
-.cineclub-page-stats{display:inline-flex;align-items:center;min-height:48px;padding:9px 14px;border:1px solid var(--border-1);border-radius:9px;background:var(--bg-2);color:var(--text-2);font-family:var(--font-body);font-weight:800;font-size:var(--fs-sm)}
-.cineclub-page .sort-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;color:var(--text-2);font-family:var(--font-body);font-weight:700}
+.cineclub-export-group{display:inline-flex;gap:var(--sp-2)}
+.cineclub-export-btn{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:48px;padding:var(--sp-2) var(--sp-4);border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg-2);color:var(--text-2);font-family:var(--font-body);font-weight:700;font-size:var(--fs-sm);cursor:pointer}
+.cineclub-page-stats{display:inline-flex;align-items:center;min-height:48px;padding:var(--sp-2) var(--sp-4);border:1px solid var(--border-1);border-radius:var(--r-sm);background:var(--bg-2);color:var(--text-2);font-family:var(--font-body);font-weight:800;font-size:var(--fs-sm)}
 
 /* Griglia / elenco */
-.cineclub-films-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px}
-.cineclub-films-list{display:flex;flex-direction:column;gap:10px}
-.cineclub-film-card,.cineclub-visti-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-1);border-radius:12px;background:var(--bg-2);overflow:hidden;cursor:pointer}
+.cineclub-films-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:var(--sp-4)}
+.cineclub-films-list{display:flex;flex-direction:column;gap:var(--sp-2h)}
+.cineclub-film-card,.cineclub-visti-card{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-2);overflow:hidden;cursor:pointer}
 .cineclub-film-card:hover,.cineclub-visti-card:hover{border-color:var(--border-accent);transform:none;box-shadow:none}
-.film-card-poster-wrap{position:relative;aspect-ratio:2/3;background:var(--bg-3);overflow:hidden;height:auto}
-.film-card-poster-placeholder{display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:2rem}
-.film-card-poster{display:block;width:100%;height:100%;object-fit:cover}
-.film-card-body{display:flex;flex-direction:column;gap:8px;padding:12px}
-.film-card-title{display:-webkit-box;font-family:var(--font-body);font-weight:800;font-size:var(--fs-md);line-height:1.35;white-space:normal;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.film-card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--text-3);font-size:var(--fs-sm);font-weight:700}
-.film-card-avg-rating{display:inline-flex;align-items:center;gap:4px;color:var(--amber)}
 .cineclub-films-list .cineclub-film-card,.cineclub-films-list .cineclub-visti-card{flex-direction:row;align-items:stretch}
-.cineclub-films-list .film-card-poster-wrap{flex:0 0 84px;width:84px}
-.cineclub-films-list .film-card-body{flex:1;justify-content:center}
-.film-card-votes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.vote-btn{position:relative;display:inline-flex;align-items:center;gap:5px;width:auto;min-width:44px;height:44px;padding:0 6px;border:1px solid var(--border-2);border-radius:9px;background:var(--bg-3);color:var(--text-2);font-family:var(--font-body);font-weight:800;font-size:var(--fs-sm);cursor:pointer}
+.film-card-votes{display:flex;align-items:center;gap:var(--sp-1);flex-wrap:wrap}
+.vote-btn{position:relative;display:inline-flex;align-items:center;gap:var(--sp-1);width:auto;min-width:44px;height:44px;padding:0 var(--sp-2);border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg-3);color:var(--text-2);font-family:var(--font-body);font-weight:800;font-size:var(--fs-sm);cursor:pointer}
 .vote-btn>i{font-size:.85em}
 .vote-btn:hover:not(:disabled){border-color:var(--border-accent);color:var(--text-1);box-shadow:none}
 .vote-btn.active{background:var(--sand);border-color:var(--sand);color:var(--text-on-accent)}
 .vote-btn:disabled{opacity:.55;cursor:default}
-.vote-tooltip{position:absolute;bottom:calc(100% + 8px);left:0;z-index:var(--z-tooltip);max-width:min(220px,70vw);padding:6px 9px;border:1px solid var(--border-2);border-radius:8px;background:var(--bg-1);color:var(--text-1);font-size:var(--fs-xs);pointer-events:none;visibility:hidden;white-space:nowrap}
+.vote-tooltip{position:absolute;bottom:calc(100% + 8px);left:0;z-index:var(--z-tooltip);max-width:min(220px,70vw);padding:var(--sp-2) var(--sp-2);border:1px solid var(--border-2);border-radius:var(--r-sm);background:var(--bg-1);color:var(--text-1);font-size:var(--fs-xs);pointer-events:none;visibility:hidden;white-space:nowrap}
 .vote-btn:hover .vote-tooltip,.vote-btn:focus-visible .vote-tooltip{visibility:visible}
 
 /* Utenti: schede espandibili */
-.cineclub-utenti-container{gap:16px}
-.cineclub-utenti-member{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--border-1);border-radius:12px;background:var(--bg-2);box-shadow:none}
+.cineclub-utenti-container{gap:var(--sp-4)}
+.cineclub-utenti-member{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-4) var(--sp-4);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-2);box-shadow:none}
 .cineclub-utenti-member:hover{border-color:var(--border-accent)}
-.cineclub-utenti-member-name{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;border-radius:8px;background:transparent;color:var(--text-1);font-family:var(--font-body);font-size:var(--fs-lg);font-weight:800;text-align:left;cursor:pointer}
+.cineclub-utenti-member-name{display:flex;align-items:center;gap:var(--sp-2h);width:100%;min-height:44px;padding:var(--sp-1) 0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-1);font-family:var(--font-body);font-size:var(--fs-lg);font-weight:800;text-align:left;cursor:pointer}
 .cineclub-utenti-member-name>i:first-child{color:var(--accent-soft)}
 .cineclub-utenti-member-name>span:first-of-type{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
-.cineclub-utenti-count{flex-shrink:0;padding:1px 8px;border-radius:var(--r-pill);background:var(--bg-3);color:var(--text-2);font-size:var(--fs-xs);font-weight:800}
+.cineclub-utenti-count{flex-shrink:0;padding:1px var(--sp-2);border-radius:var(--r-pill);background:var(--bg-3);color:var(--text-2);font-size:var(--fs-xs);font-weight:800}
 .cineclub-utenti-caret{flex-shrink:0;color:var(--text-3);transition:transform var(--dur-1) var(--ease-out)}
 .cineclub-utenti-member-name[aria-expanded="false"] .cineclub-utenti-caret{transform:rotate(-90deg)}
-.cineclub-utenti-posters-row{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
-.cineclub-utenti-poster-wrap{flex:0 0 76px;aspect-ratio:2/3;padding:0;border:1px solid var(--border-1);border-radius:9px;background:var(--bg-3);overflow:hidden;cursor:pointer}
+.cineclub-utenti-posters-row{display:flex;gap:var(--sp-3);overflow-x:auto;padding:var(--sp-2) 2px var(--sp-1);scrollbar-width:thin}
+.cineclub-utenti-poster-wrap{flex:0 0 76px;aspect-ratio:2/3;padding:0;border:1px solid var(--border-1);border-radius:var(--r-sm);background:var(--bg-3);overflow:hidden;cursor:pointer}
 .cineclub-utenti-poster-wrap:hover{border-color:var(--border-accent);transform:none;box-shadow:none}
 .cineclub-utenti-poster{display:block;width:100%;height:100%;object-fit:cover}
 .cineclub-utenti-poster-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:var(--text-3)}
-.cineclub-utenti-empty{display:block;min-height:0;padding:8px 0;border:0;background:transparent;color:var(--text-3);font-size:var(--fs-sm);font-weight:700;text-align:left}
+.cineclub-utenti-empty{display:block;min-height:0;padding:var(--sp-2) 0;border:0;background:transparent;color:var(--text-3);font-size:var(--fs-sm);font-weight:700;text-align:left}
 
 /* Modale valutazioni + recensioni */
-.cineclub-visti-modal-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(1,6,8,.82);backdrop-filter:blur(12px)}
-.cineclub-visti-modal{position:relative;width:min(720px,100%);max-height:calc(100dvh - 40px);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;padding:24px;border:1px solid var(--border-2);border-radius:14px;background:var(--bg-2);box-shadow:var(--shadow-3);overflow-y:auto}
+.cineclub-visti-modal-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:var(--sp-4h);background:rgba(1,6,8,.82);backdrop-filter:blur(12px)}
+.cineclub-visti-modal{position:relative;width:min(720px,100%);max-height:calc(100dvh - 40px);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:var(--sp-5);padding:var(--sp-5);border:1px solid var(--border-2);border-radius:var(--r-lg);background:var(--bg-2);box-shadow:var(--shadow-3);overflow-y:auto}
 .cineclub-visti-modal--status{grid-template-columns:1fr}
 .cineclub-visti-modal .modal-close{top:12px;right:12px}
 .cineclub-visti-modal-right{min-width:0;padding-top:36px}
 .cineclub-visti-modal-date,.cineclub-visti-no-ratings{color:var(--text-2);font-size:var(--fs-sm)}
-.cineclub-visti-modal-img{display:block;width:100%;border-radius:10px}
-.cineclub-visti-modal-img-placeholder{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:10px;background:var(--bg-3);color:var(--text-3);font-size:2rem}
-.cineclub-visti-modal-film-info{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.cineclub-visti-modal-title{margin:0;font-family:var(--font-editorial);font-weight:400;font-size:1.6rem;line-height:1.2}
-.cineclub-visti-modal-avg{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--amber);font-weight:800}
-.cineclub-visti-modal-ratings-title{margin:0 0 14px;font-family:var(--font-editorial);font-weight:400;font-size:var(--fs-xl)}
-.cineclub-visti-ratings-list{display:flex;flex-direction:column;gap:10px}
-.cineclub-visti-rating-row{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border-1);border-radius:10px;background:var(--bg-3)}
+.cineclub-visti-modal-img{display:block;width:100%;border-radius:var(--r-md)}
+.cineclub-visti-modal-img-placeholder{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:2/3;border-radius:var(--r-md);background:var(--bg-3);color:var(--text-3);font-size:var(--fs-2xl)}
+.cineclub-visti-modal-film-info{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4)}
+.cineclub-visti-modal-title{margin:0;font-family:var(--font-editorial);font-weight:400;font-size:var(--fs-xl);line-height:1.2}
+.cineclub-visti-modal-avg{display:inline-flex;align-items:center;gap:var(--sp-2);margin:0;color:var(--amber);font-weight:800}
+.cineclub-visti-modal-ratings-title{margin:0 0 var(--sp-4);font-family:var(--font-editorial);font-weight:400;font-size:var(--fs-xl)}
+.cineclub-visti-ratings-list{display:flex;flex-direction:column;gap:var(--sp-2h)}
+.cineclub-visti-rating-row{display:flex;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-3)}
 .cineclub-visti-rating-avatar{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:50%;background:rgba(var(--sand-rgb),.14);color:var(--sand-soft);font-weight:800}
 .cineclub-visti-rating-body{flex:1;min-width:0}
-.cineclub-visti-rating-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cineclub-visti-rating-header{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
 .cineclub-visti-rating-name{font-weight:800}
-.cineclub-visti-rating-score{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;color:var(--amber);font-weight:800}
+.cineclub-visti-rating-score{display:inline-flex;align-items:center;gap:var(--sp-1);flex-shrink:0;color:var(--amber);font-weight:800}
 .cineclub-visti-rating-score i{font-size:.8em}
-.cineclub-visti-rating-review{margin:6px 0 0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.55;font-style:italic;overflow-wrap:anywhere}
+.cineclub-visti-rating-review{margin:var(--sp-2) 0 0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.55;font-style:italic;overflow-wrap:anywhere}
 
 /* Dialogo invito */
-#cineclub-invite-dialog .modal-content{width:min(420px,calc(100vw - 32px));padding:24px;border:1px solid var(--border-2);border-radius:14px;background:var(--bg-2);box-shadow:var(--shadow-3)}
-#cineclub-invite-dialog .auth-header{position:relative;margin-bottom:18px}
-#cineclub-invite-dialog .auth-header h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding-right:36px;font-family:var(--font-editorial);font-weight:400;font-size:1.7rem}
+#cineclub-invite-dialog .modal-content{width:min(420px,calc(100vw - 32px));padding:var(--sp-5);border:1px solid var(--border-2);border-radius:var(--r-lg);background:var(--bg-2);box-shadow:var(--shadow-3)}
+#cineclub-invite-dialog .auth-header{position:relative;margin-bottom:var(--sp-4)}
+#cineclub-invite-dialog .auth-header h2{display:flex;align-items:center;gap:var(--sp-2h);margin:0 0 var(--sp-2);padding-right:36px;font-family:var(--font-editorial);font-weight:400;font-size:var(--fs-2xl)}
 #cineclub-invite-dialog .auth-header p{margin:0;color:var(--text-2);font-size:var(--fs-sm);line-height:1.5}
-#cineclub-invite-dialog .form-group{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+#cineclub-invite-dialog .form-group{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-4)}
 #cineclub-invite-dialog label{color:var(--text-2);font-size:var(--fs-sm);font-weight:800}
-#cineclub-invite-dialog input{min-height:46px;padding:10px 14px;border:1px solid var(--border-2);border-radius:10px;background:var(--bg-1);color:var(--text-1);font-family:var(--font-body);font-size:16px}
+#cineclub-invite-dialog input{min-height:46px;padding:var(--sp-2h) var(--sp-4);border:1px solid var(--border-2);border-radius:var(--r-md);background:var(--bg-1);color:var(--text-1);font-family:var(--font-body);font-size:var(--fs-md)}
 #cineclub-invite-dialog .form-error{color:var(--danger);font-size:var(--fs-sm);font-weight:700}
-#cineclub-invite-dialog .auth-submit-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;border-radius:10px;cursor:pointer}
+#cineclub-invite-dialog .auth-submit-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);width:100%;min-height:46px;border-radius:var(--r-md);cursor:pointer}
 
 /* Stati vuoti / caricamento / errore */
-.cineclub-stub-page,.cineclub-da-vedere-empty,.cineclub-visti-empty,.cineclub-utenti-no-members{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:200px;padding:40px 24px;border:1px solid var(--border-1);border-radius:12px;background:var(--bg-2);color:var(--text-2);text-align:center}
-.cineclub-stub-page>i,.cineclub-da-vedere-empty>i,.cineclub-visti-empty>i,.cineclub-utenti-no-members>i{color:var(--accent-soft);font-size:2.4rem}
+.cineclub-stub-page,.cineclub-da-vedere-empty,.cineclub-visti-empty,.cineclub-utenti-no-members{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);min-height:200px;padding:40px var(--sp-5);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-2);color:var(--text-2);text-align:center}
+.cineclub-stub-page>i,.cineclub-da-vedere-empty>i,.cineclub-visti-empty>i,.cineclub-utenti-no-members>i{color:var(--accent-soft);font-size:var(--fs-3xl)}
 
 /* Focus visibile condiviso */
-.cineclub-back-button:focus-visible,.cineclub-see-all:focus-visible,.cineclub-carousel-arrow:focus-visible,.cineclub-preview-card:focus-visible,.cineclub-top-film-item:focus-visible,.cineclub-view-btn:focus-visible,.cineclub-export-btn:focus-visible,.sort-select:focus-visible,.cineclub-film-card:focus-visible,.cineclub-visti-card:focus-visible,.vote-btn:focus-visible,.cineclub-utenti-member-name:focus-visible,.cineclub-utenti-poster-wrap:focus-visible,#cineclub-invite-dialog .auth-submit-btn:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.cineclub-back-button:focus-visible,.cineclub-see-all:focus-visible,.cineclub-carousel-arrow:focus-visible,.cineclub-preview-card:focus-visible,.cineclub-top-film-item:focus-visible,.cineclub-view-btn:focus-visible,.cineclub-export-btn:focus-visible,.cineclub-film-card:focus-visible,.cineclub-visti-card:focus-visible,.vote-btn:focus-visible,.cineclub-utenti-member-name:focus-visible,.cineclub-utenti-poster-wrap:focus-visible,#cineclub-invite-dialog .auth-submit-btn:focus-visible {outline:2px solid var(--sand);outline-offset:2px}
 #cineclub-invite-dialog input:focus,#cineclub-invite-dialog input:focus-visible{border-color:var(--border-accent);outline:2px solid var(--sand);outline-offset:1px}
 
 /* Responsive */
-@media (max-width:680px){
-.cineclub-films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.cineclub-page-controls{gap:8px}
+@media (max-width:760px){
+.cineclub-films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.cineclub-page-controls{gap:var(--sp-2)}
 .cineclub-carousel-heading h2,.cineclub-community-heading h2,.cineclub-ranking>h2{font-size:var(--fs-lg)}
-.cineclub-visti-modal{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}
+.cineclub-visti-modal{grid-template-columns:minmax(0,1fr);gap:var(--sp-4);padding:var(--sp-4)}
 .cineclub-visti-modal-right{padding-top:0}
 .cineclub-visti-modal-img,.cineclub-visti-modal-img-placeholder{max-width:180px}
 }

@@ -62,8 +62,8 @@ film, liste personali, autenticazione, profilo e shell sono gia migrati.
   (restano soltanto quelli delle feature legacy, per esempio `directorCard.js`)
 - `src/js/cineclub/` — rimosso; i ponti CineClub temporanei con watchlist e
   valutazioni restano in `app.js` fino alla migrazione di quelle feature
-- `src/js/utils/effects.js` — tilt 3D card, scroll reveal, particelle, ripple
-- `src/js/utils/celebrations.js` — confetti, slider fill, stat giocose (redesign)
+- `src/js/utils/effects.js` — tilt 3D card, pulviscolo dell'intestazione, ripple
+- `src/js/utils/celebrations.js` — coriandoli ai traguardi, riempimento dello slider
 
 ## Design system ("Black Room organico", dal redesign 2026-07)
 
@@ -72,14 +72,14 @@ film, liste personali, autenticazione, profilo e shell sono gia migrati.
 | File | Contenuto |
 |---|---|
 | `fonts.css`, `icons.css` | Font locali e icone Font Awesome usate (`icons.css` è generato) |
-| `tokens.css` | Tutte le variabili: colori, raggi, ombre, motion, z-index + alias legacy |
-| `base.css` | Reset, `@font-face` RRR Climax, sfondo aurora+grana, scrollbar, spinner, toast, empty state |
+| `tokens.css` | Tutte le variabili: colori, caratteri, spazi, raggi, ombre, motion, z-index + alias legacy |
+| `base.css` | Reset, `@font-face` RRR Climax, sfondo con alone fermo, scrollbar, spinner, toast, empty state |
 | `layout.css` | Sidebar, header/search, navigazione pagine (`.page`/`.active`) |
 | `components.css` | Bottoni, input, select, toggle, tab, view-toggle, skeleton, chip |
 | `cards.css` | `.movie-card`, `.movie-list-item`, director card, top-movie, friend item |
 | `pages.css` | Home, statistiche, profilo, amici, auth gate, **CineClub** |
 | `modals.css` | Tutte le modali + overlay random |
-| `motion.css` | Keyframes, aurora/breath (effects.js), ripple, `prefers-reduced-motion` |
+| `motion.css` | Keyframes, ripple, `prefers-reduced-motion` |
 | `black-room.css` | Layer del brand: shell organica, portale, responsive e override |
 | `cineclub.css` | Layer condiviso del CineClub |
 | `editorial.css` | Navigazione superiore e composizione editoriale |

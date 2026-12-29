@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
         <section v-if="open" id="cineclub-invite-panel" ref="panel" class="cineclub-invite-panel" :class="{ 'is-above': above }" :style="{ maxHeight: `${panelLimit}px` }" role="dialog"
             aria-labelledby="cineclub-invite-heading" aria-describedby="cineclub-invite-hint">
             <button ref="closeButton" type="button" class="cineclub-invite-close" :aria-label="t('close', 'Chiudi')" @click="close(true)">
-                <i class="fas fa-xmark" aria-hidden="true"></i>
+                <i class="fas fa-times" aria-hidden="true"></i>
             </button>
             <h3 id="cineclub-invite-heading">{{ t('inviteFriend', 'Invita un amico') }}</h3>
             <p id="cineclub-invite-hint">{{ t('inviteShareHint', 'Condividi il codice per entrare in {club}.', { club: club.name }) }}</p>
@@ -137,23 +137,23 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .cineclub-invite { position: relative; width: 100%; }
-.cineclub-invite-trigger, .cineclub-invite-copy { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--action-club-border); border-radius: 10px; background: var(--action-club-bg); color: var(--action-club-text); font: 700 14px/1.3 var(--font-body); cursor: pointer; box-shadow: none; }
+.cineclub-invite-trigger, .cineclub-invite-copy { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 44px; padding: var(--sp-2h) var(--sp-4); border: 1px solid var(--action-club-border); border-radius: var(--r-md); background: var(--action-club-bg); color: var(--action-club-text); font: 700 14px/1.3 var(--font-body); cursor: pointer; box-shadow: none; }
 .cineclub-invite-trigger { width: 100%; }
 .cineclub-invite-trigger:hover, .cineclub-invite-copy:hover { background: var(--action-club-hover); }
 .cineclub-invite button:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: 3px; }
 .cineclub-invite button:disabled, .cineclub-invite button[aria-disabled="true"] { opacity: .65; cursor: default; }
-.cineclub-invite-panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + 10px); right: 0; box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--border-2); border-radius: 12px; background: var(--bg-2); color: var(--text-1); text-align: left; }
+.cineclub-invite-panel { position: absolute; z-index: var(--z-dropdown); top: calc(100% + 10px); right: 0; box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: var(--sp-5); border: 1px solid var(--border-2); border-radius: var(--r-md); background: var(--bg-2); color: var(--text-1); text-align: left; }
 .cineclub-invite-panel { overflow-y: auto; }
 .cineclub-invite-panel.is-above { top: auto; bottom: calc(100% + 10px); }
-.cineclub-invite-panel h3 { margin: 0 28px 8px 0; font: 400 26px/1.15 var(--font-editorial, 'Newsreader', Georgia, serif); overflow-wrap: anywhere; }
-.cineclub-invite-panel p { margin: 0 0 18px; color: var(--text-2); font: 400 14px/1.5 var(--font-body); overflow-wrap: anywhere; }
-.cineclub-invite-panel .cineclub-invite-close { position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-2); font-size: 18px; cursor: pointer; box-shadow: none; }
+.cineclub-invite-panel h3 { margin: 0 var(--sp-5) var(--sp-2) 0; font: 400 26px/1.15 var(--font-editorial, 'Newsreader', Georgia, serif); overflow-wrap: anywhere; }
+.cineclub-invite-panel p { margin: 0 0 var(--sp-4); color: var(--text-2); font: 400 14px/1.5 var(--font-body); overflow-wrap: anywhere; }
+.cineclub-invite-panel .cineclub-invite-close { position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-2); font-size: var(--fs-lg); cursor: pointer; box-shadow: none; }
 .cineclub-invite-panel .cineclub-invite-close:hover { color: var(--text-1); }
-.cineclub-invite-label { display: block; margin-bottom: 8px; color: var(--text-2); font: 700 12px/1.4 var(--font-body); }
-.cineclub-invite-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cineclub-invite-label { display: block; margin-bottom: var(--sp-2); color: var(--text-2); font: 700 12px/1.4 var(--font-body); }
+.cineclub-invite-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .cineclub-invite-code-row code { flex: 1 1 100px; min-width: 0; color: var(--sand-ivory); font: 600 18px/1.4 monospace; letter-spacing: .05em; overflow-wrap: anywhere; user-select: text; }
-.cineclub-invite-copy { flex: 0 1 auto; padding: 10px 12px; }
-.cineclub-invite-panel .cineclub-invite-status { margin: 12px 0 0; }
+.cineclub-invite-copy { flex: 0 1 auto; padding: var(--sp-2h) var(--sp-3); }
+.cineclub-invite-panel .cineclub-invite-status { margin: var(--sp-3) 0 0; }
 .cineclub-invite-status:empty { display: none; }
-@media (max-width: 1000px) { .cineclub-invite-panel { right: auto; left: 0; width: min(360px, 100%); } }
+@media (max-width: 980px) { .cineclub-invite-panel { right: auto; left: 0; width: min(360px, 100%); } }
 </style>

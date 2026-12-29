@@ -35,12 +35,10 @@
 .fa-bookmark{--fa:"\f02e"}
 .fa-bug{--fa:"\f188"}
 .fa-cake-candles{--fa:"\f1fd"}
+.fa-calendar-alt{--fa:"\f073"}
 .fa-calendar-check{--fa:"\f274"}
-.fa-calendar-days,.fa-calendar-alt{--fa:"\f073"}
 .fa-calendar-plus{--fa:"\f271"}
 .fa-calendar-xmark{--fa:"\f273"}
-.fa-calendar{--fa:"\f133"}
-.fa-chart-bar{--fa:"\f080"}
 .fa-chart-column{--fa:"\e0e3"}
 .fa-chart-line{--fa:"\f201"}
 .fa-check-circle{--fa:"\f058"}
@@ -51,7 +49,6 @@
 .fa-chevron-up{--fa:"\f077"}
 .fa-clapperboard{--fa:"\e131"}
 .fa-clock{--fa:"\f017"}
-.fa-comment{--fa:"\f075"}
 .fa-copy{--fa:"\f0c5"}
 .fa-download{--fa:"\f019"}
 .fa-edit{--fa:"\f044"}
@@ -69,7 +66,7 @@
 .fa-key{--fa:"\f084"}
 .fa-layer-group{--fa:"\f5fd"}
 .fa-list{--fa:"\f03a"}
-.fa-location-dot,.fa-map-marker-alt{--fa:"\f3c5"}
+.fa-location-dot{--fa:"\f3c5"}
 .fa-lock{--fa:"\f023"}
 .fa-paper-plane{--fa:"\f1d8"}
 .fa-play{--fa:"\f04b"}
@@ -78,7 +75,7 @@
 .fa-question{--fa:"\?"}
 .fa-redo{--fa:"\f01e"}
 .fa-rotate{--fa:"\f2f1"}
-.fa-search,.fa-magnifying-glass{--fa:"\f002"}
+.fa-search{--fa:"\f002"}
 .fa-sign-in-alt{--fa:"\f2f6"}
 .fa-sign-out-alt{--fa:"\f2f5"}
 .fa-solid{--_fa-family:var(--fa-family,var(--fa-style-family,"Font Awesome 7 Free"));-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:var(--fa-display,inline-block);font-family:var(--_fa-family);font-feature-settings:normal;font-style:normal;font-synthesis:none;font-variant:normal;font-weight:var(--fa-style,900);line-height:1;text-align:center;text-rendering:auto;width:var(--fa-width,1.25em)}
@@ -87,9 +84,8 @@
 .fa-thumbs-up{--fa:"\f164"}
 .fa-th{--fa:"\f00a"}
 .fa-ticket{--fa:"\f145"}
-.fa-times,.fa-xmark{--fa:"\f00d"}
 .fa-times-circle{--fa:"\f057"}
-.fa-trash-alt{--fa:"\f2ed"}
+.fa-times{--fa:"\f00d"}
 .fa-trash{--fa:"\f1f8"}
 .fa-trophy{--fa:"\f091"}
 .fa-undo{--fa:"\f0e2"}

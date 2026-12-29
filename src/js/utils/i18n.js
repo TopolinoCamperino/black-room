@@ -469,6 +469,11 @@ export class I18n {
             if (this.isVueOwned(el)) return;
             el.title = this.t(el.getAttribute('data-i18n-title'));
         });
+
+        document.querySelectorAll('[data-i18n-label]').forEach(el => {
+            if (this.isVueOwned(el)) return;
+            el.setAttribute('aria-label', this.t(el.getAttribute('data-i18n-label')));
+        });
     }
 
     formatDate(dateString) {

@@ -113,15 +113,15 @@ const quickActions = computed((): {
     };
     if (props.showRemoveButton && props.currentListType === 'watchlist') {
         return [
-            { action: 'move-to-watched', label: translate('movieCard.moveToWatchedTitle', 'Sposta in Visti'), icon: 'fa-check', buttonClass: 'watched-btn' },
+            { action: 'move-to-watched', label: translate('movieCard.moveToWatchedTitle', 'Sposta in Visti'), icon: 'fa-eye', buttonClass: 'watched-btn' },
             ...(canProposeToCineClub() ? [proposal] : []),
             { action: 'remove', label: translate('movieCard.removeTitle', 'Rimuovi dalla lista'), icon: 'fa-trash', buttonClass: 'remove-btn' }
         ];
     }
     if (props.showRemoveButton) return [];
     return [
-        { action: 'watchlist', label: translate('movieCard.addToWatchlistTitle', 'Aggiungi a Da Vedere'), icon: 'fa-clock', buttonClass: 'watchlist-btn', pressed: props.currentListType === 'watchlist' },
-        { action: 'watched', label: translate('movieCard.addToWatchedTitle', 'Aggiungi a Visti'), icon: 'fa-check', buttonClass: 'watched-btn', pressed: props.currentListType === 'watched' },
+        { action: 'watchlist', label: translate('movieCard.addToWatchlistTitle', 'Aggiungi a Da Vedere'), icon: 'fa-bookmark', buttonClass: 'watchlist-btn', pressed: props.currentListType === 'watchlist' },
+        { action: 'watched', label: translate('movieCard.addToWatchedTitle', 'Aggiungi a Visti'), icon: 'fa-eye', buttonClass: 'watched-btn', pressed: props.currentListType === 'watched' },
         ...(canProposeFromCatalog() ? [proposal] : [])
     ];
 });
@@ -256,7 +256,7 @@ function cardAnimationDelay(step: number): string {
             </button>
             <div class="movie-list-meta">
                 <span class="movie-year">
-                    <i class="fas fa-calendar"></i>
+                    <i class="fas fa-calendar-alt"></i>
                     {{ releaseDate }}
                 </span>
                 <span v-if="showRating" class="movie-rating">
@@ -314,7 +314,7 @@ function cardAnimationDelay(step: number): string {
                     :title="translate('movieCard.moveToWatchedTitle', 'Sposta in Visti')"
                     @click="handleAction('move-to-watched', $event)"
                 >
-                    <i class="fas fa-check"></i>
+                    <i class="fas fa-eye"></i>
                 </button>
             </template>
             <button
@@ -337,7 +337,7 @@ function cardAnimationDelay(step: number): string {
                     :title="translate('movieCard.addToWatchlistTitle', 'Aggiungi a Da Vedere')"
                     @click="handleAction('watchlist', $event)"
                 >
-                    <i class="fas fa-clock"></i>
+                    <i class="fas fa-bookmark"></i>
                 </button>
                 <button
                     type="button"
@@ -348,7 +348,7 @@ function cardAnimationDelay(step: number): string {
                     :title="translate('movieCard.addToWatchedTitle', 'Aggiungi a Visti')"
                     @click="handleAction('watched', $event)"
                 >
-                    <i class="fas fa-check"></i>
+                    <i class="fas fa-eye"></i>
                 </button>
             </template>
         </div>
@@ -375,9 +375,9 @@ function cardAnimationDelay(step: number): string {
     align-items: center;
     justify-content: center;
     gap: 1px;
-    padding: 4px 8px;
+    padding: var(--sp-1) var(--sp-2);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: transparent;
     color: var(--amber);
     box-shadow: none;
@@ -389,7 +389,7 @@ function cardAnimationDelay(step: number): string {
 }
 
 #app .movie-card .movie-rating-value {
-    font-size: 20px;
+    font-size: var(--fs-lg);
     font-weight: 800;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
@@ -399,7 +399,7 @@ function cardAnimationDelay(step: number): string {
     top: 8px;
     right: 8px;
     border: 1px solid rgba(var(--sand-rgb), .7);
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: linear-gradient(145deg, rgba(var(--sand-rgb), .43), rgba(116, 73, 24, .67));
     color: var(--sand-ivory);
     backdrop-filter: blur(12px) saturate(135%);
@@ -414,7 +414,7 @@ function cardAnimationDelay(step: number): string {
 
 #app .movie-card .movie-rating-caption {
     color: var(--text-1);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     line-height: 1.2;
 }

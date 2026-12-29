@@ -76,16 +76,16 @@ onMounted(load);
 </template>
 
 <style scoped>
-.screening-attendance { margin-bottom: 24px; }
+.screening-attendance { margin-bottom: var(--sp-5); }
 .screening-attendance-event { border-block-start: 1px solid var(--border-1); }
 .screening-attendance-event:last-child { border-block-end: 1px solid var(--border-1); }
-.screening-attendance-event summary { min-height: 44px; padding: 10px 4px; cursor: pointer; }
-.screening-attendance-event summary i { margin-inline: 5px; color: var(--sand-soft); }
-.screening-attendance-count { display: inline-block; margin-inline-start: 8px; color: var(--text-2); font-size: var(--fs-sm); }
-.screening-attendance-list { list-style: none; margin: 0; padding: 0 4px; }
-.screening-attendance-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; padding-block: 6px; }
+.screening-attendance-event summary { min-height: 44px; padding: var(--sp-2h) var(--sp-1); cursor: pointer; }
+.screening-attendance-event summary i { margin-inline: var(--sp-1); color: var(--sand-soft); }
+.screening-attendance-count { display: inline-block; margin-inline-start: var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+.screening-attendance-list { list-style: none; margin: 0; padding: 0 var(--sp-1); }
+.screening-attendance-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sp-2); padding-block: var(--sp-2); }
 .screening-attendance-list strong { overflow-wrap: anywhere; }
-.screening-attendance-list li > :not(.cineclub-visti-rating-avatar) { margin-top: 6px; }
+.screening-attendance-list li > :not(.cineclub-visti-rating-avatar) { margin-top: var(--sp-2); }
 .screening-attendance-list .cineclub-visti-rating-score { font-variant-numeric: tabular-nums; }
-.screening-attendance-message { margin: 0; padding: 4px 4px 10px; }
+.screening-attendance-message { margin: 0; padding: var(--sp-1) var(--sp-1) var(--sp-2h); }
 </style>

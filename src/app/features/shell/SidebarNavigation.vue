@@ -19,7 +19,7 @@ const items: Array<{ page: NavigationTarget; icon: string; key: string; fallback
     { page: 'watchlist', icon: 'fa-bookmark', key: 'navigation.watchlist', fallback: 'Da Vedere' },
     { page: 'watched', icon: 'fa-eye', key: 'navigation.watched', fallback: 'Visti' },
     { page: 'cineclub', icon: 'fa-film', key: 'navigation.cineClub', fallback: 'CineClub' },
-    { page: 'stats', icon: 'fa-chart-line', key: 'navigation.stats', fallback: 'Statistiche', secondary: true },
+    { page: 'stats', icon: 'fa-chart-column', key: 'navigation.stats', fallback: 'Statistiche', secondary: true },
     { page: 'friendlist', icon: 'fa-user-group', key: 'navigation.friends', fallback: 'Amici', secondary: true }
 ];
 

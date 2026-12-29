@@ -509,7 +509,7 @@ defineExpose({
                         class="empty-state collection-empty collection-no-results"
                         data-testid="collection-no-results"
                     >
-                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <i class="fas fa-search" aria-hidden="true"></i>
                         <h3>{{ translate('redesign.collection.noResults', 'Nessun film corrisponde alla ricerca') }}</h3>
                         <button type="button" class="account-btn" @click="clearSearch">
                             {{ translate('redesign.collection.clearSearch', 'Cancella ricerca') }}
@@ -662,7 +662,7 @@ defineExpose({
                             :disabled="pendingInspectorAction !== null"
                             @click="handleInspectorAction(inspectorPrimaryAction, $event)"
                         >
-                            <i :class="listType === 'watchlist' ? 'fas fa-check' : 'fas fa-star'" aria-hidden="true"></i>
+                            <i :class="listType === 'watchlist' ? 'fas fa-eye' : 'fas fa-star'" aria-hidden="true"></i>
                             <span>{{ inspectorPrimaryLabel() }}</span>
                         </button>
                         <button

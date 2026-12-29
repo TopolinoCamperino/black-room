@@ -54,7 +54,6 @@ h4 {
 
 .director-card,
 .stats-card,
-.friends-lists-card,
 .profile-privacy,
 .profile-performance,
 .profile-account,
@@ -75,26 +74,26 @@ h4 {
 }
 
 .stats-layout {
-  gap: 20px;
+  gap: var(--sp-4h);
 }
 
 .stats-card {
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
  .stats-card:nth-child(even) {
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 .stat-item {
   border-color: var(--border-1);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: rgba(var(--accent-soft-rgb), 0.04);
 }
 
 .stat-item > i {
   border: 1px solid var(--border-accent);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: rgba(var(--accent-soft-rgb), 0.1);
   box-shadow: none;
   color: var(--accent-soft);
@@ -196,7 +195,7 @@ h4 {
 
 .profile-header {
   border-color: var(--border-1);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--bg-2);
 }
 
@@ -207,27 +206,27 @@ h4 {
 }
 
 .profile-privacy {
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 .profile-performance {
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 .profile-account {
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 .privacy-item,
 .account-item {
   border-color: var(--border-1);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: rgba(var(--accent-soft-rgb), 0.035);
 }
 
 .account-info > i {
   border: 1px solid var(--border-1);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: rgba(var(--accent-soft-rgb), 0.06);
   color: var(--accent);
 }
@@ -240,22 +239,6 @@ h4 {
 .toggle-switch input:checked + .toggle-slider::before,
 .cineclub-toggle-input:checked + .cineclub-toggle-slider::before {
   background: var(--text-on-accent);
-}
-
-.friendlist-layout {
-  gap: 20px;
-}
-
-.friends-lists-card {
-  border-radius: 12px;
-}
-
-#friendlist-page .friends-lists-card {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
 .friend-avatar {
@@ -297,7 +280,7 @@ h4 {
   min-height: 540px;
   border: 1px solid rgba(var(--accent-soft-rgb), 0.08);
   border-bottom: 0;
-  border-radius: 50% 50% 20px 20px;
+  border-radius: 50% 50% var(--r-lg) var(--r-lg);
   content: '';
 }
 
@@ -338,7 +321,7 @@ h4 {
 }
 
 .confirm-email-card {
-  padding: 28px;
+  padding: var(--sp-5);
   border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: rgba(var(--accent-soft-rgb), 0.035);
@@ -358,7 +341,7 @@ h4 {
 
 .reset-container .logo {
   max-height: 130px;
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-2);
   padding: 0;
   overflow: hidden;
 }
@@ -427,7 +410,7 @@ h4 {
   background: transparent;
   backdrop-filter: none;
   color: var(--text-2);
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   box-shadow: none;
   transition: color var(--dur-2), transform var(--dur-2) var(--ease-out);
 }
@@ -498,15 +481,6 @@ input[type='range']::-webkit-slider-thumb {
   pointer-events: none;
 }
 
-.dice {
-  filter: drop-shadow(0 8px 30px rgba(var(--accent-rgb), 0.28));
-}
-
-.random-movie-poster {
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-3), 0 0 68px rgba(var(--accent-rgb), 0.18);
-}
-
 /* ---------- Stati e feedback ---------- */
 
 .notification {
@@ -562,21 +536,20 @@ input[type='range']::-webkit-slider-thumb {
     --sidebar-w: 214px;
   }
 
-  .stats-layout,
-  .friendlist-layout {
+  .stats-layout {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   :root {
     --sidebar-w: 82px;
     --content-pad: 18px;
   }
 
   #app {
-    gap: 9px;
-    padding: 8px;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
   }
 
   .movie-grid {
@@ -584,10 +557,10 @@ input[type='range']::-webkit-slider-thumb {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   #app {
     display: block;
-    padding: 6px;
+    padding: var(--sp-2);
   }
 
   /* Nel CineClub la navigazione è affidata al pull-tab "Film".
@@ -634,11 +607,11 @@ input[type='range']::-webkit-slider-thumb {
 
   .movie-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 13px;
+    gap: var(--sp-4) var(--sp-3);
   }
 
   .movie-title {
-    font-size: 0.9rem;
+    font-size: var(--fs-base);
   }
 
   .form-row,
@@ -667,7 +640,7 @@ input[type='range']::-webkit-slider-thumb {
   }
 
   .modal {
-    padding: 9px;
+    padding: var(--sp-2);
   }
 
   .modal-content,
@@ -683,7 +656,7 @@ input[type='range']::-webkit-slider-thumb {
 
   .movie-detail {
     grid-template-columns: 1fr;
-    padding: 22px;
+    padding: var(--sp-5);
   }
 
   .movie-detail .movie-poster {
