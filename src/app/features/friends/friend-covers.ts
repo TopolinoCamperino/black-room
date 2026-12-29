@@ -1,4 +1,4 @@
-const images = import.meta.glob<string>('../../../assets/friend-covers/web/poster-*.avif', {
+const images = import.meta.glob<string>('../../../assets/friend-covers/poster-*.avif', {
     eager: true, import: 'default', query: '?url'
 });
 export const friendCovers = Object.entries(images)

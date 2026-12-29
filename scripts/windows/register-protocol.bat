@@ -1,8 +1,8 @@
 @echo off
 echo Registering watchtracker protocol...
 
-:: Get the current directory
-set "APP_DIR=%~dp0"
+:: Project root, two levels above this script
+for %%I in ("%~dp0..\..") do set "APP_DIR=%%~fI\"
 set "ELECTRON_PATH=%APP_DIR%node_modules\.bin\electron.cmd"
 set "MAIN_PATH=%APP_DIR%electron-main.js"
 

@@ -93,6 +93,14 @@ Per il modello multi-club, le autorizzazioni e il test remoto CineClub vedere
 Per eventi sociali, centro notifiche, permessi e distribuzione vedere
 [NOTIFICATIONS.md](../funzioni/NOTIFICATIONS.md).
 
+## Script di supporto
+
+- `scripts/run-director-search.js` rigenera `data/directors-database.json` da TMDb.
+  Richiede la variabile d'ambiente `TMDB_API_KEY` e sovrascrive il file.
+- `scripts/windows/start.bat` avvia l'app dalla cartella del progetto.
+- `scripts/windows/register-protocol.bat` registra `watchtracker://` sul PC per
+  provare i deep link in sviluppo.
+
 ## Pacchetto Windows
 
 ```powershell
