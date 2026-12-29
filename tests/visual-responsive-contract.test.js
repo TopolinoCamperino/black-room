@@ -34,8 +34,8 @@ describe('contratto responsive dell’interfaccia', () => {
         const header = source('src/app/features/shell/ShellHeader.vue');
         const authMenu = source('src/app/features/auth/AuthMenu.vue');
 
-        expect(header).toMatch(/<GlobalSearch[\s\S]*class="language-switcher"[\s\S]*<NotificationCenter[\s\S]*class="user-menu"/);
-        expect(authMenu).toMatch(/id="user-menu-content"[\s\S]*id="shell-sidebar-vue-root"/);
+        expect(header).toMatch(/id="shell-nav-vue-root"[\s\S]*<GlobalSearch[\s\S]*<NotificationCenter[\s\S]*class="user-menu"/);
+        expect(authMenu).toMatch(/id="user-menu-content"[\s\S]*id="shell-sidebar-vue-root"[\s\S]*<LanguageSwitcher/);
         expect(editorial).toMatch(/\.user-menu-content\s*\{[^}]*overflow-y:\s*auto/);
         expect(editorial).toMatch(/\.search-results\s*\{[^}]*position:\s*fixed[^}]*top:\s*calc\(var\(--header-h\) \+ 8px\)/);
     });

@@ -1,0 +1,63 @@
+/* PC: spazio, finestre e movimento pensati per monitor e mouse. Unico posto per
+   le regole condivise da desktop; quelle dei componenti Vue restano nei componenti. */
+@media (min-width: 1181px) {
+  :root { --content-pad: clamp(32px, 3.2vw, 80px); }
+
+  /* Le pagine usano tutto il monitor, fino a 2400 px. */
+  #app > .main-content { max-width: 2400px; }
+  #app .page-content { padding-inline: var(--content-pad); }
+  :is(#app .movie-grid, .movie-grid.person-movies) { grid-template-columns: repeat(auto-fill, minmax(clamp(164px, 9.4vw, 240px), 1fr)); gap: clamp(24px, 1.6vw, 36px); }
+
+  #app > .header { padding-inline: calc(var(--content-pad) + max(0px, (100vw - 2400px) / 2)); }
+  /* Il PNG del logo ha un margine trasparente: lo si allinea al bordo dei contenuti. */
+  #app .shell-brand { width: auto; aspect-ratio: 148 / 70; margin-left: -20px; }
+  #app .shell-brand img { object-position: left center; }
+
+  /* Vetrina: larga e cinematografica, testo in basso. */
+  .home-spotlight { min-height: clamp(300px, 46vh, 560px); }
+  .home-spotlight-slide { display: flex; align-items: flex-end; }
+  .home-spotlight-content { max-width: 52%; padding: clamp(30px, 2.6vw, 56px); }
+  .home-spotlight h2 { font-size: clamp(2.5rem, 3.4vw, 4.25rem); line-height: 1.05; margin-bottom: 14px; }
+  .home-spotlight-meta { font-size: 16px; }
+
+  .personal-movie-list-page .collection-body--list { grid-template-columns: minmax(0, 1fr) minmax(380px, 34%); gap: clamp(24px, 2vw, 44px); }
+
+  /* Profilo: impostazioni affiancate. */
+  .profile-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; max-width: 1440px; }
+  .profile-container > :is(.profile-header, #cover-gallery, .loading, .empty-state) { grid-column: 1 / -1; }
+  .profile-container > :is(.profile-privacy, .profile-performance) { grid-column: 1; }
+  .profile-container > .profile-account { grid-column: 2; grid-row: span 2; }
+
+  /* Scheda film: sfondo alto, locandina grande, colonne ai bordi. */
+  #movie-modal .movie-detail { grid-template-columns: clamp(230px, 17vw, 380px) minmax(0, 1fr) clamp(280px, 18vw, 380px); gap: 28px clamp(38px, 3vw, 72px); max-width: 2400px; padding: clamp(120px, 17vh, 220px) var(--content-pad) 48px; }
+  #movie-modal .movie-detail::before { height: clamp(360px, 62vh, 760px); }
+  #movie-modal:not(.person-modal-mode) .modal-close { margin-left: calc(var(--content-pad) + max(0px, (100vw - 2400px) / 2)); }
+  #movie-modal #modal-overview { max-width: 80ch; font-size: 17px; }
+
+  /* Finestre: si allargano in orizzontale invece di allungarsi. */
+  .watched-form-content { max-width: 920px; }
+  .view-rating-content { width: min(920px, calc(100vw - 64px)); max-width: 920px; }
+  .director-modal-content { max-width: 1200px; }
+  #movie-modal.person-modal-mode .modal-content { width: min(1440px, calc(100vw - 96px)); max-width: 1440px; }
+  .cineclub-visti-modal { width: min(960px, 100%); grid-template-columns: minmax(0, 280px) minmax(0, 1fr); }
+  .modal-content { transform: scale(.98) translateY(8px); transition: transform var(--dur-2) var(--ease-out); }
+}
+
+@media (min-width: 1600px) {
+  .statistics-filmographies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.search-shortcut { display: none; }
+@media (min-width: 1400px) {
+  #app .header .search-container.expandable-search--open { width: clamp(280px, 19vw, 400px); }
+  .search-shortcut { position: absolute; right: 10px; display: grid; place-items: center; min-width: 22px; height: 22px; border: 1px solid var(--border-2); border-radius: 5px; color: var(--text-3); font: 700 12px var(--font-body); pointer-events: none; }
+  .search-container:focus-within .search-shortcut { opacity: 0; }
+}
+
+/* Movimento con il mouse: breve, solo transform e opacity. */
+@media (min-width: 1181px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #app .page.active { animation: desktop-page-in 200ms var(--ease-out); }
+  .home-spotlight-image { animation: spotlight-drift 7s var(--ease-out) both; }
+}
+@keyframes desktop-page-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes spotlight-drift { from { transform: scale(1.05); } to { transform: scale(1); } }

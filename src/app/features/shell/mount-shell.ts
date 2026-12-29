@@ -4,12 +4,12 @@ import { getMovieTracker } from '../../legacy/movie-tracker-bridge';
 import { appPinia } from '../../vue-runtime';
 import ShellHeader from './ShellHeader.vue';
 import SidebarNavigation from './SidebarNavigation.vue';
-import { SHELL_DATA_SOURCE, type AppPage, type ShellDataSource } from './shell.contract';
+import { SHELL_DATA_SOURCE, type AppPage, type NavigationTarget, type ShellDataSource } from './shell.contract';
 import { NOTIFICATIONS_DATA_SOURCE, type AppNotification } from '../notifications/notifications.contract';
 import { translate } from '../movies/movie-format';
 
-interface SidebarExposed extends ComponentPublicInstance {
-    setActive(page: AppPage): void;
+interface NavigationExposed extends ComponentPublicInstance {
+    setActive(page: NavigationTarget): void;
 }
 
 export interface ShellFeatureController {
@@ -37,14 +37,20 @@ function configure(app: ReturnType<typeof createApp>): void {
 }
 
 let controller: ShellFeatureController | null = null;
-let sidebar: SidebarExposed | null = null;
+const navigations: NavigationExposed[] = [];
 
-export function mountShellNavigation(): void {
-    const sidebarHost = document.getElementById('shell-sidebar-vue-root');
-    if (sidebar || !controller || !sidebarHost) return;
+/** Segna la destinazione attiva nella barra principale e nel menu del profilo. */
+export function markActivePage(page: NavigationTarget): void {
+    navigations.forEach(navigation => navigation.setActive(page));
+}
 
-    const sidebarApp = createApp(SidebarNavigation, {
+function mountNavigation(hostId: string, variant: 'bar' | 'menu'): void {
+    const host = document.getElementById(hostId);
+    if (!host || host.hasChildNodes()) return;
+    const app = createApp(SidebarNavigation, {
+        variant,
         onNavigate: (page: AppPage) => void controller?.navigate(page),
+        onOpenMore: () => document.getElementById('user-menu-btn')?.click(),
         onOpenCineClub: () => void getMovieTracker()
             .then(() => window.appFeatureLoader?.cineClub())
             .then(feature => {
@@ -54,9 +60,15 @@ export function mountShellNavigation(): void {
             })
             .catch(error => console.error('CineClub load failed:', error))
     });
-    configure(sidebarApp);
-    sidebar = sidebarApp.mount(sidebarHost) as SidebarExposed;
-    sidebar.setActive(controller.currentPage);
+    configure(app);
+    navigations.push(app.mount(host) as NavigationExposed);
+}
+
+export function mountShellNavigation(): void {
+    if (!controller) return;
+    mountNavigation('shell-nav-vue-root', 'bar');
+    mountNavigation('shell-sidebar-vue-root', 'menu');
+    markActivePage(controller.currentPage);
 }
 
 export function mountShellFeature(): ShellFeatureController | null {
@@ -83,13 +95,7 @@ export function mountShellFeature(): ShellFeatureController | null {
             .catch(error => console.error('Movie detail load failed:', error)),
         onOpenPerson: (personId: number) => void getMovieTracker()
             .then(tracker => tracker.showPersonDetail?.(personId))
-            .catch(error => console.error('Person detail load failed:', error)),
-        onLanguageChanged: () => window.setTimeout(
-            () => void getMovieTracker()
-                .then(tracker => tracker.reloadMovieContent?.())
-                .catch(error => console.error('Movie content reload failed:', error)),
-            0
-        )
+            .catch(error => console.error('Person detail load failed:', error))
     });
     configure(headerApp);
     headerApp.mount(headerHost);
@@ -117,7 +123,7 @@ export function mountShellFeature(): ShellFeatureController | null {
             window.cineclubFeature?.exit();
             target.classList.add('active');
             currentPage = page;
-            sidebar?.setActive(page);
+            markActivePage(page);
             const tracker = await getMovieTracker();
             tracker.currentPage = page;
             await tracker.loadPageContent?.(page);

@@ -1,6 +1,7 @@
 import type { InjectionKey } from 'vue';
 
 export type AppPage = 'home' | 'watchlist' | 'watched' | 'stats' | 'friendlist' | 'profile';
+export type NavigationTarget = AppPage | 'cineclub';
 
 export interface ShellSearchResult {
     id?: number | string;

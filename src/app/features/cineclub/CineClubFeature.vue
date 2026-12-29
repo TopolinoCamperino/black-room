@@ -299,8 +299,7 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
         <CineClubLobby v-if="!activeClub" :clubs="clubs" :loading="loading" :error="loadError" :busy="busy"
             :create-error="createError" :join-error="joinError" @select="selectClub" @create="submit('create', $event)"
             @join="submit('join', $event)" @retry="initialize" />
-        <div v-else-if="dataSource" :key="activeClub.id" class="club-workspace"
-            :class="{ 'club-workspace--home': activeSection === 'dashboard' }" :data-active-club="activeClub.id">
+        <div v-else-if="dataSource" :key="activeClub.id" class="club-workspace" :data-active-club="activeClub.id">
             <header class="club-identity">
                 <nav class="cineclub-navigation club-navigation" :aria-label="t('navigation', 'Navigazione CineClub')">
                     <button id="cineclub-back-button" class="btn-secondary cineclub-back-button" type="button" @click="showLobby">
@@ -360,8 +359,7 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
 </template>
 
 <style scoped>
-.club-workspace { width: 100%; max-width: 1320px; min-width: 0; margin-inline: auto; }
-.club-workspace--home { max-width: 1440px; }
+.club-workspace { width: 100%; min-width: 0; margin-inline: auto; }
 .club-navigation { width: auto; min-width: 0; margin: 0; }
 .club-navigation .cineclub-back-button { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; color: var(--text-secondary); }
 .club-navigation .cineclub-back-button:hover { background: transparent; color: var(--text-primary); }

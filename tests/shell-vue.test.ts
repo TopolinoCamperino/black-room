@@ -198,4 +198,46 @@ describe('shell Vue', () => {
         expect(onNavigate).toHaveBeenCalledWith('stats');
         expect(onOpenCineClub).toHaveBeenCalledOnce();
     });
+
+    it('la barra principale mostra tutte le sezioni e apre il menu con Altro', async () => {
+        const onOpenMore = vi.fn();
+        const onOpenCineClub = vi.fn();
+        const wrapper = mount(SidebarNavigation, {
+            props: { variant: 'bar', onNavigate: vi.fn(), onOpenCineClub, onOpenMore }
+        });
+        const labels = wrapper.findAll('[data-page]').map(item => item.attributes('data-page'));
+        expect(labels).toEqual(['home', 'watchlist', 'watched', 'cineclub', 'stats', 'friendlist']);
+
+        (wrapper.vm as unknown as { setActive(page: 'cineclub'): void }).setActive('cineclub');
+        await wrapper.vm.$nextTick();
+        expect(wrapper.findAll('[aria-current="page"]').map(item => item.attributes('data-page'))).toEqual(['cineclub']);
+
+        const more = wrapper.get('.shell-nav-more');
+        await more.trigger('click');
+        expect(onOpenMore).toHaveBeenCalledOnce();
+        document.dispatchEvent(new CustomEvent('userMenuToggle', { detail: true }));
+        await wrapper.vm.$nextTick();
+        expect(more.attributes('aria-expanded')).toBe('true');
+        wrapper.unmount();
+    });
+
+    it('apre la ricerca con la scorciatoia / ma non mentre si scrive', async () => {
+        const wrapper = mount(GlobalSearch, {
+            attachTo: document.body,
+            props: { onOpenMovie: vi.fn(), onOpenPerson: vi.fn() },
+            global: { provide: { [SHELL_DATA_SOURCE as symbol]: source() } }
+        });
+        const field = document.createElement('input');
+        document.body.append(field);
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+        await flushPromises();
+        expect(wrapper.classes()).not.toContain('expandable-search--open');
+
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+        await flushPromises();
+        expect(wrapper.classes()).toContain('expandable-search--open');
+        expect(document.activeElement).toBe(wrapper.get('.search-input').element);
+        field.remove();
+        wrapper.unmount();
+    });
 });

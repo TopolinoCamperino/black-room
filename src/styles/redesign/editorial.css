@@ -52,6 +52,9 @@ body::before, body::after { display: none; }
 
 /* Fotografia reale del catalogo, con una superficie leggibile dietro il testo. */
 .home-spotlight {
+  /* La griglia estende la diapositiva a tutta l'altezza della vetrina. */
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
   position: relative;
   isolation: isolate;
   min-height: 250px;

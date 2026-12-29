@@ -344,6 +344,9 @@ watch(() => props.active, active => { if (active) void load(true); });
 .club-stats-hint { margin: 0; padding: var(--home-inset) calc(var(--home-inset) + 4px); border-top: 1px solid var(--ticket-line); color: var(--text-secondary); font-size: var(--home-meta-size); }
 .club-box-office :is(button, [tabindex]):focus-visible { outline: 2px solid var(--sand-ivory); outline-offset: -2px; }
 .club-box-office .club-event-ticket:focus-visible { outline-color: var(--text-on-accent); }
+@container (min-width: 1500px) {
+    .club-ticket-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @container (max-width: 840px) {
     .club-ticket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
