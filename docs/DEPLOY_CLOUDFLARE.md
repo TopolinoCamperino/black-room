@@ -5,7 +5,7 @@ i deep link `watchtracker://`; nel browser i link Auth usano callback HTTPS.
 
 ## 1. Produzione
 
-Il progetto Cloudflare Pages `black-room` pubblica il branch `codex/ui-redesign`
+Il progetto Cloudflare Pages `black-room` pubblica il branch `main`
 di [TopolinoCamperino/black-room](https://github.com/TopolinoCamperino/black-room)
 su https://black-room.pages.dev. Le anteprime automatiche sono disattivate.
 Il backend Supabase è condiviso con MovieTracker. Mantieni gli URL di

@@ -2,7 +2,7 @@
 
 Lo stato precedente è stato salvato il 12 ottobre 2026 nel commit 103d068, raggiungibile dal branch codex/ui-attuale e dal branch originale codex/riprogettazione-supabase-first.
 
-La nuova UI viene sviluppata su codex/ui-redesign. Per tornare alla precedente, con il working tree pulito:
+La nuova UI viene sviluppata su main. Per tornare alla precedente, con il working tree pulito:
 
 ```powershell
 git switch codex/ui-attuale
@@ -12,7 +12,7 @@ npm run dev
 Per riprendere la nuova versione:
 
 ```powershell
-git switch codex/ui-redesign
+git switch main
 npm run dev
 ```
 
