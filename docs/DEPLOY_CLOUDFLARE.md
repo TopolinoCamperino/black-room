@@ -3,11 +3,13 @@
 Il renderer Vite funziona come sito statico. Electron continua a funzionare con
 i deep link `watchtracker://`; nel browser i link Auth usano callback HTTPS.
 
-## 1. Pubblicare il repository
+## 1. Produzione
 
-Questo checkout non ha ancora un remote Git configurato. Crea un repository
-GitHub, aggiungilo come `origin` e pubblica il branch principale. Il repository
-può essere privato.
+Il progetto Cloudflare Pages `black-room` pubblica il branch `codex/ui-redesign`
+di [TopolinoCamperino/black-room](https://github.com/TopolinoCamperino/black-room)
+su https://black-room.pages.dev. Le anteprime automatiche sono disattivate.
+Il backend Supabase è condiviso con MovieTracker. Mantieni gli URL di
+reindirizzamento di entrambi i siti.
 
 ## 2. Creare il progetto Cloudflare Pages
 
@@ -44,7 +46,7 @@ Dopo il primo deploy, copia l'URL stabile, per esempio
 `https://black-room.pages.dev`, e apri **Supabase > Authentication > URL
 Configuration**:
 
-- Site URL: `https://black-room.pages.dev`
+- Site URL per un progetto dedicato: `https://black-room.pages.dev`
 - Redirect URLs:
   - `https://black-room.pages.dev/index.html`
   - `https://black-room.pages.dev/reset-password.html`
