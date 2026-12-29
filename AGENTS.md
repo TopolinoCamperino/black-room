@@ -95,7 +95,7 @@ avorio `#F4EEE4` · ambra rating `#F4BE62`. Shell, azioni play/successo e CineCl
 condividono i token `--sand-*` in `tokens.css`; non reintrodurre varianti lilla o menta.
 
 **Font**: `Fredoka` (display), `Nunito` (body) e Font Awesome sono dipendenze
-locali incluse da Vite; `RRR Climax` (in `src/RRR-Climax/`) e usato per logo,
+locali incluse da Vite; `RRR Climax` (in `src/assets/fonts/rrr-climax/`) e usato per logo,
 hero e titoli principali. Non aggiungere CDN al renderer.
 
 Newsreader (locale, OFL) serve i titoli editoriali; Nunito i controlli.

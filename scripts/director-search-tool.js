@@ -22,7 +22,7 @@ class DirectorSearchTool {
             'Jim Jarmusch', 'Joanna Hogg', 'Joel Coen', 'John Carpenter', 'John Cassavetes',
             'John Ford', 'John Huston', 'Jordan Peele', 'Josef von Sternberg', 'Josephine Decker',
             'Julia Ducournau', 'Kathryn Bigelow', 'Ken Loach', 'Kenji Mizoguchi', 'Kelly Reichardt',
-            'Kleber Mendonça Filho', 'Krzyzstof Kieslowski', 'Lars von Trier', 'Leni Riefenstahl',
+            'Kleber Mendonça Filho', 'Krzysztof Kieślowski', 'Lars von Trier', 'Leni Riefenstahl',
             'Lisandro Alonso', 'Luchino Visconti', 'Lucrecia Martel', 'Lucile Hadžihalilović',
             'Lulu Wang', 'Lynne Ramsay', 'Marguerite Duras', 'Mario Bava', 'Mariama Diallo',
             'Martin Scorsese', 'Masaki Kobayashi', 'Matt Reeves', 'Mati Diop', 'Mélanie Laurent',
@@ -288,7 +288,7 @@ class DirectorSearchTool {
         if (typeof require !== 'undefined') {
             const fs = require('fs');
             const path = require('path');
-            const filePath = path.join(__dirname, '../../data/directors-database.json');
+            const filePath = path.join(__dirname, '../data/directors-database.json');
             fs.writeFileSync(filePath, jsonString);
             console.log(`\n📁 Results saved to: ${filePath}`);
         } else {
