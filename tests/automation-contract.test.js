@@ -15,20 +15,16 @@ describe('automazione e documentazione della release', () => {
         expect(packageJson.scripts.check).toContain('npm audit --audit-level=high');
     });
 
-    it('verifica drift Supabase e contenuto del pacchetto', () => {
+    it('verifica drift Supabase', () => {
         expect(packageJson.scripts['supabase:db:diff:check']).toBeTruthy();
         expect(packageJson.scripts['test:phase2:ci']).toContain('supabase:test:functions:ci');
-        expect(packageJson.scripts['verify:package']).toBeTruthy();
-        expect(packageJson.scripts['smoke:package:win']).toBeTruthy();
     });
 
-    it('separa qualita, Supabase e packaging Windows nella CI', () => {
+    it('separa qualita e Supabase nella CI', () => {
         expect(workflow).toContain('quality:');
         expect(workflow).toContain('supabase:');
-        expect(workflow).toContain('package-windows:');
         expect(workflow).toContain('supabase/functions/.env.example');
         expect(workflow).toContain('npm run supabase:db:diff:check');
-        expect(workflow).toContain('npm run verify:package');
     });
 
     it('versiona le guide operative essenziali', () => {
@@ -36,7 +32,7 @@ describe('automazione e documentazione della release', () => {
             'docs/guide/DEVELOPMENT.md',
             'docs/guide/RELEASE_CHECKLIST.md',
             'docs/guide/ROLLBACK.md',
-            'docs/security/electron-hardening.md'
+            'docs/security/renderer-hardening.md'
         ]) {
             expect(existsSync(resolve(root, path)), path).toBe(true);
         }

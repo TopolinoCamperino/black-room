@@ -1,6 +1,6 @@
 # Black Room: Sala editoriale e Archivio personale
 
-App desktop per esplorare film e gestire una raccolta personale. La scoperta usa una composizione cinematografica; Da Vedere e Visti privilegiano consultazione, ricerca e azioni ripetute.
+Webapp per esplorare film e gestire una raccolta personale. La scoperta usa una composizione cinematografica; Da Vedere e Visti privilegiano consultazione, ricerca e azioni ripetute.
 
 - Palette esistente: base #020A0D, superfici #07161B e #0C2228, sabbia #C5AE89, avorio #F4EEE4; ambra #F4BE62 per i voti.
 - Stati personali: Da vedere in blu polvere #83A9D4, Visto in verde attenuato #85B59A, Non in lista neutro. I bordi colorati delle locandine compaiono solo nella Home; nelle liste restano neutri. Azioni, sfondi e flag condividono i colori di stato. Le azioni CineClub usano viola attenuato, recensione ambra e rimozione rosso attenuato, con sfondi leggibili anche senza hover.

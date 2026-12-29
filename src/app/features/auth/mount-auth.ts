@@ -12,9 +12,7 @@ import {
     AUTH_NOTIFICATION,
     AUTH_PROFILE_DATA_SOURCE,
     type AuthFeatureListener,
-    type AuthFeatureService,
-    type EmailConfirmationPayload,
-    type PasswordResetPayload
+    type AuthFeatureService
 } from './auth.contract';
 
 type DialogMode = 'login' | 'register' | 'reset';
@@ -22,8 +20,6 @@ type DialogMode = 'login' | 'register' | 'reset';
 interface AuthGateExposed extends ComponentPublicInstance {
     show(form?: 'login' | 'register' | 'reset' | 'new-password'): void;
     reset(): void;
-    handleResetPassword(payload: PasswordResetPayload): void;
-    handleEmailConfirmation(payload: EmailConfirmationPayload): Promise<void>;
 }
 
 interface AuthMenuExposed extends ComponentPublicInstance {
@@ -191,15 +187,6 @@ export function mountAuthFeature(): AuthFeatureController | null {
 
     const authListener: AuthFeatureListener = () => void controller?.synchronize();
     service.addListener(authListener);
-
-    const electron = window.electronAPI;
-    electron?.onAuthConfirmed?.((payload: EmailConfirmationPayload) => {
-        void gate.handleEmailConfirmation(payload).then(() => controller?.synchronize());
-    });
-    electron?.onPasswordResetReceived?.((payload: PasswordResetPayload) => {
-        setShellVisibility(false);
-        gate.handleResetPassword(payload);
-    });
 
     void controller.synchronize();
     return controller;

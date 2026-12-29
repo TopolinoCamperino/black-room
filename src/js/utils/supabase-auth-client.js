@@ -1,14 +1,13 @@
-// Custom Supabase client implementation for Electron
+// Client Auth di Supabase usato dal sito
 // Unified client that bypasses official Supabase redirectTo issues
 
 import {
     authCallbackParameters,
     authRedirectUrl,
-    clearAuthCallbackFromAddressBar,
-    isElectronRuntime
+    clearAuthCallbackFromAddressBar
 } from './runtime-urls.js';
 
-export class SupabaseElectronClient {
+export class SupabaseAuthClient {
     constructor(config) {
         this.config = config;
         this.authCallback = null;
@@ -541,8 +540,6 @@ export class SupabaseElectronClient {
     }
 
     async consumeAuthCallbackFromUrl() {
-        if (isElectronRuntime()) return { session: null, error: null };
-
         const parameters = authCallbackParameters();
         if (parameters.get('type') === 'recovery') {
             return { session: null, error: null };

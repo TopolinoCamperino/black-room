@@ -2,11 +2,7 @@ import type { SupabasePublicConfig } from './config/runtime-config';
 import type { RandomTicketReplay } from './components/random-ticket';
 import type { AppDataLayer } from './data/app-data-layer';
 import type { AuthFeatureController } from './features/auth/mount-auth';
-import type {
-    AuthFeatureUser,
-    EmailConfirmationPayload,
-    PasswordResetPayload
-} from './features/auth/auth.contract';
+import type { AuthFeatureUser } from './features/auth/auth.contract';
 import type { CineClubFeatureController } from './features/cineclub/mount-cineclub';
 import type { AppFeatureLoader } from './features/lazy-features';
 import type { MovieDetailModel, MovieMetadataLoader, MovieSummary } from './features/movies/movie.contract';
@@ -98,13 +94,6 @@ declare global {
         personalMovieListsFeature?: PersonalMovieListsFeatureController;
         authFeature?: AuthFeatureController;
         shellFeature?: ShellFeatureController;
-        electronAPI?: {
-            getSupabaseConfig?: () => Promise<unknown>;
-            openExternal?: (url: string) => Promise<void>;
-            onAuthConfirmed?: (callback: (payload: EmailConfirmationPayload) => void) => unknown;
-            onPasswordResetReceived?: (callback: (payload: PasswordResetPayload) => void) => unknown;
-            [key: string]: unknown;
-        };
     }
 }
 

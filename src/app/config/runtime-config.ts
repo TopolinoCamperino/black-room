@@ -30,10 +30,7 @@ export async function loadSupabaseConfig(): Promise<SupabasePublicConfig> {
         return window.supabaseConfig;
     }
 
-    const electronConfig = await window.electronAPI?.getSupabaseConfig?.();
-    const config: unknown = isSupabasePublicConfig(electronConfig)
-        ? electronConfig
-        : { url: __SUPABASE_URL__, anonKey: __SUPABASE_ANON_KEY__ };
+    const config: unknown = { url: __SUPABASE_URL__, anonKey: __SUPABASE_ANON_KEY__ };
     if (!isSupabasePublicConfig(config)) {
         throw new Error(
             'Configurazione pubblica Supabase non disponibile. Imposta SUPABASE_URL e SUPABASE_ANON_KEY.'

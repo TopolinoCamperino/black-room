@@ -145,12 +145,7 @@ async sendBugReport() {
                 const subject = `[WatchTracker] ${type === 'bug' ? 'Bug Report' : type === 'feature' ? 'Feature Request' : 'Feedback'}`;
                 const body = `Tipo: ${type}\n\nDescrizione:\n${message}\n\n${userInfo.email ? `Email contatto: ${userInfo.email}\n\n` : ''}--- Inviato da WatchTracker ---`;
                 const mailtoLink = `mailto:${encodedEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                const openExternal = window.electronAPI?.openExternal;
-                if (typeof openExternal === 'function') {
-                    await openExternal(mailtoLink);
-                } else {
-                    window.location.href = mailtoLink;
-                }
+                window.location.href = mailtoLink;
                 this.showNotification('Email client aperto come fallback');
             } catch (fallbackError) {
                 console.error('Fallback failed:', fallbackError);

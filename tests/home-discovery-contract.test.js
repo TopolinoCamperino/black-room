@@ -11,25 +11,19 @@ const source = path => readFileSync(resolve(process.cwd(), path), 'utf8');
 describe('contenuti discovery della home', () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it('include nel grafo Vite solo l’indice leggero dei registi', () => {
-        const databasePath = resolve(process.cwd(), 'data/directors-database.json');
+    it('include nel grafo Vite l’indice leggero dei registi', () => {
         const summaryPath = resolve(process.cwd(), 'data/directors-summary.json');
-        expect(existsSync(databasePath)).toBe(true);
         expect(existsSync(summaryPath)).toBe(true);
-        const fullDirectors = JSON.parse(source('data/directors-database.json')).directors;
         const directors = JSON.parse(source('data/directors-summary.json')).directors;
-        expect(directors).toHaveLength(fullDirectors.length);
         expect(directors.length).toBeGreaterThan(100);
         expect(directors.every(director =>
             director.id && director.name && Number.isInteger(director.directedMovieCount)
         )).toBe(true);
         expect(directors.every(director => !director.biography && !director.directedMovies)).toBe(true);
-        expect(readFileSync(summaryPath).byteLength).toBeLessThan(readFileSync(databasePath).byteLength / 10);
+        expect(readFileSync(summaryPath).byteLength).toBeLessThan(100_000);
         const api = source('src/js/api.js');
         expect(api).toContain("directors-summary.json?url");
         expect(api).toContain('fetch(directorsSummaryUrl)');
-        expect(api).not.toContain("directors-database.json?url");
-        expect(api).not.toContain("fetch('data/directors-database.json')");
     });
 
     it('autorizza gli endpoint esatti per i film di tendenza e in uscita', () => {

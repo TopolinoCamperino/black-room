@@ -41,18 +41,3 @@ jobs:
       - name: Arresta Supabase locale
         if: always()
         run: npm run supabase:stop
-
-  package-windows:
-    name: Pacchetto Windows senza segreti
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run pack-win
-      - run: npm run verify:package
-      - run: npm run smoke:package:win

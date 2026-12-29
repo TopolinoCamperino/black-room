@@ -7,18 +7,15 @@ const projectFile = (path) =>
 
 const packageJson = JSON.parse(projectFile('package.json'));
 const indexHtml = projectFile('src/index.html');
-const electronSource = projectFile('electron-main.js');
 const runtimeConfig = projectFile('src/app/config/runtime-config.ts');
 const viteConfig = projectFile('vite.config.mts');
 const bootstrap = projectFile('src/app/bootstrap.ts');
 const lazyFeatures = projectFile('src/app/features/lazy-features.ts');
 const legacyApp = projectFile('src/js/app.js');
 const legacyI18n = projectFile('src/js/utils/i18n.js');
-const bundledI18n = projectFile('src/js/utils/i18n-bundle.js');
 const shellHeader = projectFile('src/app/features/shell/ShellHeader.vue');
 const movieActions = projectFile('src/js/features/movie-actions.js');
 const rendererVerifier = projectFile('scripts/verify-renderer-build.mjs');
-const packageVerifier = projectFile('scripts/verify-packaged-app.mjs');
 
 describe('contratto tooling fase 3', () => {
     it('usa Vite per sviluppo e build e TypeScript per il type-check', () => {
@@ -32,41 +29,24 @@ describe('contratto tooling fase 3', () => {
         expect(projectFile('src/app/bootstrap.ts')).toContain("../js/app.js");
         expect(bootstrap).toContain("import('../js/utils/effects.js')");
         expect(bootstrap).toContain("import('../js/utils/celebrations.js')");
-        expect(bootstrap).not.toContain("import '../js/utils/i18n-bundle.js'");
     });
 
-    it('carica direttamente il renderer Vite compilato in produzione', () => {
-        expect(electronSource).toContain("path.join(this.rendererRoot(), 'index.html')");
-        expect(electronSource).toContain('loadFile(rendererPath)');
-        expect(electronSource).not.toContain('startServer');
-        expect(packageJson.build.files).toContain('renderer-dist/**/*');
-        expect(packageJson.build.files).not.toContain('src/**/*');
-        expect(packageJson.build.electronLanguages).toEqual(['it', 'en-US']);
-        expect(packageJson.build.files).not.toContain('node_modules/**/*');
+    it('non pubblica le source map', () => {
         expect(viteConfig).toContain('sourcemap: false');
     });
 
-    it('protegge i budget prestazionali del renderer e del pacchetto', () => {
+    it('protegge i budget prestazionali del renderer', () => {
         expect(rendererVerifier).toContain('rendererBytes: 2_200_000');
         expect(rendererVerifier).toContain('appBundleBytes: 260_000');
         expect(rendererVerifier).toContain('stylesheetBytes: 180_000');
         expect(rendererVerifier).toContain("['effects', 'celebrations']");
-        expect(packageVerifier).toContain('MAX_ASAR_BYTES = 2_600_000');
     });
 
-    it('conserva i contratti Electron per protocollo e deep link', () => {
-        expect(electronSource).toContain("setAsDefaultProtocolClient('watchtracker'");
-        expect(electronSource).toContain("webContents.send('auth-confirmed'");
-        expect(electronSource).toContain("webContents.send('reset-password-received'");
-    });
-
-    it('carica la configurazione pubblica da Electron o dalla build Vite', () => {
-        expect(runtimeConfig).toContain('getSupabaseConfig');
+    it('carica la configurazione pubblica dalla build Vite', () => {
         expect(runtimeConfig).toContain('__SUPABASE_URL__');
         expect(runtimeConfig).not.toContain('/api/config/supabase');
         expect(viteConfig).not.toContain('proxy:');
         expect(viteConfig).not.toContain('localhost:3000');
-        expect(electronSource).not.toContain('serverPort');
     });
 
     it('monta Vue in modo incrementale sulla feature Statistiche', () => {
@@ -80,7 +60,6 @@ describe('contratto tooling fase 3', () => {
         expect(legacyApp).not.toContain('calculateDirectorsStats');
         expect(legacyApp).not.toContain('renderTopYearMovies');
         expect(legacyI18n).toContain("emptyState.closest('[data-v-app]')");
-        expect(bundledI18n).toContain("emptyState.closest('[data-v-app]')");
     });
 
     it('migra CineClub a Vue senza ripristinare i controller legacy', () => {

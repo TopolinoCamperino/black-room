@@ -1,8 +1,8 @@
 # Black Room
 
 App per catalogare i film visti e da vedere, con voti, statistiche, amici e club
-di cinema condivisi. Funziona come app desktop per Windows (Electron) e come sito
-su [black-room.pages.dev](https://black-room.pages.dev).
+di cinema condivisi. È una webapp, disponibile su
+[black-room.pages.dev](https://black-room.pages.dev).
 
 ## Cosa offre
 
@@ -38,18 +38,14 @@ invece nelle Edge Function e non vanno mai nel renderer.
 
 | Comando | Cosa fa |
 |---|---|
-| `npm run dev` | Avvia Vite ed Electron in sviluppo |
-| `npm run dev:renderer` | Avvia solo il renderer nel browser |
+| `npm run dev` | Avvia il sito in sviluppo su `127.0.0.1:5173` |
 | `npm run check` | Lint, tipi, test, build, smoke e audit |
 | `npm run test:phase2` | Test di database ed Edge Function (richiede Docker) |
 | `npm run build:web` | Compila il sito in `renderer-dist/` |
-| `npm run pack-win` | Crea il pacchetto Windows senza installer |
-| `npm run build-win` | Crea installer e versione portable per Windows |
 
 ## Struttura
 
 ```
-electron-main.js, electron-security.js, preload.js   processo desktop
 src/app/        codice attuale: TypeScript, Vue 3, accesso ai dati
 src/js/         codice precedente, in migrazione graduale verso src/app/
 src/styles/     design system

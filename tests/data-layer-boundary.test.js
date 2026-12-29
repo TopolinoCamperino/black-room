@@ -56,7 +56,6 @@ describe('confine del data layer', () => {
 
     it('non dipende piu da API applicative sulla porta 3000', () => {
         const files = [
-            'electron-main.js',
             'vite.config.mts',
             'src/app/config/runtime-config.ts',
             'src/app/data/app-data-layer.ts',

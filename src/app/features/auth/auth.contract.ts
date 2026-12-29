@@ -61,11 +61,6 @@ export interface PasswordResetPayload {
     type?: string;
 }
 
-export interface EmailConfirmationPayload {
-    accessToken?: string;
-    refreshToken?: string;
-}
-
 export const AUTH_FEATURE_SERVICE: InjectionKey<AuthFeatureService> = Symbol('auth-feature-service');
 export const AUTH_PROFILE_DATA_SOURCE: InjectionKey<AuthProfileDataSource> = Symbol('auth-profile-data-source');
 export const AUTH_NOTIFICATION: InjectionKey<AuthNotification> = Symbol('auth-notification');

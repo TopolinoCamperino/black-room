@@ -18,7 +18,7 @@ function sourceFiles(directory) {
     return readdirSync(directory).flatMap(name => {
         const path = resolve(directory, name);
         if (statSync(path).isDirectory()) return sourceFiles(path);
-        if (path.endsWith('i18n-bundle.js') || path.includes(`${resolve(process.cwd(), 'src/js/translations')}`)) return [];
+        if (path.includes(`${resolve(process.cwd(), 'src/js/translations')}`)) return [];
         return /\.(?:html|js|ts|vue)$/.test(name) ? [path] : [];
     });
 }

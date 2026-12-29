@@ -5,7 +5,6 @@ import { legacyI18n, translate } from '../movies/movie-format';
 import {
     AUTH_FEATURE_SERVICE,
     AUTH_NOTIFICATION,
-    type EmailConfirmationPayload,
     type PasswordResetPayload
 } from './auth.contract';
 import { authErrorMessage, isNicknameTakenError, isValidEmail } from './auth-validation';
@@ -155,24 +154,6 @@ function handleResetPassword(payload: PasswordResetPayload): void {
     switchToForm('new-password');
 }
 
-async function handleEmailConfirmation(payload: EmailConfirmationPayload): Promise<void> {
-    try {
-        if (payload.accessToken) {
-            localStorage.setItem('supabase_access_token', payload.accessToken);
-            if (payload.refreshToken) localStorage.setItem('supabase_refresh_token', payload.refreshToken);
-            await auth.refreshAuthState();
-        } else {
-            await auth.checkAuthState();
-        }
-        notify('Email confermata con successo', 'success');
-        switchToForm('login');
-    } catch (error) {
-        console.error('Email confirmation failed:', error);
-        notify('Email confermata: ora puoi effettuare l’accesso', 'success');
-        switchToForm('login');
-    }
-}
-
 function inspectLocationForReset(): void {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
     const search = new URLSearchParams(window.location.search);
@@ -206,7 +187,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => legacyI18n()?.removeListener?.(onLanguageChange));
 
-defineExpose({ show, reset, handleResetPassword, handleEmailConfirmation });
+defineExpose({ show, reset, handleResetPassword });
 </script>
 
 <template>

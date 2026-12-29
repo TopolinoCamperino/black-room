@@ -3,6 +3,9 @@
 Data: 1 settembre 2026
 Stato: accettata
 
+> **Aggiornamento del 29 dicembre 2026:** l'app Electron è stata rimossa, vedi
+> [ADR 007](007-web-only.md). I riferimenti a Electron qui sotto sono storici.
+
 ## Contesto
 
 Black Room deve restare utilizzabile su PC meno recenti senza perdere l'identita
@@ -46,7 +49,6 @@ continua ad avere precedenza.
 | Bundle iniziale `app-*` | 260.000 byte |
 | Singolo foglio CSS | 180.000 byte |
 | Indice pubblico registi | 100.000 byte |
-| Archivio `app.asar` | 2.600.000 byte |
 
 La build deve inoltre conservare `effects` e `celebrations` come chunk differiti,
 non includere font Font Awesome regular/brands/compatibility e non emettere il
