@@ -69,7 +69,6 @@ L'indice completo è in [docs/README.md](docs/README.md). I documenti più usati
 - [Checklist di release](docs/guide/RELEASE_CHECKLIST.md)
 - [Regole per chi modifica il codice](AGENTS.md)
 
-## Licenza
+## Licenze di terzi
 
-Il progetto è rilasciato sotto licenza MIT. Il font RRR Climax e Newsreader hanno
-licenze proprie, incluse nel repository.
+I font RRR Climax e Newsreader hanno licenze proprie, incluse nel repository.
