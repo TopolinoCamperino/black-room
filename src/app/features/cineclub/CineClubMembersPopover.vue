@@ -3,17 +3,18 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type CSSPro
 import type { CineClubDashboardMember } from '../../data/repositories/cineclub-repository';
 import type { CineClubDataSource } from './cineclub.contract';
 import { useCineClubI18n } from './use-cineclub-i18n';
-import { compareCineClubMembers } from './cineclub-format';
+import { compareCineClubMembers, memberInitials } from './cineclub-format';
 
 const props = defineProps<{ source: CineClubDataSource }>();
 const emit = defineEmits<{ close: []; viewAll: [] }>();
 const t = useCineClubI18n();
 const panel = ref<HTMLElement | null>(null);
+const body = ref<HTMLElement | null>(null);
 const members = ref<CineClubDashboardMember[]>([]);
 const loading = ref(true);
 const failed = ref(false);
 const visibleMembers = computed(() => [...members.value].sort(compareCineClubMembers).slice(0, 6));
-const position = ref<CSSProperties>({ left: '12px', top: '12px', maxHeight: 'calc(100dvh - 24px)', visibility: 'hidden' });
+const position = ref<CSSProperties>({ left: '12px', top: '12px', maxHeight: 'calc(100dvh - 24px)' });
 let anchor: HTMLElement | null = null;
 let observer: ResizeObserver | undefined;
 let disposed = false;
@@ -47,14 +48,15 @@ function place(): void {
     const panelWidth = Math.min(360, Math.max(0, width - gutter * 2));
     const below = Math.max(0, height - gutter - rect.bottom - gap);
     const above = Math.max(0, rect.top - gap - gutter);
-    const naturalHeight = panel.value.scrollHeight || panel.value.getBoundingClientRect().height;
+    const bodyOverflow = body.value ? body.value.scrollHeight - body.value.clientHeight : 0;
+    const naturalHeight = panel.value.offsetHeight + Math.max(0, bodyOverflow);
     const flip = naturalHeight > below && above > below;
     const available = flip ? above : below;
     const panelHeight = Math.min(naturalHeight, available);
     position.value = {
         left: `${Math.max(gutter, Math.min(rect.right - panelWidth, width - panelWidth - gutter))}px`,
         top: `${Math.max(gutter, flip ? rect.top - gap - panelHeight : rect.bottom + gap)}px`,
-        maxHeight: `${available}px`, visibility: 'visible'
+        maxHeight: `${available}px`
     };
 }
 async function load(): Promise<void> {
@@ -93,8 +95,9 @@ onMounted(async () => {
     if (disposed) return;
     if (!anchor) { close(false); return; }
     place();
-    if (closed) return;
-    panel.value?.querySelector<HTMLButtonElement>('.members-popover-close')?.focus();
+    await nextTick();
+    if (disposed || closed) return;
+    panel.value?.querySelector<HTMLButtonElement>('.members-popover-close')?.focus({ preventScroll: true });
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('pointerdown', outside);
     document.addEventListener('focusin', outside);
@@ -121,41 +124,91 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <section id="cineclub-members-panel" ref="panel" class="cineclub-members-popover" role="dialog" aria-labelledby="cineclub-members-heading" :style="position">
-            <header class="members-popover-header">
-                <h2 id="cineclub-members-heading">{{ t('clubMembers', 'Membri del club') }}</h2>
-                <button type="button" class="members-popover-close" :aria-label="t('close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-            </header>
-            <div class="members-popover-body" :aria-busy="loading">
-                <p v-if="loading" class="cineclub-collection-message" role="status">{{ t('loading', 'Caricamento...') }}</p>
-                <div v-else-if="failed" class="cineclub-collection-message" role="alert"><p>{{ t('membersError', 'Impossibile caricare i membri del club. Riprova.') }}</p><button class="btn-secondary" type="button" @click="load()">{{ t('retry', 'Riprova') }}</button></div>
-                <p v-else-if="!members.length" class="no-data">{{ t('noMembers', 'Nessun membro trovato.') }}</p>
-                <ul v-else class="cineclub-members-list">
-                    <li v-for="member in visibleMembers" :key="member.userId" class="cineclub-member-item">
-                        <span class="members-popover-identity"><span class="member-name">{{ member.displayName }}</span><span v-if="member.role === 'admin'" class="cineclub-admin-badge">{{ t('admin', 'Admin') }}</span></span>
-                        <span class="member-sessions">{{ t('sessions', '{count} sessioni', { count: member.sessionCount }) }}</span>
-                    </li>
-                </ul>
-            </div>
-            <footer class="members-popover-footer">
-                <button id="cineclub-members-card" class="cineclub-see-all" type="button" @click="viewAll()">{{ t('seeAll', 'Vedi tutti') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                <slot />
-            </footer>
-        </section>
+        <Transition name="anchored-popover" appear>
+            <section id="cineclub-members-panel" ref="panel" class="cineclub-members-popover anchored-popover" role="dialog" aria-labelledby="cineclub-members-heading" :style="position">
+                <header class="members-popover-header">
+                    <h2 id="cineclub-members-heading">{{ t('clubMembers', 'Membri del club') }}</h2>
+                    <span v-if="members.length" class="members-popover-count">{{ members.length === 1 ? t('memberCountOne', '1 persona') : t('memberCount', '{count} persone', { count: members.length }) }}</span>
+                    <button type="button" class="members-popover-close" :aria-label="t('close', 'Chiudi')" @click="close()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                </header>
+                <div ref="body" class="members-popover-body anchored-popover__body" :aria-busy="loading">
+                    <p v-if="loading" class="cineclub-collection-message" role="status">{{ t('loading', 'Caricamento...') }}</p>
+                    <div v-else-if="failed" class="cineclub-collection-message" role="alert"><p>{{ t('membersError', 'Impossibile caricare i membri del club. Riprova.') }}</p><button class="btn-secondary" type="button" @click="load()">{{ t('retry', 'Riprova') }}</button></div>
+                    <p v-else-if="!members.length" class="no-data">{{ t('noMembers', 'Nessun membro trovato.') }}</p>
+                    <ul v-else class="cineclub-members-list">
+                        <li v-for="member in visibleMembers" :key="member.userId" class="cineclub-member-item" :class="{ 'is-admin': member.role === 'admin' }">
+                            <span class="members-popover-initials" aria-hidden="true">{{ memberInitials(member.displayName) }}</span>
+                            <span class="members-popover-identity">
+                                <span class="member-name">{{ member.displayName }}</span>
+                                <span v-if="member.role === 'admin'" class="cineclub-admin-badge">{{ t('admin', 'Admin') }}</span>
+                            </span>
+                            <span class="member-sessions">{{ t('sessions', '{count} sessioni', { count: member.sessionCount }) }}</span>
+                        </li>
+                    </ul>
+                </div>
+                <footer class="members-popover-footer">
+                    <button id="cineclub-members-card" class="cineclub-see-all" type="button" @click="viewAll()">{{ t('seeAll', 'Vedi tutti') }}<i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    <slot />
+                </footer>
+            </section>
+        </Transition>
     </Teleport>
 </template>
 
 <style scoped>
 .cineclub-members-popover { position: fixed; z-index: var(--z-modal); display: flex; flex-direction: column; box-sizing: border-box; width: min(360px, calc(100vw - 24px)); overflow: visible; padding: 16px; color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-2); }
-.members-popover-header { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
-.members-popover-header h2 { flex: 1; min-width: 0; margin: 0; font: 400 26px/1.15 var(--font-editorial, 'Newsreader', Georgia, serif); overflow-wrap: anywhere; }
+.members-popover-header { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding-bottom: 6px; }
+.members-popover-header h2 { flex: 1; min-width: 0; margin: 0; font: 400 24px/1.15 var(--font-editorial, 'Newsreader', Georgia, serif); overflow-wrap: anywhere; }
+.members-popover-count { color: var(--text-secondary); font-size: .8125rem; white-space: nowrap; }
 .members-popover-close { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: 1rem; cursor: pointer; }
 .members-popover-close:hover { background: transparent; color: var(--text-primary); }
 .members-popover-close:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: -2px; }
 .members-popover-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.members-popover-identity { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
-.members-popover-identity .member-name { flex: 1 1 100%; }
-.members-popover-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: stretch; gap: 12px; padding-top: 12px; }
-.members-popover-footer > .cineclub-see-all { align-self: flex-start; min-height: 44px; }
-.cineclub-members-popover :deep(.cineclub-invite-panel) { width: 100%; }
+.cineclub-members-popover .cineclub-member-item {
+    min-height: 54px;
+    padding: 8px 0;
+    gap: 10px;
+    border-radius: 0;
+    background: transparent;
+}
+.members-popover-initials {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    height: 34px;
+    border: 1px solid var(--border-2);
+    border-radius: 50%;
+    background: var(--bg-4);
+    color: var(--text-secondary);
+    font: 800 .75rem/1 var(--font-body);
+}
+.is-admin .members-popover-initials, .members-popover-identity .cineclub-admin-badge {
+    border-color: rgba(var(--sand-rgb), .35);
+    background: rgba(var(--sand-rgb), .12);
+    color: var(--sand-soft);
+}
+.members-popover-identity { flex: 1; min-width: 0; font-size: .875rem; line-height: 1.4; }
+.members-popover-identity .cineclub-admin-badge { display: inline-block; margin-inline-start: 5px; vertical-align: 1px; }
+.cineclub-members-popover .member-sessions { color: var(--text-secondary); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.members-popover-footer {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-1);
+}
+.members-popover-footer > .cineclub-see-all { min-height: 44px; }
+.members-popover-footer :deep(.cineclub-invite) { position: static; width: auto; }
+.members-popover-footer :deep(.cineclub-invite-trigger) {
+    border-color: rgba(var(--sand-rgb), .48);
+    background: rgba(var(--sand-rgb), .12);
+    color: var(--sand-soft);
+}
+.members-popover-footer :deep(.cineclub-invite-trigger:hover) { background: rgba(var(--sand-rgb), .22); }
+.members-popover-footer :deep(.cineclub-invite-panel) { right: 0; left: auto; width: 100%; }
+@media (max-width: 360px) { .members-popover-header h2 { font-size: 1.3125rem; } }
 </style>

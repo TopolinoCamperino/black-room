@@ -1,15 +1,12 @@
 import { CACHE_POLICIES } from '../cache-policies';
 import type { MovieCacheRow, UserMovieRow } from '../contracts';
-import type { MovieSummary } from '../../features/movies/movie.contract';
+import type { MovieMetadataPatch, MovieSummary } from '../../features/movies/movie.contract';
 import { RepositoryBase } from './repository-base';
 
 export type MovieList = 'watchlist' | 'watched' | 'favorite';
 export type MovieData = Record<string, unknown> & { id?: number; movieId?: number };
 
-export type LocalizedMovieMetadataPatch = Pick<MovieSummary, 'id' | 'title'> &
-    Partial<Pick<MovieSummary, 'overview' | 'genres' | 'posterPath' | 'backdropPath'>>;
-
-type LocalizedMovieMetadata = Partial<Omit<LocalizedMovieMetadataPatch, 'id'>>;
+type LocalizedMovieMetadata = Partial<Omit<MovieMetadataPatch, 'id'>>;
 
 const LOCALIZED_METADATA_CONCURRENCY = 4;
 
@@ -29,10 +26,12 @@ function localizedMetadataFrom(value: unknown): LocalizedMovieMetadata | null {
     const overview = usefulString(details.overview);
     const posterPath = usefulString(details.poster_path);
     const backdropPath = usefulString(details.backdrop_path);
+    const releaseDate = usefulString(details.release_date);
     if (title) localized.title = title;
     if (overview) localized.overview = overview;
     if (posterPath) localized.posterPath = posterPath;
     if (backdropPath) localized.backdropPath = backdropPath;
+    if (releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(releaseDate)) localized.year = Number(releaseDate.slice(0, 4));
     if (Array.isArray(details.genres)) {
         const genres = details.genres.flatMap(genre => {
             if (typeof genre === 'string' && genre.trim()) return [genre];
@@ -105,7 +104,7 @@ export class MovieRepository extends RepositoryBase {
     async localizeMetadata(
         movies: MovieSummary[],
         language: string
-    ): Promise<LocalizedMovieMetadataPatch[]> {
+    ): Promise<MovieMetadataPatch[]> {
         if (movies.length === 0) return [];
         const userId = this.users.require();
         const locale = metadataLanguage(language);
@@ -115,7 +114,7 @@ export class MovieRepository extends RepositoryBase {
             if (Number.isInteger(id) && id > 0 && !moviesById.has(id)) moviesById.set(id, movie);
         }
         const entries = [...moviesById.entries()];
-        const patches = Array.from<LocalizedMovieMetadataPatch | undefined>({ length: entries.length });
+        const patches = Array.from<MovieMetadataPatch | undefined>({ length: entries.length });
         let cursor = 0;
 
         const localizeNext = async (): Promise<void> => {
@@ -164,7 +163,8 @@ export class MovieRepository extends RepositoryBase {
                         ...(localized.overview ? { overview: localized.overview } : {}),
                         ...(localized.genres ? { genres: localized.genres } : {}),
                         ...(localized.posterPath ? { posterPath: localized.posterPath } : {}),
-                        ...(localized.backdropPath ? { backdropPath: localized.backdropPath } : {})
+                        ...(localized.backdropPath ? { backdropPath: localized.backdropPath } : {}),
+                        ...(localized.year ? { year: localized.year } : {})
                     };
                 }
             }
@@ -174,7 +174,7 @@ export class MovieRepository extends RepositoryBase {
             { length: Math.min(LOCALIZED_METADATA_CONCURRENCY, entries.length) },
             () => localizeNext()
         ));
-        return patches.filter((patch): patch is LocalizedMovieMetadataPatch => patch !== undefined);
+        return patches.filter((patch): patch is MovieMetadataPatch => patch !== undefined);
     }
 
     async list(list: MovieList): Promise<MovieData[]> {

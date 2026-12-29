@@ -36,44 +36,6 @@ export class CacheService {
     }
 }
 
-export class TopRatedCache extends CacheService {
-    constructor() {
-        super();
-        this.cacheTTL = 30 * 60 * 1000; // 30 minutes
-        this.pendingLoads = new Map();
-    }
-
-    async getTopRatedMovies(sortBy, quality, language, fetchFn) {
-        const cacheKey = `top_rated_${sortBy}_${quality}_${language}`;
-
-        const cachedData = await this.get(cacheKey);
-        if (cachedData) {
-            logger.info('🎯 TopRatedCache: Data loaded from session cache');
-            return cachedData;
-        }
-
-        if (this.pendingLoads.has(cacheKey)) {
-            return this.pendingLoads.get(cacheKey);
-        }
-
-        logger.info('🔄 TopRatedCache: Loading new data...');
-        const pendingLoad = Promise.resolve()
-            .then(fetchFn)
-            .then(async (movies) => {
-                await this.set(cacheKey, movies, this.cacheTTL);
-                return movies;
-            })
-            .finally(() => this.pendingLoads.delete(cacheKey));
-        this.pendingLoads.set(cacheKey, pendingLoad);
-        return pendingLoad;
-    }
-
-    clear() {
-        super.clear();
-        this.pendingLoads.clear();
-    }
-}
-
 export class DirectorsCache extends CacheService {
     constructor() {
         super();

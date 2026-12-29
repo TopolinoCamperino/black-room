@@ -33,9 +33,9 @@ function watchedFor(movie: MovieSummary): CineClubWatchedFilm { return films.val
 
 function readView(): WatchedView {
     try {
-        return localStorage.getItem('cineclub-visti-view') === 'grid' ? 'grid' : 'list';
+        return localStorage.getItem('cineclub-visti-view') === 'list' ? 'list' : 'grid';
     } catch {
-        return 'list';
+        return 'grid';
     }
 }
 
@@ -114,9 +114,32 @@ onActivated(() => { if (!loading.value) void load(true); });
             @update:view="setView" @open="emit('openMovie', $event)" @retry="load()" @filtered-ids="filteredIds = $event">
             <template #row-meta="{ movie }"><p class="collection-row-personal-rating">{{ t('averageRating', 'Voto medio') }} <strong>{{ formatCineClubRating(watchedFor(movie).avgRating) }}{{ watchedFor(movie).avgRating === null ? '' : '/10' }}</strong></p></template>
             <template #rating="{ movie }"><div class="collection-inspector-personal-rating"><span>{{ t('averageRating', 'Voto medio') }}</span><strong v-if="watchedFor(movie).avgRating !== null">{{ formatCineClubRating(watchedFor(movie).avgRating) }}<small>/10</small></strong><span v-else class="collection-inspector-unrated">{{ t('notRated', 'Ancora da valutare') }}</span><span>{{ t('ratingCount', '{count} voti', { count: watchedFor(movie).ratingCount }) }}</span></div></template>
-            <template #actions="{ movie }"><button class="collection-inspector-primary" type="button" @click="emit('openRatings', Number(movie.id))"><i class="fas fa-star" aria-hidden="true"></i><span>{{ t('reviews', 'Recensioni') }}</span></button><p class="collection-row-genres">{{ formatCineClubDate(watchedFor(movie).watchDate) }}</p></template>
-            <template #grid-rating="{ movie }"><button class="movie-rating movie-rating--personal movie-rating-button" type="button" :aria-label="`${t('averageRating', 'Voto medio')}: ${formatCineClubRating(watchedFor(movie).avgRating)}`" @click.stop="emit('openRatings', Number(movie.id))"><span class="movie-rating-value">{{ formatCineClubRating(watchedFor(movie).avgRating) }}</span><span class="movie-rating-caption">{{ t('averageRating', 'Voto medio') }}</span></button></template>
+            <template #actions="{ movie }"><button class="collection-inspector-primary" type="button" aria-haspopup="dialog" @click="emit('openRatings', Number(movie.id))"><i class="fas fa-users" aria-hidden="true"></i><span>{{ t('screeningParticipants', 'Partecipanti') }}</span></button><p class="collection-row-genres">{{ formatCineClubDate(watchedFor(movie).watchDate) }}</p></template>
+            <template #grid-rating="{ movie }"><div class="movie-rating movie-rating--personal club-average-rating"><span class="movie-rating-value">{{ formatCineClubRating(watchedFor(movie).avgRating) }}</span><span class="movie-rating-caption">{{ t('averageRating', 'Voto medio') }}</span></div></template>
+            <template #grid-poster-actions="{ movie }">
+                <button class="club-participants-button" type="button" aria-haspopup="dialog"
+                    :aria-label="t('screeningParticipantsFor', 'Partecipanti · {title}', { title: movie.title })"
+                    :title="t('screeningParticipants', 'Partecipanti')" @click.stop="emit('openRatings', Number(movie.id))">
+                    <i class="fas fa-users" aria-hidden="true"></i>
+                </button>
+            </template>
+            <template #row-actions="{ movie }">
+                <button class="collection-inspector-action club-row-participants" type="button" aria-haspopup="dialog" @click.stop="emit('openRatings', Number(movie.id))">
+                    <i class="fas fa-users" aria-hidden="true"></i>{{ t('screeningParticipants', 'Partecipanti') }}
+                </button>
+            </template>
             <template #exports><div class="cineclub-export-group"><button class="cineclub-export-btn" type="button" @click="exportFilms('csv')">CSV</button><button class="cineclub-export-btn" type="button" @click="exportFilms('json')">JSON</button></div></template>
         </CineClubMovieCollection>
     </div>
 </template>
+
+<style scoped>
+.club-participants-button { position: absolute; z-index: 3; inset-block-start: 4px; inset-inline-start: 4px; display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg-2); color: var(--sand-soft); }
+.club-participants-button:hover { background: var(--bg-4); color: var(--text-primary); }
+.club-participants-button:focus-visible { outline: 2px solid var(--sand-soft); outline-offset: 2px; }
+.club-average-rating { inset-inline: auto 4px; pointer-events: none; }
+.club-row-participants { display: none; }
+@media (max-width: 1180px) {
+    .club-row-participants { display: inline-flex; width: auto; gap: 6px; min-height: 36px; align-items: center; }
+}
+</style>

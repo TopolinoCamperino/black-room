@@ -582,11 +582,6 @@ input[type='range']::-webkit-slider-thumb {
     padding: 8px;
   }
 
-  .cineclub-btn {
-    justify-content: center;
-    padding: 12px;
-  }
-
   .movie-grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }

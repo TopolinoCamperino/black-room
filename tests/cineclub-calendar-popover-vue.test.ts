@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ''; document.body.style.overflow = ''; });
 async function create() {
-    wrapper = mount(CineClubCalendarPopover, { attachTo: document.body, props: { source: calendarSource(), clubId: 'club-1' }, global: { stubs: { CineClubCalendar: CalendarStub } } });
+    wrapper = mount(CineClubCalendarPopover, { attachTo: document.body, props: { source: calendarSource(), clubId: 'club-1' }, global: { stubs: { CineClubCalendar: CalendarStub, transition: false } } });
     await flushPromises();
 }
 const panel = () => document.querySelector<HTMLElement>('#club-calendar-popover')!;

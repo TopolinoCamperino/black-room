@@ -1,8 +1,17 @@
+import { clearMovieCards } from '../../app/features/movies/render-movie-cards.ts';
+import { renderFilmographyCards } from './filmography-cards.js';
 import { setSanitizedHtml } from '../utils/safe-dom.js';
-import { activateModalAccessibility, deactivateModalAccessibility } from '../utils/modal-accessibility.js';
+import { activateModalAccessibility, deactivateModalAccessibility, isTopModalAccessibility } from '../utils/modal-accessibility.js';
 
 const optimizedTmdbImage = (imageUrl, size = 'w342') => String(imageUrl || '')
     .replace(/\/t\/p\/(?:w\d+|original)\//, `/t/p/${size}/`);
+
+const FILMOGRAPHY_INITIAL_COUNT = 8;
+const sections = {
+    'directed-movies': 'directedMovies',
+    'directed-tv': 'directedTV',
+    'acted-content': 'actedContent'
+};
 
 export const peopleFeatureMethods = {
 async showPersonDetail(personId) {
@@ -29,7 +38,8 @@ async showPersonDetail(personId) {
     },
 
 showPersonPage(person) {
-        // Stato per la visualizzazione filmografia
+        this.clearFilmographyCards();
+        if (this.currentPerson?.id !== person.id) this.expandedSections = {};
         this.currentPerson = person;
         this.showingAllMovies = false;
         this.personModalHistory = []; // Stack per navigazione back
@@ -67,7 +77,7 @@ generatePersonContent(person) {
                     
                     <div class="person-profile-copy">
                         <div class="person-main-info">
-                            <h1>${person.name}</h1>
+                            <h1 id="modal-title">${person.name}</h1>
                             <div class="person-meta">
                                 ${person.knownForDepartment ? `<span class="person-department"><i class="fas fa-clapperboard" aria-hidden="true"></i>${this.translateDepartment(person.knownForDepartment)}</span>` : ''}
                                 ${person.birthday ? `<span class="person-birthday"><i class="fas fa-cake-candles" aria-hidden="true"></i><strong>${window.i18n.t('person.bornOn')}:</strong> ${this.formatDate(person.birthday)}</span>` : ''}
@@ -94,14 +104,7 @@ generatePersonContent(person) {
     },
 
 renderPersonContent(person) {
-        this.setPersonModalMode(true);
-        const content = this.generatePersonContent(person);
-        this.modalManager.show('movie-modal', content, {
-            type: 'person',
-            person: person
-        });
-        this.setupPersonModalListeners();
-        activateModalAccessibility(document.getElementById('movie-modal'), '.person-modal-close');
+        this.showPersonPage(person);
     },
 
 renderPersonBiography(biography) {
@@ -154,146 +157,55 @@ toggleBiography(toggleBtn) {
         }
     },
 
-expandSection(sectionId) {
-        const section = document.querySelector(`[data-section="${sectionId}"]`);
-        if (!section) return;
-
-        const movieGrid = section.querySelector('.movie-grid');
-        const controlsDiv = section.querySelector('.filmography-controls');
-
-        // Determina quale array di dati usare
-        let allItems = [];
-        if (sectionId === 'directed-movies') {
-            allItems = this.currentPerson.directedMovies;
-        } else if (sectionId === 'directed-tv') {
-            allItems = this.currentPerson.directedTV;
-        } else if (sectionId === 'acted-content') {
-            allItems = this.currentPerson.actedContent;
-        }
-
-        // Ordina gli elementi dal più recente al meno recente
-        const sortedItems = [...allItems].sort((a, b) => {
-            const yearA = parseInt(a.year) || 0;
-            const yearB = parseInt(b.year) || 0;
-            return yearB - yearA; // Ordine decrescente (più recente prima)
-        });
-
-        const currentItems = movieGrid.children.length;
-        const remainingItems = sortedItems.slice(currentItems);
-
-        // Aggiungi solo i nuovi elementi
-        remainingItems.forEach((item, index) => {
-            const movieCardHTML = this.renderPersonMovie(item, currentItems + index);
-            const tempDiv = document.createElement('div');
-            setSanitizedHtml(tempDiv, movieCardHTML);
-            const movieCard = tempDiv.firstElementChild;
-
-            movieGrid.appendChild(movieCard);
-        });
-
-        this.hydratePersonMovieCards(movieGrid);
-
-        // Aggiorna i controlli
-        this.expandedSections[sectionId] = true;
-        setSanitizedHtml(controlsDiv, `
-            <button class="show-less-btn" type="button" data-section="${sectionId}">
-                <i class="fas fa-chevron-up" aria-hidden="true"></i>
-                ${window.i18n.t('person.showLess')}
-            </button>
-        `);
+setFilmographyExpanded(sectionId, expanded) {
+        const section = document.querySelector(`#movie-modal .filmography-section[data-section="${sectionId}"]`);
+        const button = section?.querySelector('.filmography-controls button');
+        if (!button) return;
+        this.expandedSections[sectionId] = expanded;
+        this.renderFilmographySectionCards(section);
+        const remaining = (this.currentPerson?.[sections[sectionId]]?.length ?? 0) - FILMOGRAPHY_INITIAL_COUNT;
+        button.className = expanded ? 'show-less-btn' : 'show-more-btn';
+        button.querySelector('i').className = expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        button.querySelector('span').textContent = expanded
+            ? window.i18n.t('person.showLess')
+            : window.i18n.t('person.showMoreCount', { count: remaining });
     },
 
-collapseSection(sectionId) {
-        const section = document.querySelector(`[data-section="${sectionId}"]`);
-        if (!section) return;
+renderFilmographySectionCards(section) {
+        const sectionId = section.dataset.section;
+        const items = this.currentPerson?.[sections[sectionId]] ?? [];
+        const year = item => Number.parseInt(item.year, 10)
+            || Number.parseInt(item.releaseDate || item.release_date || item.first_air_date, 10)
+            || 0;
+        const sorted = [...items].sort((a, b) => year(b) - year(a));
+        const visible = this.expandedSections?.[sectionId] ? sorted : sorted.slice(0, FILMOGRAPHY_INITIAL_COUNT);
+        renderFilmographyCards(section.querySelector('.person-movies'), visible, this,
+            movieId => this.showMovieFromPerson(movieId));
+    },
 
-        const movieGrid = section.querySelector('.movie-grid');
-        const controlsDiv = section.querySelector('.filmography-controls');
-
-        // Determina quale array di dati usare per sapere quanti elementi rimuovere
-        let allItems = [];
-        if (sectionId === 'directed-movies') {
-            allItems = this.currentPerson.directedMovies;
-        } else if (sectionId === 'directed-tv') {
-            allItems = this.currentPerson.directedTV;
-        } else if (sectionId === 'acted-content') {
-            allItems = this.currentPerson.actedContent;
-        }
-
-        // Ordina gli elementi dal più recente al meno recente
-        const sortedItems = [...allItems].sort((a, b) => {
-            const yearA = parseInt(a.year) || 0;
-            const yearB = parseInt(b.year) || 0;
-            return yearB - yearA; // Ordine decrescente (più recente prima)
-        });
-
-        const initialCount = 8;
-        const currentItems = movieGrid.children.length;
-        const itemsToRemove = currentItems - initialCount;
-
-        // Rimuovi gli elementi extra (dalla fine)
-        for (let i = 0; i < itemsToRemove; i++) {
-            if (movieGrid.lastElementChild) {
-                movieGrid.removeChild(movieGrid.lastElementChild);
-            }
-        }
-
-        // Aggiorna i controlli
-        this.expandedSections[sectionId] = false;
-        const remainingCount = sortedItems.length - initialCount;
-
-        if (remainingCount > 0) {
-            setSanitizedHtml(controlsDiv, `
-                <button class="show-more-btn" type="button" data-section="${sectionId}">
-                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
-                    ${window.i18n.t('person.showMoreCount', { count: remainingCount })}
-                </button>
-            `);
-
-        } else {
-            controlsDiv.innerHTML = '';
-        }
+clearFilmographyCards() {
+        document.querySelectorAll('#movie-modal .person-movies').forEach(clearMovieCards);
     },
 
 renderFilmographySection(items, titleKey, sectionId) {
-        if (!items || items.length === 0) return '';
-
-        // Ordina i film dal più recente al meno recente
-        const sortedItems = [...items].sort((a, b) => {
-            const yearA = parseInt(a.year) || 0;
-            const yearB = parseInt(b.year) || 0;
-            return yearB - yearA; // Ordine decrescente (più recente prima)
-        });
-
-        const initialCount = 8;
-        const isExpanded = this.expandedSections && this.expandedSections[sectionId];
-        const itemsToShow = isExpanded ? sortedItems : sortedItems.slice(0, initialCount);
-        const remainingCount = sortedItems.length - initialCount;
+        if (!items?.length) return '';
+        const remaining = items.length - FILMOGRAPHY_INITIAL_COUNT;
+        const expanded = this.expandedSections?.[sectionId];
 
         return `
             <div class="filmography-section" data-section="${sectionId}">
-                <div class="filmography-section-heading">
-                    <h3 class="section-title">${window.i18n.t(titleKey)}</h3>
-                    <span class="filmography-count">${sortedItems.length}</span>
-                </div>
-                <div class="movie-grid person-movies">
-                    ${itemsToShow.map((item, index) =>
-            this.renderPersonMovie(item, index)
-        ).join('')}
-                </div>
-                ${!isExpanded && remainingCount > 0 ? `
-                    <div class="filmography-controls">
-                        <button class="show-more-btn" type="button" data-section="${sectionId}">
-                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
-                            ${window.i18n.t('person.showMoreCount', { count: remainingCount })}
-                        </button>
+                ${sectionId === 'directed-movies' ? '' : `
+                    <div class="filmography-section-heading">
+                        <h3 class="section-title">${window.i18n.t(titleKey)}</h3>
+                        <span class="filmography-count">${items.length}</span>
                     </div>
-                ` : ''}
-                ${isExpanded && sortedItems.length > initialCount ? `
+                `}
+                <div class="movie-grid person-movies"></div>
+                ${remaining > 0 ? `
                     <div class="filmography-controls">
-                        <button class="show-less-btn" type="button" data-section="${sectionId}">
-                            <i class="fas fa-chevron-up" aria-hidden="true"></i>
-                            ${window.i18n.t('person.showLess')}
+                        <button class="${expanded ? 'show-less-btn' : 'show-more-btn'}" type="button" data-section="${sectionId}">
+                            <i class="${expanded ? 'fas fa-chevron-up' : 'fas fa-chevron-down'}" aria-hidden="true"></i>
+                            <span>${expanded ? window.i18n.t('person.showLess') : window.i18n.t('person.showMoreCount', { count: remaining })}</span>
                         </button>
                     </div>
                 ` : ''}
@@ -316,18 +228,23 @@ setupPersonModalListeners() {
         modal._personModalClickHandler = (e) => {
             if (e.target === modal || e.target.closest('.modal-backdrop, .person-modal-close')) {
                 this.closePersonModal();
+                return;
             }
+            const biography = e.target.closest('.biography-toggle');
+            if (biography) this.toggleBiography(biography);
+            const button = e.target.closest('.filmography-controls button');
+            if (button) this.setFilmographyExpanded(button.dataset.section, button.classList.contains('show-more-btn'));
         };
         modal.addEventListener('click', modal._personModalClickHandler);
 
-        this.hydratePersonMovieCards(modal);
+        modal.querySelectorAll('.filmography-section').forEach(section => this.renderFilmographySectionCards(section));
 
         // ESC key handling
         if (modal._personModalEscHandler) {
             document.removeEventListener('keydown', modal._personModalEscHandler);
         }
         modal._personModalEscHandler = (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('show')) {
+            if (e.key === 'Escape' && !e.defaultPrevented && isTopModalAccessibility(modal)) {
                 this.closePersonModal();
             }
         };
@@ -353,8 +270,6 @@ async showMovieFromPerson(movieId) {
                 }
             };
 
-            // Use the standard movie detail view WITH referer
-            this.setPersonModalMode(false);
             await this.showMovieDetail(movieId, referer);
         } catch (error) {
             console.error('Error showing movie from person:', error);
@@ -364,8 +279,8 @@ async showMovieFromPerson(movieId) {
 closePersonModal() {
         deactivateModalAccessibility(document.getElementById('movie-modal'));
         // Usa il modal manager per chiudere il modal
-        this.modalManager.hide('movie-modal');
         this.setPersonModalMode(false);
+        this.modalManager.hide('movie-modal');
 
         // Reset stato
         this.currentPerson = null;
@@ -380,7 +295,10 @@ closePersonModal() {
 setPersonModalMode(enabled) {
         const modal = document.getElementById('movie-modal');
         modal?.classList.toggle('person-modal-mode', enabled);
-        if (!enabled) this.teardownPersonModalListeners();
+        if (!enabled) {
+            this.clearFilmographyCards();
+            this.teardownPersonModalListeners();
+        }
     },
 
 teardownPersonModalListeners() {
@@ -405,61 +323,6 @@ formatRuntime(minutes) {
         const hours = Math.floor(minutes / 60);
         const mins = minutes % 60;
         return `${hours}h ${mins}m`;
-    },
-
-renderPersonMovie(movie, index) {
-        const title = movie.title || movie.name || window.i18n.t('person.unknownTitle');
-        const posterUrl = optimizedTmdbImage(movie.posterPath) || this.getMoviePlaceholder();
-        const year = movie.year || window.i18n.t('common.notAvailable');
-        const isTV = movie.type === 'tv' || movie.media_type === 'tv';
-        const role = movie.role || movie.character;
-        const cardLabel = `${title}, ${year}`;
-        const watchlistLabel = window.i18n?.t('movieCard.addToWatchlistTitle') || 'Aggiungi a Da Vedere';
-        const watchedLabel = window.i18n?.t('movieCard.addToWatchedTitle') || 'Aggiungi a Visti';
-
-        return `
-            <article class="movie-card person-movie-card" data-movie-id="${movie.id}" data-media-type="${isTV ? 'tv' : 'movie'}" style="animation-delay: ${Math.min(index, 8) * 0.05}s">
-                <div class="movie-poster movie-poster-tilt">
-                    <div class="movie-poster-visual" aria-hidden="true">
-                        <img src="${posterUrl}" alt="" loading="lazy" decoding="async">
-                    </div>
-                    <button class="person-movie-open" type="button" aria-label="${cardLabel}"></button>
-                    ${isTV ? '<span class="movie-type-badge tv">TV</span>' : ''}
-
-                    ${isTV ? '' : `
-                        <div class="card-actions">
-                            <div class="movie-actions">
-                                <button class="action-btn watchlist-btn" type="button" data-action="watchlist" title="${watchlistLabel}" aria-label="${watchlistLabel}">
-                                    <i class="fas fa-clock" aria-hidden="true"></i>
-                                </button>
-                                <button class="action-btn watched-btn" type="button" data-action="watched" title="${watchedLabel}" aria-label="${watchedLabel}">
-                                    <i class="fas fa-check" aria-hidden="true"></i>
-                                </button>
-                            </div>
-                        </div>
-                    `}
-                </div>
-                <div class="movie-info">
-                    <span class="movie-title" title="${title}">${title}</span>
-                    <span class="movie-year">${year}</span>
-                    ${role ? `<span class="movie-role">${role}</span>` : ''}
-                </div>
-            </article>
-        `;
-    },
-
-hydratePersonMovieCards(container = document.getElementById('movie-modal')) {
-        if (!container || typeof this.updateSingleCardButtonState !== 'function') return;
-
-        const movieCards = container.querySelectorAll('.person-movie-card[data-media-type="movie"]');
-        movieCards.forEach(card => {
-            const movieId = Number(card.getAttribute('data-movie-id'));
-            if (Number.isFinite(movieId)) {
-                void this.updateSingleCardButtonState(card, movieId);
-            }
-        });
-
-        window.i18n?.updateMovieCardButtons?.();
     },
 
 translateDepartment(department) {
@@ -487,69 +350,6 @@ getMoviePlaceholder() {
         return 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQ1MCIgdmlld0JveD0iMCAwIDMwMCA0NTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iNDUwIiBmaWxsPSIjMkQyRDNBIi8+Cjx0ZXh0IHg9IjE1MCIgeT0iMjI1IiBmaWxsPSIjOEI4QjhEIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5vIEltYWdlPC90ZXh0Pgo8L3N2Zz4K';
     },
 
-/**
-     * Setup global event delegation for common interactions
-     */
-    setupGlobalEventDelegation() {
-        if (!this.eventDelegationHandlers || !this.eventDelegationHandlers.has('global-delegation')) {
-            const handler = (e) => {
-                // Biography toggle buttons
-                if (e.target.closest('.biography-toggle')) {
-                    const toggleBtn = e.target.closest('.biography-toggle');
-                    this.toggleBiography(toggleBtn);
-                    return;
-                }
-
-                // Person movie cards
-                if (e.target.closest('.person-movie-card')) {
-                    const movieCard = e.target.closest('.person-movie-card');
-                    const movieId = movieCard.getAttribute('data-movie-id');
-
-                    const actionButton = e.target.closest('.action-btn');
-                    if (actionButton && movieCard.contains(actionButton)) {
-                        e.preventDefault();
-                        e.stopPropagation();
-
-                        const action = actionButton.getAttribute('data-action');
-                        if (action === 'watched') {
-                            void this.handleWatchedActionFromCard(movieId, movieCard);
-                        } else if (action === 'watchlist') {
-                            void this.handleMovieAction(movieId, action, actionButton).then(completed => {
-                                if (completed) this.updateAllMovieCardsForMovie(movieId, action);
-                            });
-                        }
-                        return;
-                    }
-
-                    if (movieId) {
-                        this.showMovieFromPerson(movieId);
-                    }
-                    return;
-                }
-
-                // Filmography controls
-                if (e.target.closest('.show-more-btn')) {
-                    const sectionId = e.target.closest('.show-more-btn').getAttribute('data-section');
-                    if (sectionId) {
-                        this.expandSection(sectionId);
-                    }
-                    return;
-                }
-
-                if (e.target.closest('.show-less-btn')) {
-                    const sectionId = e.target.closest('.show-less-btn').getAttribute('data-section');
-                    if (sectionId) {
-                        this.collapseSection(sectionId);
-                    }
-                    return;
-                }
-            };
-
-            document.addEventListener('click', handler);
-            this.eventDelegationHandlers.set('global-delegation', { element: document, handler });
-        }
-    },
-
 async reloadMovieContent() {
         // Forza il ricaricamento di tutti i contenuti dei film nella nuova lingua
         try {
@@ -569,7 +369,7 @@ async reloadMovieContent() {
                     await this.loadWatchedPage();
                     break;
                 case 'friendlist':
-                    await this.loadFriendlistData();
+                    if (!document.getElementById('friends-vue-root')) await this.loadFriendlistData();
                     break;
                 case 'stats':
                     await this.loadStatsPage();
@@ -583,10 +383,9 @@ async reloadMovieContent() {
                 console.log('Refreshing friend lists page for language switch:', this.currentFriendListId);
                 await this.loadFriendModalLists(this.currentFriendListId);
 
-                const pageTitle = document.getElementById('friend-lists-modal-title');
-                if (pageTitle && this.currentFriendListName) {
-                    pageTitle.textContent = this.i18n.t('pages.friendlist.friendListsOf', { name: this.currentFriendListName });
-                }
+                const since = document.getElementById('friend-lists-member-since');
+                const date = this.currentFriendListFriend?.friendship_date;
+                if (since && date) since.textContent = this.i18n.t('friends.myFriends.memberSince', { date: this.formatFriendDate(date) });
             }
 
             this.showLoading(false);

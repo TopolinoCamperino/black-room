@@ -1,3 +1,4 @@
+import { getMovieTracker } from '../../legacy/movie-tracker-bridge';
 import { useSessionStore } from '../../stores/session';
 import { appPinia } from '../../vue-runtime';
 import type { AppNotification } from './notifications.contract';
@@ -24,7 +25,17 @@ export async function openNotification(notification: AppNotification): Promise<v
     const feature = await loader.cineClub();
     if (!valid()) return;
     if (!feature) throw new Error('CineClub non disponibile');
-    if (notification.kind.startsWith('club_screening_')) {
+    if (notification.kind === 'club_screening_rating_request') {
+        if (!notification.movieId) throw new Error('Film non disponibile');
+        await feature.openActivity(notification.clubId, 'visti');
+        if (!valid()) return;
+        const tracker = await getMovieTracker();
+        if (!valid()) return;
+        await tracker.ensureCoreMovieFeatures?.();
+        if (!valid()) return;
+        if (!tracker.showWatchedDateEditor) throw new Error('Modulo di valutazione non disponibile');
+        await tracker.showWatchedDateEditor(notification.movieId, notification.clubId);
+    } else if (notification.kind.startsWith('club_screening_')) {
         await feature.openActivity(notification.clubId, 'calendario', notification.screeningId ?? undefined);
     } else {
         await feature.openActivity(notification.clubId,

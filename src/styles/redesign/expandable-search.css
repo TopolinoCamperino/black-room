@@ -1,0 +1,61 @@
+.expandable-search.search-container,
+.expandable-search.collection-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    width: var(--expandable-search-size, 40px);
+    min-width: var(--expandable-search-size, 40px);
+    max-width: 100%;
+    height: var(--expandable-search-size, 40px);
+    transition: width var(--dur-2) var(--ease-out);
+}
+.expandable-search.search-container { --expandable-search-size: 44px; }
+.expandable-search.expandable-search--open { width: 300px; }
+.expandable-search .expandable-search__toggle {
+    position: absolute;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--expandable-search-size, 40px);
+    height: var(--expandable-search-size, 40px);
+    border-radius: 8px;
+    color: var(--text-2);
+}
+.expandable-search .expandable-search__toggle:hover { color: var(--text-1); }
+.expandable-search .global-search-toggle {
+    border-radius: var(--r-sm);
+    color: var(--sand-ivory);
+    font-size: 18px;
+    cursor: pointer;
+}
+.expandable-search .global-search-toggle:hover { color: var(--sand-ivory); }
+.expandable-search .global-search-toggle:focus-visible {
+    outline: 2px solid var(--sand);
+    outline-offset: -2px;
+}
+.expandable-search .list-search-container { min-width: 0; }
+.expandable-search input.expandable-search__input {
+    width: 100%;
+    min-width: 0;
+    height: var(--expandable-search-size, 40px);
+    padding-inline: var(--expandable-search-size, 40px) 10px;
+    border: 1px solid var(--border-2);
+    border-radius: 8px;
+    background: var(--bg-2);
+    color: var(--text-1);
+    font: 500 15px var(--font-body);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-2);
+}
+.expandable-search input.list-search-input.expandable-search__input {
+    padding-inline: 40px 36px !important;
+    border-radius: 8px !important;
+}
+.expandable-search--open input.expandable-search__input { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+    .expandable-search,
+    .expandable-search input.expandable-search__input { transition-duration: 0s !important; }
+}

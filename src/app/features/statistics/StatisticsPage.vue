@@ -292,12 +292,8 @@ defineExpose({ load });
 </script>
 
 <template>
-    <header
-        class="page-header statistics-page-header"
-        :class="{ 'statistics-page-header--directory': showingAllDirectors }"
-    >
+    <header v-if="showingAllDirectors" class="page-header statistics-page-header statistics-page-header--directory">
         <button
-            v-if="showingAllDirectors"
             ref="directorDirectoryBackButton"
             type="button"
             class="statistics-directors-back-button"
@@ -308,8 +304,8 @@ defineExpose({ load });
             <span>{{ translate('stats.backToStatistics', 'Torna alle statistiche') }}</span>
         </button>
         <div>
-            <h2>{{ showingAllDirectors ? translate('stats.allDirectorFilmographies', 'Filmografie dei registi') : translate('pages.stats.title', 'Statistiche') }}</h2>
-            <p v-if="showingAllDirectors">{{ translate('stats.allDirectorFilmographiesSubtitle', 'Tutti i registi ordinati dalla filmografia più completata alla meno completata') }}</p>
+            <h2>{{ translate('stats.allDirectorFilmographies', 'Filmografie dei registi') }}</h2>
+            <p>{{ translate('stats.allDirectorFilmographiesSubtitle', 'Tutti i registi ordinati dalla filmografia più completata alla meno completata') }}</p>
         </div>
     </header>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../../../styles/redesign/expandable-search.css';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { legacyI18n, thumbnailUrl, translate } from '../movies/movie-format';
 import { SHELL_DATA_SOURCE, type ShellSearchResult } from './shell.contract';
@@ -15,6 +16,9 @@ const results = ref<ShellSearchResult[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const open = ref(false);
+const expanded = ref(false);
+const searchInput = ref<HTMLInputElement | null>(null);
+const searchToggle = ref<HTMLButtonElement | null>(null);
 const selectedIndex = ref(-1);
 const languageVersion = ref(0);
 const i18n = legacyI18n();
@@ -113,6 +117,7 @@ function resultMeta(result: ShellSearchResult): string {
 
 function select(result: ShellSearchResult): void {
     clear();
+    closeSearch();
     if (result.type === 'person') {
         const personId = Number(result.personId ?? result.id);
         if (Number.isFinite(personId)) props.onOpenPerson(personId);
@@ -133,11 +138,28 @@ function onFocus(): void {
     if (query.value.trim()) open.value = true;
 }
 
-function onBlur(): void {
-    window.setTimeout(() => { open.value = false; }, 150);
+async function expandSearch(): Promise<void> {
+    expanded.value = true;
+    await nextTick();
+    searchInput.value?.focus();
+}
+
+function closeSearch(): void {
+    expanded.value = false;
+    open.value = false;
+}
+
+function onFocusOut(event: FocusEvent): void {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) closeSearch();
 }
 
 async function onKeydown(event: KeyboardEvent): Promise<void> {
+    if (event.key === 'Escape' && expanded.value) {
+        event.stopPropagation();
+        closeSearch();
+        searchToggle.value?.focus();
+        return;
+    }
     if (!open.value) return;
     if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -169,12 +191,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="search-container">
-        <i :class="loading ? 'fas fa-spinner fa-spin search-icon' : 'fas fa-search search-icon'"></i>
+    <div class="search-container expandable-search" :class="{ 'expandable-search--open': expanded }" @focusout="onFocusOut">
+        <button ref="searchToggle" class="global-search-toggle expandable-search__toggle" type="button" :aria-label="searchLabel"
+            :aria-expanded="expanded" aria-controls="global-search-input" :tabindex="expanded ? -1 : 0" @click="expandSearch">
+            <i :class="loading && expanded ? 'fas fa-spinner fa-spin' : 'fas fa-search'" aria-hidden="true"></i>
+        </button>
         <input
+            id="global-search-input"
+            ref="searchInput"
             v-model="query"
+            :tabindex="expanded ? 0 : -1"
+            :aria-hidden="!expanded"
             type="text"
-            class="search-input"
+            class="search-input expandable-search__input"
             :placeholder="searchLabel"
             role="combobox"
             aria-controls="global-search-results"
@@ -184,7 +213,6 @@ onBeforeUnmount(() => {
             :aria-expanded="String(open)"
             @input="scheduleSearch"
             @focus="onFocus"
-            @blur="onBlur"
             @keydown="onKeydown"
         >
         <div id="global-search-results" class="search-results" :class="{ show: open }" role="listbox">

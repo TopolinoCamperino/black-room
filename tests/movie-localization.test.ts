@@ -34,6 +34,7 @@ describe('MovieRepository.localizeMetadata', () => {
             genres: [{ id: 1, name: 'Dramma' }],
             poster_path: '/localized.jpg',
             backdrop_path: '/localized-bg.jpg',
+            release_date: '2006-10-11',
             runtime: 180,
             director: 'TMDb director',
             rating: 2
@@ -47,9 +48,10 @@ describe('MovieRepository.localizeMetadata', () => {
             overview: 'Sinossi localizzata',
             genres: ['Dramma'],
             posterPath: '/localized.jpg',
-            backdropPath: '/localized-bg.jpg'
+            backdropPath: '/localized-bg.jpg',
+            year: 2006
         }]);
-        await repository.localizeMetadata([source], 'it-IT');
+        await expect(repository.localizeMetadata([source], 'it-IT')).resolves.toMatchObject([{ year: 2006 }]);
         expect(invoke).toHaveBeenCalledOnce();
         expect(invoke).toHaveBeenLastCalledWith('movie-metadata', {
             body: { provider: 'tmdb', path: 'movie/42', params: { language: 'it-IT' } }

@@ -25,14 +25,16 @@ beforeEach(() => {
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('CineClub mixed home carousel', () => {
-    it('never advances manual events automatically and keeps arrows and thumbnails available', async () => {
+    it('never advances manual events automatically and shows only the arrows', async () => {
         wrapper = mount(CineClubHomeCarousel, { props: { autoplayEnabled: false,
             events: [screening(), screening({ id: 'second' })], films: [] } });
         await tick(18_000); expect(activeKey()).toBe('event:screening-1');
-        expect(wrapper.find('.club-home-playback').exists()).toBe(false);
+        const controls = wrapper.get('.club-home-navigation');
+        expect(controls.findAll('button')).toHaveLength(2);
+        expect(controls.text()).toBe('');
         expect(vi.getTimerCount()).toBe(0);
         await next(); expect(activeKey()).toBe('event:second');
-        await wrapper.get('[data-slide-target="event:screening-1"]').trigger('click');
+        await previous();
         expect(activeKey()).toBe('event:screening-1');
     });
 
@@ -73,8 +75,13 @@ describe('CineClub mixed home carousel', () => {
             events: [screening({ id: 'first', tmdbId: 101 }), screening({ id: 'second', tmdbId: 101 })],
             films: [film('scheduled', 101), ...Array.from({ length: 7 }, (_, i) => film(`f${i}`, i + 10))]
         } });
-        const keys = wrapper.findAll('[data-slide-target]').map(button => button.attributes('data-slide-target'));
+        const keys = [activeKey()];
+        for (let i = 0; i < 8; i++) {
+            await next();
+            keys.push(activeKey());
+        }
         expect(keys).toEqual(['event:first', 'film:f0', 'event:second', ...Array.from({ length: 6 }, (_, i) => `film:f${i + 1}`)]);
+        await next();
         expect(activeKey()).toBe('event:first');
         expect(wrapper.get('time').text()).toMatch(/20:30.*(?:CEST|GMT\+2)/);
         expect(wrapper.text()).toContain('In attesa');
@@ -108,13 +115,14 @@ describe('CineClub mixed home carousel', () => {
     it('preserves the active identity through polling and reordering, then clamps after removal', async () => {
         const a = film('a', 1); const b = film('b', 2); const c = film('c', 3);
         wrapper = mount(CineClubHomeCarousel, { props: { events: [screening()], films: [a, b, c] } });
-        await wrapper.get('[data-slide-target="film:b"]').trigger('click');
+        await next();
+        await next();
         await wrapper.setProps({ films: [{ ...c }, { ...b, votes: { like: 9, neutral: 0, dislike: 0 } }, { ...a }] });
         expect(activeKey()).toBe('film:b'); expect(wrapper.text()).toContain('9 preferenze');
         await wrapper.setProps({ events: [], films: [b, a, c] });
         expect(activeKey()).toBe('film:b');
         await wrapper.setProps({ films: [a, c] }); expect(activeKey()).toBe('film:a');
-        await wrapper.get('[data-slide-target="film:c"]').trigger('click');
+        await next();
         await wrapper.setProps({ films: [a] }); expect(activeKey()).toBe('film:a');
     });
 
@@ -142,7 +150,7 @@ describe('CineClub mixed home carousel', () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 
-    it('advances every six seconds, supports user pause, and pauses for hover and focus', async () => {
+    it('advances every six seconds and pauses for hover and focus', async () => {
         wrapper = mount(CineClubHomeCarousel, { props: { events: [], films: [film('f1'), film('f2')] } });
         await tick(5999); expect(activeKey()).toBe('film:f1');
         await tick(1); expect(activeKey()).toBe('film:f2');
@@ -150,8 +158,6 @@ describe('CineClub mixed home carousel', () => {
         await wrapper.trigger('mouseleave'); await tick(); expect(activeKey()).toBe('film:f1');
         await wrapper.trigger('focusin'); await tick(); expect(activeKey()).toBe('film:f1');
         await wrapper.trigger('focusout', { relatedTarget: null }); await tick(); expect(activeKey()).toBe('film:f2');
-        await wrapper.get('[aria-label="Pausa"]').trigger('click'); await tick(12_000); expect(activeKey()).toBe('film:f2');
-        await wrapper.get('[aria-label="Riprendi"]').trigger('click'); await tick(); expect(activeKey()).toBe('film:f1');
     });
 
     it('pauses when inactive or the document is hidden, and restarts with a full interval', async () => {
@@ -182,11 +188,11 @@ describe('CineClub mixed home carousel', () => {
         expect(media.removeEventListener).toHaveBeenCalledWith('change', expect.any(Function));
     });
 
-    it('defaults to paused for reduced motion, permits explicit play and leaves control arrow keys alone', async () => {
+    it('disables autoplay for reduced motion and leaves control arrow keys alone', async () => {
         media.matches = true;
         wrapper = mount(CineClubHomeCarousel, { props: { events: [], films: [film('f1'), film('f2')] } });
         await tick(); expect(activeKey()).toBe('film:f1');
-        await wrapper.get('[aria-label="Riprendi"]').trigger('click'); await tick(); expect(activeKey()).toBe('film:f2');
+        await next(); expect(activeKey()).toBe('film:f2');
         await wrapper.get('.club-home-vote').trigger('keydown', { key: 'ArrowLeft' }); expect(activeKey()).toBe('film:f2');
         await wrapper.trigger('keydown', { key: 'ArrowLeft' }); expect(activeKey()).toBe('film:f1');
         await wrapper.trigger('keydown', { key: 'ArrowRight' }); expect(activeKey()).toBe('film:f2');

@@ -92,7 +92,7 @@
 }
 
 /* ==========================================================================
-   SIDEBAR PARTICLES CANVAS (effects.js SidebarParticles)
+   PULVISCOLO DELLA BARRA (effects.js HeaderParticles)
    ========================================================================== */
 
 #sidebar-particle-canvas {
@@ -100,10 +100,13 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  background: linear-gradient(180deg,
+    rgba(var(--sand-soft-rgb), 0.024),
+    rgba(var(--sand-soft-rgb), 0.047) 52%,
+    rgba(var(--sand-soft-rgb), 0.03));
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
-.sidebar > *:not(#sidebar-particle-canvas) { position: relative; z-index: 1; }
 
 /* ==========================================================================
    RIPPLE (effects.js attachRipple → .ripple-active)
@@ -179,6 +182,26 @@
   75% { transform: rotate(8deg); }
 }
 
+.anchored-popover { transform-origin: top right; }
+.anchored-popover-enter-active {
+  transition: opacity 180ms var(--ease-out), transform 320ms cubic-bezier(.22, 1, .36, 1);
+}
+.anchored-popover-leave-active {
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 160ms var(--ease-out);
+}
+.anchored-popover-enter-from, .anchored-popover-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(.96);
+}
+.anchored-popover-enter-active .anchored-popover__body {
+  transition: opacity 200ms var(--ease-out) 60ms, transform 260ms var(--ease-out) 45ms;
+}
+.anchored-popover-enter-from .anchored-popover__body {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
 /* ==========================================================================
    MODALITÀ LITE — profilo persistente scelto dall'utente o dall'hardware
    ========================================================================== */
@@ -231,7 +254,13 @@ html.low-performance-mode .director-card {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .anchored-popover-enter-active,
+  .anchored-popover-leave-active,
+  .anchored-popover-enter-active .anchored-popover__body { transition: none; }
+  .anchored-popover-enter-from,
+  .anchored-popover-leave-to,
+  .anchored-popover-enter-from .anchored-popover__body { transform: none; }
   body::after { animation: none; }
-  .aurora-orb, .breath-layer { display: none; }
+  .aurora-orb, .breath-layer, #sidebar-particle-canvas { display: none; }
   .movie-card.card-hidden, .director-card.card-hidden { opacity: 1; transform: none; }
 }

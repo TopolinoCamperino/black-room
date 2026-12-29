@@ -1,13 +1,11 @@
 import { appDataLayer } from '../../app/data/app-data-layer.ts';
-import { gridPosterUrl, posterUrl, translate } from '../../app/features/movies/movie-format.ts';
+import { legacyI18n, posterUrl, translate } from '../../app/features/movies/movie-format.ts';
 import { activateModalAccessibility, deactivateModalAccessibility, isTopModalAccessibility } from '../utils/modal-accessibility.js';
 import '../../styles/redesign/random-movie.css';
 
 let nextRequestId = 0;
 const overlayState = new WeakMap();
-const REEL_DURATION = 2200;
-const REEL_ITEMS = 24;
-const WINNER_INDEX = 20;
+const TICKET_FLIGHT_DURATION = 560;
 
 function getOverlay() {
     return document.getElementById('random-movie-overlay');
@@ -35,133 +33,54 @@ function validCandidates(candidates) {
 }
 
 function clearDraw(state) {
-    if (!state) return;
-    if (state.finishTimer != null) clearTimeout(state.finishTimer);
-    state.finishTimer = null;
-    if (state.animation) {
-        state.animation.onfinish = null;
-        state.animation.cancel();
-        state.animation = null;
-    }
-    state.finishDraw = null;
+    if (!state?.animation) return;
+    state.animation.onfinish = null;
+    state.animation.cancel();
+    state.animation = null;
 }
 
-function resetReel() {
-    const track = element('random-reel-track');
-    if (!track) return;
-    track.getAnimations?.().forEach(animation => animation.cancel());
-    track.replaceChildren();
-    track.style.transform = '';
-    track.style.willChange = '';
+function prefersStaticTicket() {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        || document.documentElement.classList.contains('low-performance-mode');
 }
 
-function createReelItem(movie, index) {
-    const item = document.createElement('div');
-    item.className = 'random-reel-item';
-    item.setAttribute('aria-hidden', 'true');
-    if (movie?.posterPath) {
-        const image = document.createElement('img');
-        image.alt = '';
-        image.draggable = false;
-        image.src = gridPosterUrl(movie.posterPath);
-        image.onerror = () => {
-            image.remove();
-            const icon = document.createElement('i');
-            icon.className = 'fas fa-film';
-            icon.setAttribute('aria-hidden', 'true');
-            item.append(icon);
-        };
-        item.append(image);
-    } else {
-        const icon = document.createElement('i');
-        icon.className = 'fas fa-film';
-        icon.setAttribute('aria-hidden', 'true');
-        item.append(icon);
-    }
-    item.dataset.reelIndex = String(index);
-    return item;
-}
-
-function populateReel(candidates, winner) {
-    const track = element('random-reel-track');
-    if (!track) return null;
-    resetReel();
-    const moviesById = new Map(candidates.map(movie => [String(movie.id), movie]));
-    moviesById.set(String(winner.id), winner);
-    const pool = [...moviesById.values()];
-    const winnerOffset = pool.findIndex(movie => String(movie.id) === String(winner.id));
-    // Anchor the cycle on the winner instead of replacing a cell next to the same film.
-    const start = (winnerOffset + pool.length - WINNER_INDEX % pool.length) % pool.length;
-    const cells = Array.from({ length: REEL_ITEMS }, (_, index) => pool[(start + index) % pool.length]);
-    const items = cells.map(createReelItem);
-    track.append(...items);
-    return { track, items, winnerItem: items[WINNER_INDEX] };
-}
-
-function revealResult(overlay, requestId) {
-    const state = overlayState.get(overlay);
-    if (!state || !isCurrentRequest(overlay, requestId) || !state.movie) return;
-    const track = element('random-reel-track');
-    const restingTransform = state.restingTransform;
-    const skipWasFocused = document.activeElement === element('random-skip-btn');
-    clearDraw(state);
-    if (track && restingTransform) track.style.transform = restingTransform;
+function showTicket(overlay, state) {
     setHidden(element('random-loading'), true);
     setHidden(element('random-movie-feedback'), true);
     setHidden(element('random-movie-content'), false);
-    setHidden(element('random-skip-btn'), true);
     overlay.dataset.drawState = 'revealed';
-    if (skipWasFocused) {
-        const reroll = overlay.querySelector('.random-again-btn');
-        (reroll && !reroll.hidden ? reroll : overlay.querySelector('.view-details-btn'))?.focus();
-    }
-}
 
-function startReel(overlay, requestId, movie) {
-    const state = overlayState.get(overlay);
-    if (!state || !isCurrentRequest(overlay, requestId)) return;
-    state.movie = movie;
-    const reel = populateReel(state.candidates, movie);
-    if (!reel) {
-        revealResult(overlay, requestId);
-        return;
-    }
-    const windowEl = document.querySelector('.random-reel-window');
-    const first = reel.items[0];
-    const winner = reel.winnerItem;
-    const computed = getComputedStyle(reel.track);
-    const gap = Number.parseFloat(computed.columnGap || computed.gap) || 16;
-    const measuredWidth = first.getBoundingClientRect().width;
-    const itemWidth = measuredWidth || 176;
-    const viewportWidth = windowEl?.clientWidth || 760;
-    const startX = viewportWidth / 2 - itemWidth / 2;
-    const winnerPosition = winner.getBoundingClientRect().left - reel.track.getBoundingClientRect().left;
-    const endX = viewportWidth / 2 - itemWidth / 2 - (winnerPosition || WINNER_INDEX * (itemWidth + gap));
-    const ease = getComputedStyle(overlay).getPropertyValue('--ease-out').trim() || 'cubic-bezier(.22,1,.36,1)';
-    reel.track.style.willChange = 'transform';
-    reel.track.style.transform = `translateX(${startX}px)`;
-    setHidden(element('random-skip-btn'), false);
-    overlay.dataset.drawState = 'spinning';
-    state.restingTransform = `translateX(${endX}px)`;
-    state.finishDraw = () => revealResult(overlay, requestId);
-    if (typeof reel.track.animate === 'function') {
-        state.animation = reel.track.animate([
-            { transform: `translateX(${startX}px)` },
-            { transform: `translateX(${endX}px)` }
-        ], { duration: REEL_DURATION, easing: ease, fill: 'forwards' });
-        state.animation.onfinish = () => state.finishDraw?.();
-    }
-    // WAAPI can fail to dispatch finish in background tabs or lightweight DOM implementations.
-    state.finishTimer = setTimeout(() => state.finishDraw?.(), REEL_DURATION + 80);
+    const origin = state.origin;
+    state.origin = null;
+    const card = overlay.querySelector('.random-movie-card');
+    if (!origin || prefersStaticTicket() || !card?.animate || !origin.width || !origin.height) return;
+
+    const destination = card.getBoundingClientRect();
+    if (!destination.width || !destination.height) return;
+    const centerX = destination.left + destination.width / 2;
+    const centerY = destination.top + destination.height / 2;
+    const x = origin.left + origin.width / 2 - centerX;
+    const y = origin.top + origin.height / 2 - centerY;
+    overlay.dataset.drawState = 'flying';
+    state.animation = card.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${origin.width / destination.width}, ${origin.height / destination.height})` },
+        { transform: 'none' }
+    ], { duration: TICKET_FLIGHT_DURATION, easing: 'cubic-bezier(.22,.72,.25,1)' });
+    state.animation.onfinish = () => {
+        state.animation = null;
+        overlay.dataset.drawState = 'revealed';
+    };
 }
 
 export const randomMovieFeatureMethods = {
-    async showRandomWatchlistMovie(selectedMovie = null, excludedId = null) {
+    async showRandomWatchlistMovie(selectedMovie = null, excludedId = null, origin = null, replay = null) {
         let lastPickedId = selectedMovie?.id ?? excludedId;
-        const retry = () => this.showRandomWatchlistMovie(selectedMovie, excludedId);
+        const retry = () => this.showRandomWatchlistMovie(selectedMovie, excludedId, null, replay);
         const requestId = this.showRandomLoadingOverlay({
+            origin,
+            replay,
             onRetry: retry,
-            onReroll: () => this.showRandomWatchlistMovie(null, lastPickedId)
+            onReroll: nextOrigin => this.showRandomWatchlistMovie(null, lastPickedId, nextOrigin, replay)
         });
         const overlay = getOverlay();
         if (!overlay || requestId == null) return;
@@ -170,7 +89,6 @@ export const randomMovieFeatureMethods = {
             const movies = await appDataLayer.movies.list('watchlist');
             if (!isCurrentRequest(overlay, requestId)) return;
             const candidates = validCandidates(movies);
-            this.setRandomDrawCandidates(candidates, requestId);
             if (candidates.length === 0) {
                 this.showRandomFeedback('empty', requestId);
                 return;
@@ -188,25 +106,16 @@ export const randomMovieFeatureMethods = {
             }
             if (!usableSummary(movie)) throw new Error('Dati film non validi');
             lastPickedId = movie.id;
-            this.revealRandomMovie(movie, requestId);
+            await this.revealRandomMovie(movie, requestId);
         } catch (error) {
             if (!isCurrentRequest(overlay, requestId)) return;
             if (usableSummary(selectedMovie)) {
-                this.setRandomDrawCandidates([selectedMovie], requestId);
-                this.revealRandomMovie(selectedMovie, requestId);
+                await this.revealRandomMovie(selectedMovie, requestId);
                 return;
             }
             console.error('Error showing random watchlist movie:', error);
             this.showRandomFeedback('error', requestId);
         }
-    },
-
-    setRandomDrawCandidates(candidates, requestId = null) {
-        const overlay = getOverlay();
-        const state = overlay && overlayState.get(overlay);
-        const activeRequestId = requestId ?? state?.requestId;
-        if (!overlay || activeRequestId == null || !isCurrentRequest(overlay, activeRequestId)) return;
-        state.candidates = validCandidates(candidates);
     },
 
     showRandomLoadingOverlay(options = {}) {
@@ -221,16 +130,15 @@ export const randomMovieFeatureMethods = {
             requestId,
             options: {
                 sourceLabel: options.sourceLabel || translate('randomMovie.watchlistSource', 'Dalla tua lista Da Vedere'),
+                replay: options.replay,
+                localizeMovies: options.localizeMovies,
                 onReroll: options.onReroll,
                 onRetry: options.onRetry
             },
-            candidates: validCandidates(options.candidates),
+            origin: options.origin,
             savedOverflow,
             controller: null,
-            animation: null,
-            finishTimer: null,
-            finishDraw: null,
-            movie: null
+            animation: null
         };
         overlayState.set(overlay, state);
         const source = element('random-movie-source');
@@ -239,10 +147,8 @@ export const randomMovieFeatureMethods = {
         if (loading) loading.hidden = false;
         setHidden(element('random-movie-content'), true);
         setHidden(element('random-movie-feedback'), true);
-        setHidden(element('random-skip-btn'), true);
         setHidden(overlay.querySelector('.random-again-btn'), true);
         setHidden(element('random-retry'), true);
-        resetReel();
         overlay.dataset.drawState = 'loading';
         const poster = element('random-poster');
         if (poster) {
@@ -261,12 +167,31 @@ export const randomMovieFeatureMethods = {
         return requestId;
     },
 
-    revealRandomMovie(movie, requestId = null) {
+    async revealRandomMovie(movie, requestId = null) {
         const overlay = getOverlay();
         const state = overlay && overlayState.get(overlay);
         const activeRequestId = requestId ?? state?.requestId;
         if (!overlay || activeRequestId == null || !isCurrentRequest(overlay, activeRequestId) || !usableSummary(movie)) return;
-        const title = movie.title;
+        const language = legacyI18n()?.getCurrentLanguage?.() ?? 'it';
+        let metadata;
+        try {
+            const patches = state.options.localizeMovies
+                ? await state.options.localizeMovies([movie], language)
+                : await appDataLayer.movies.localizeMetadata([movie], language);
+            [metadata] = patches;
+        } catch {
+            // The stored film remains usable if the translation service is unavailable.
+        }
+        if (!isCurrentRequest(overlay, activeRequestId)) return;
+
+        const title = metadata?.title ?? movie.title;
+        const posterPath = metadata?.posterPath ?? movie.posterPath;
+        const meta = element('random-meta');
+        if (meta) {
+            const year = movie.year ?? movie.releaseDate?.match(/^\d{4}/)?.[0];
+            meta.textContent = [year, movie.director].filter(Boolean).join(' · ');
+            meta.hidden = !meta.textContent;
+        }
         const titleEl = element('random-title');
         if (titleEl) titleEl.textContent = title;
         const poster = element('random-poster');
@@ -278,8 +203,8 @@ export const randomMovieFeatureMethods = {
                 poster.hidden = true;
                 setHidden(fallback, false);
             };
-            if (movie.posterPath) {
-                poster.src = posterUrl(movie.posterPath);
+            if (posterPath) {
+                poster.src = posterUrl(posterPath);
                 setHidden(poster, false);
                 setHidden(fallback, true);
             } else {
@@ -288,12 +213,9 @@ export const randomMovieFeatureMethods = {
                 setHidden(fallback, false);
             }
         }
-        setHidden(element('random-loading'), false);
-        setHidden(element('random-movie-feedback'), true);
-        setHidden(element('random-movie-content'), true);
         setHidden(overlay.querySelector('.random-again-btn'), typeof state.options.onReroll !== 'function');
         this.setupRandomOverlayListeners(movie);
-        startReel(overlay, activeRequestId, movie);
+        showTicket(overlay, state);
     },
 
     showRandomFeedback(kind, requestId = null) {
@@ -302,7 +224,6 @@ export const randomMovieFeatureMethods = {
         const activeRequestId = requestId ?? state?.requestId;
         if (!overlay || activeRequestId == null || !isCurrentRequest(overlay, activeRequestId)) return;
         clearDraw(state);
-        resetReel();
         const empty = kind === 'empty';
         const title = element('random-feedback-title');
         const copy = element('random-feedback-copy');
@@ -311,7 +232,6 @@ export const randomMovieFeatureMethods = {
         setHidden(element('random-loading'), true);
         setHidden(element('random-movie-content'), true);
         setHidden(element('random-movie-feedback'), false);
-        setHidden(element('random-skip-btn'), true);
         setHidden(element('random-retry'), empty || typeof state.options.onRetry !== 'function');
         overlay.dataset.drawState = 'feedback';
         this.setupRandomOverlayListeners();
@@ -337,8 +257,18 @@ export const randomMovieFeatureMethods = {
             this.hideRandomOverlay();
             this.showMovieDetail(movieId);
         }, listenerOptions);
-        overlay.querySelector('.random-again-btn')?.addEventListener('click', () => state.options.onReroll?.(), listenerOptions);
-        element('random-skip-btn')?.addEventListener('click', () => state.finishDraw?.(), listenerOptions);
+        overlay.querySelector('.random-again-btn')?.addEventListener('click', async event => {
+            const { onReroll, replay } = state.options;
+            if (!onReroll) return;
+            if (!replay || event.detail === 0 || prefersStaticTicket()) {
+                onReroll();
+                return;
+            }
+            this.hideRandomOverlay();
+            const requestAfterClose = nextRequestId;
+            const origin = await replay();
+            if (origin && nextRequestId === requestAfterClose) onReroll(origin);
+        }, listenerOptions);
         element('random-retry')?.addEventListener('click', () => state.options.onRetry?.(), listenerOptions);
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && !overlay.hidden && (isTopModalAccessibility(overlay.querySelector('.random-movie-card')) || isTopModalAccessibility(overlay))) {
@@ -364,10 +294,8 @@ export const randomMovieFeatureMethods = {
         setHidden(element('random-loading'), false);
         setHidden(element('random-movie-content'), true);
         setHidden(element('random-movie-feedback'), true);
-        setHidden(element('random-skip-btn'), true);
         setHidden(overlay.querySelector('.random-again-btn'), true);
         setHidden(element('random-retry'), true);
-        resetReel();
         const poster = element('random-poster');
         if (poster) {
             poster.onerror = null;

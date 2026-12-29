@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { activateModalAccessibility, deactivateModalAccessibility, isTopModalAccessibility } from '../../../js/utils/modal-accessibility.js';
 import type { CineClubMovieStatus } from '../../data/repositories/cineclub-repository';
 import {
@@ -117,7 +117,7 @@ function usePlaceholder(event: Event): void {
     if (image.src !== MOVIE_POSTER_PLACEHOLDER) image.src = MOVIE_POSTER_PLACEHOLDER;
 }
 
-function hide(): void {
+function hide(restoreFocus = true): void {
     detailRequest += 1;
     cineClubStatusRequest += 1;
     cineClubStatuses.value = [];
@@ -126,7 +126,7 @@ function hide(): void {
     trailerLoading.value = false;
     const currentModal = modal();
     currentModal?.classList.remove('show');
-    deactivateModalAccessibility(currentModal);
+    deactivateModalAccessibility(currentModal, { restoreFocus });
     document.body.style.overflow = '';
 }
 
@@ -148,8 +148,15 @@ function onBackdropClick(): void {
     hide();
 }
 
+function onNavigation(): void {
+    if (!modal()?.matches('.show:not(.person-modal-mode)')) return;
+    referer.value = null;
+    hide(false);
+}
+
 function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && modal()?.classList.contains('show') && isTopModalAccessibility(modal())) {
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('#app > .header'))) return;
+    if (event.key === 'Escape' && modal()?.matches('.show:not(.person-modal-mode)') && isTopModalAccessibility(modal())) {
         referer.value = null;
         hide();
     }
@@ -185,8 +192,6 @@ async function refreshCineClubStatuses(): Promise<void> {
         const statuses = await props.loadCineClubStatuses(currentMovieId);
         if (!isCurrent()) return;
         cineClubStatuses.value = statuses.filter(status => status.proposed || status.watched);
-        const activeClubId = window.cineclubMembership?.activeClub?.id;
-        if (activeClubId) proposedToCineClub.value = statuses.some(status => status.clubId === activeClubId && status.proposed);
     } catch (error) {
         if (!isCurrent()) return;
         cineClubStatuses.value = [];
@@ -221,7 +226,7 @@ async function show(
     await nextTick();
     const currentModal = modal();
     currentModal?.classList.add('show');
-    activateModalAccessibility(currentModal, '.modal-close');
+    activateModalAccessibility(currentModal, '.modal-close', { keepInteractive: document.querySelector('#app > .header') });
     document.body.style.overflow = 'hidden';
     void refreshCineClubStatuses();
     if (props.loadRecommendations) {
@@ -267,12 +272,15 @@ function handleAction(action: MovieDetailAction, event: MouseEvent): void {
     });
 }
 
+watch(() => window.cineclubMembership?.proposedTmdbIds?.has(Number(movie.value?.id)) === true, updateCineClubProposalState);
+
 onMounted(() => {
     i18n?.addListener?.(onLanguageChange);
     backdrop = modal()?.querySelector<HTMLElement>('.modal-backdrop') ?? null;
     backdrop?.addEventListener('click', onBackdropClick);
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('cineclubFilmChanged', onCineClubFilmChanged);
+    document.addEventListener('movieDetailNavigation', onNavigation);
 });
 
 onBeforeUnmount(() => {
@@ -280,6 +288,7 @@ onBeforeUnmount(() => {
     backdrop?.removeEventListener('click', onBackdropClick);
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('cineclubFilmChanged', onCineClubFilmChanged);
+    document.removeEventListener('movieDetailNavigation', onNavigation);
     deactivateModalAccessibility(modal(), { restoreFocus: false });
     if (feedbackTimer !== null) window.clearTimeout(feedbackTimer);
     videoRequest += 1;
@@ -408,9 +417,9 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
                 <section v-if="userStatus === 'watchlist' || cineClubMember" class="movie-state-panel movie-state-panel--watchlist" aria-live="polite">
                     <button v-if="cineClubMember" class="movie-state-action movie-state-action--cineclub" type="button"
                         :class="{ 'is-complete': proposedToCineClub, loading: loadingAction === 'proponi-club' }"
-                        data-action="proponi-club" :disabled="loadingAction === 'proponi-club'"
+                        data-action="proponi-club" :aria-pressed="proposedToCineClub" :disabled="loadingAction === 'proponi-club'"
                         @click="handleAction('proponi-club', $event)">
-                        <i class="fas fa-users" aria-hidden="true"></i><span>{{ translate('modal.proposeToCineClub', 'Proponi al CineClub') }}</span>
+                        <i class="fas fa-users" aria-hidden="true"></i><span>{{ proposedToCineClub ? translate('modal.cineClubProposed', 'Proposto al CineClub') : translate('modal.proposeToCineClub', 'Proponi al CineClub') }}</span>
                     </button>
                     <p class="detail-action-hint">{{ proposedToCineClub
                         ? translate('cineclub.proposedChooseAnother', 'Questo film è già stato proposto nel club aperto. Puoi scegliere un altro CineClub.')
@@ -511,6 +520,10 @@ defineExpose({ show, hide, updateActionButtons, updateCineClubProposalState, sho
     color: var(--action-club-text);
 }
 
+#movie-modal .movie-state-action--cineclub.is-complete {
+    border-color: var(--sand);
+    color: var(--sand-soft);
+}
 #movie-modal .movie-state-action--cineclub:hover:not(:disabled),
 #movie-modal .movie-state-action--cineclub:focus-visible {
     border-color: var(--action-club-text);

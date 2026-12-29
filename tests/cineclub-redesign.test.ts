@@ -13,10 +13,12 @@ import CineClubRatingModal from '../src/app/features/cineclub/CineClubRatingModa
 import {
     CINECLUB_DATA_SOURCE,
     CINECLUB_MOVIE_LOADER,
+    CINECLUB_MOVIE_LOCALIZER,
     type CineClubDataSource,
     type CineClubDirectoryDataSource
 } from '../src/app/features/cineclub/cineclub.contract';
 import type { CineClubSummary } from '../src/app/data/repositories/cineclub-repository';
+import type { MovieMetadataPatch } from '../src/app/features/movies/movie.contract';
 import { useSessionStore } from '../src/app/stores/session';
 import { calendarSource, screening } from './cineclub-calendar-fixtures';
 
@@ -102,6 +104,7 @@ describe('CineClub — voto accessibile nelle proposte', () => {
     });
 
     it('usa pulsanti nativi per selezione e apertura senza azioni annidate', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const dataSource = createDataSource();
         vi.mocked(dataSource.getProposals).mockResolvedValue([proposal]);
         const wrapper = mount(CineClubProposals, { props: { dataSource, displayName: 'Mario' } });
@@ -115,13 +118,83 @@ describe('CineClub — voto accessibile nelle proposte', () => {
 });
 
 describe('CineClub — voto diretto nella dashboard', () => {
+    it('mostra proiezione e coda solo quando titolo, locandina e anno sono pronti', async () => {
+        const dataSource = createDataSource();
+        const savedFilm = { ...proposal, title: 'Il labirinto del fauno', posterPath: '/saved.jpg' };
+        vi.mocked(dataSource.getProposals).mockResolvedValue([savedFilm]);
+        const event = screening({ tmdbId: savedFilm.tmdbId, title: savedFilm.title, posterPath: savedFilm.posterPath,
+            startsAt: '2035-06-15T18:30:00Z' });
+        dataSource.calendar = calendarSource(event);
+        let finishLocalization!: (movies: MovieMetadataPatch[]) => void;
+        const localize = vi.fn(() => new Promise<MovieMetadataPatch[]>(resolve => { finishLocalization = resolve; }));
+        const wrapper = mount(CineClubDashboard, { props: { dataSource }, global: {
+            provide: { [CINECLUB_MOVIE_LOCALIZER as symbol]: localize }
+        } });
+        await flushPromises();
+        expect(localize).toHaveBeenCalledExactlyOnceWith([{ id: 550, title: savedFilm.title, posterPath: '/saved.jpg' }], 'it');
+        expect(wrapper.get('[role="status"]').text()).toBe('Caricamento...');
+        expect(wrapper.find('.club-event-ticket').exists()).toBe(false);
+        expect(wrapper.find('.club-queue-row').exists()).toBe(false);
+
+        finishLocalization([{ id: 550, title: 'Pan’s Labyrinth', posterPath: '/localized.jpg', year: 2006 }]);
+        await flushPromises();
+        const ticket = wrapper.get('.club-event-ticket');
+        expect(ticket.text()).toContain('Pan’s Labyrinth');
+        expect(ticket.get('img').attributes('src')).toContain('/localized.jpg');
+        expect(ticket.get('time').attributes('datetime')).toBe(event.startsAt);
+        const row = wrapper.get('.club-queue-row');
+        expect(row.text()).toContain('Pan’s Labyrinth');
+        expect(row.get('img').attributes('src')).toContain('/localized.jpg');
+        expect(row.get('small').text()).toBe('2006');
+        expect(wrapper.find('#cineclub-dashboard-search').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('mostra i dati salvati quando la localizzazione dei film fallisce', async () => {
+        const dataSource = createDataSource();
+        vi.mocked(dataSource.getProposals).mockResolvedValue([{ ...proposal, posterPath: '/saved.jpg' }]);
+        const localize = vi.fn().mockRejectedValue(new Error('TMDb unavailable'));
+        const wrapper = mount(CineClubDashboard, { props: { dataSource }, global: {
+            provide: { [CINECLUB_MOVIE_LOCALIZER as symbol]: localize }
+        } });
+        await flushPromises();
+        const row = wrapper.get('.club-queue-row');
+        expect(row.text()).toContain('Fight Club');
+        expect(row.get('img').attributes('src')).toContain('/saved.jpg');
+        expect(row.find('small').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('trova un film per titolo localizzato nella lista Da vedere', async () => {
+        const previousI18n = window.i18n;
+        window.i18n = { t: (key: string) => key, getCurrentLanguage: () => 'en' } as typeof window.i18n;
+        const dataSource = createDataSource();
+        vi.mocked(dataSource.getProposals).mockResolvedValue([{ ...proposal, title: 'Il labirinto del fauno' }]);
+        const localize = vi.fn().mockResolvedValue([{ id: 550, title: 'Pan’s Labyrinth' }]);
+        const wrapper = mount(CineClubProposals, {
+            props: { dataSource },
+            global: { provide: { [CINECLUB_MOVIE_LOCALIZER as symbol]: localize } }
+        });
+        try {
+            await flushPromises();
+            await wrapper.get('.collection-search-toggle').trigger('click');
+            await wrapper.get('#cineclub-proposals-search').setValue('LABYRINTH');
+            await flushPromises();
+            expect(localize).toHaveBeenCalledWith([{ id: 550, title: 'Il labirinto del fauno', posterPath: null }], 'en');
+            expect(wrapper.get('.cineclub-collection-page').text()).toContain('Pan’s Labyrinth');
+        } finally {
+            wrapper.unmount();
+            window.i18n = previousI18n;
+        }
+    });
+
     it('riusa la raccolta completa e arricchisce elenco e inspector con i dettagli del film', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const dataSource = createDataSource();
         vi.mocked(dataSource.getProposals).mockResolvedValue([{ ...proposal, posterPath: '/original-poster.jpg' }]);
         const loadMovie = vi.fn().mockResolvedValue({ id: 550, title: 'Fight Club', backdropPath: '/loaded-backdrop.jpg', overview: 'La trama completa.', director: 'David Fincher', runtime: 139, year: 1999 });
-        const wrapper = mount(CineClubDashboard, { props: { dataSource }, global: { provide: { [CINECLUB_MOVIE_LOADER as symbol]: loadMovie } } });
+        const wrapper = mount(CineClubProposals, { props: { dataSource }, global: { provide: { [CINECLUB_MOVIE_LOADER as symbol]: loadMovie } } });
         await flushPromises();
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises(); await flushPromises();
         expect(loadMovie).toHaveBeenCalledWith(550);
         expect(wrapper.get('.collection-table').text()).toContain('David Fincher');
         expect(wrapper.get('.collection-table').text()).toContain('139 min');
@@ -132,26 +205,27 @@ describe('CineClub — voto diretto nella dashboard', () => {
         wrapper.unmount();
     });
 
-    it.each([0, 1])('disabilita l’estrazione con %s proposte', async count => {
+    it.each([0, 1])('mostra l’estrazione disabilitata solo in Da vedere con %s proposte', async count => {
         const dataSource = createDataSource();
         vi.mocked(dataSource.getProposals).mockResolvedValue(count ? [proposal] : []);
-        const wrapper = mount(CineClubDashboard, { props: { dataSource } });
+        const wrapper = mount(CineClubProposals, { props: { dataSource } });
         await flushPromises();
-        expect(wrapper.get('#cineclub-dashboard-random').attributes('disabled')).toBeDefined();
+        expect(wrapper.get('#cineclub-da-vedere-random').attributes('disabled')).toBeDefined();
         wrapper.unmount();
     });
     it('estrae dal pool completo del club indipendentemente da ricerca e preferenze', async () => {
         const dataSource = createDataSource();
         vi.mocked(dataSource.getProposals).mockResolvedValue([proposal, { ...proposal, id: 'other', tmdbId: 42, title: 'Other', votes: { like: 0, neutral: 0, dislike: 0 } }]);
-        const wrapper = mount(CineClubDashboard, { props: { dataSource, searchQuery: 'Fight' } });
+        const wrapper = mount(CineClubProposals, { props: { dataSource, searchQuery: 'Fight' } });
         await flushPromises();
         const random = vi.spyOn(Math, 'random').mockReturnValue(.99);
         try {
-            await wrapper.get('#cineclub-dashboard-random').trigger('click');
+            await wrapper.get('#cineclub-da-vedere-random').trigger('click');
             expect(wrapper.emitted('randomMovie')).toEqual([[42]]);
         } finally { random.mockRestore(); wrapper.unmount(); }
     });
     it('calendarizza un film e apre il relativo evento dopo il salvataggio', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const { directory } = createDirectory();
         const calendar = calendarSource(screening({ id: 'scheduled-film', clubId: testClub.id, tmdbId: 550, title: 'Fight Club', startsAt: '2035-06-15T18:30:00Z' }));
         vi.mocked(calendar.getUpcomingScreenings).mockResolvedValue([]);
@@ -164,8 +238,7 @@ describe('CineClub — voto diretto nella dashboard', () => {
         await flushPromises();
         await wrapper.get(`[data-club-id="${testClub.id}"]`).trigger('click');
         await flushPromises();
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
-        await wrapper.get('.collection-inspector-actions > .collection-inspector-action').trigger('click');
+        await wrapper.get('.club-home-schedule').trigger('click');
         await flushPromises();
         await wrapper.get('#cineclub-screening-date').setValue('2035-06-15');
         await wrapper.get('#cineclub-screening-time').setValue('20:30');
@@ -178,15 +251,13 @@ describe('CineClub — voto diretto nella dashboard', () => {
         expect(calendar.getScreening).toHaveBeenCalledWith('scheduled-film');
         wrapper.unmount();
     });
-    it('conferma il voto nella raccolta dopo la scrittura riuscita', async () => {
+    it('conferma il voto nella lista rapida della Home dopo la scrittura riuscita', async () => {
         const dataSource = createDataSource();
         const initialProposal = { ...proposal, votes: { ...proposal.votes }, voters: { ...proposal.voters }, myVote: null };
-        vi.mocked(dataSource.getProposals).mockImplementation(async () =>
-            [initialProposal]
-        );
+        vi.mocked(dataSource.getProposals).mockResolvedValueOnce([initialProposal])
+            .mockResolvedValue([{ ...initialProposal, myVote: 'like', votes: { ...initialProposal.votes, like: initialProposal.votes.like + 1 } }]);
         const wrapper = mount(CineClubDashboard, { props: { dataSource } });
         await flushPromises();
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
         expect(wrapper.get('[data-vote-type="like"]').attributes('aria-pressed')).toBe('false');
 
         await wrapper.get('[data-vote-type="like"]').trigger('click');
@@ -207,7 +278,6 @@ describe('CineClub — voto diretto nella dashboard', () => {
         const wrapper = mount(CineClubDashboard, { props: { dataSource } });
         await flushPromises();
 
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
         const vote = wrapper.get('[data-vote-type="like"]');
         expect(vote.attributes('aria-pressed')).toBe('false');
         await vote.trigger('click');
@@ -241,8 +311,8 @@ describe('CineClub — calendario popup dall’intestazione', () => {
 
     it('apre dalla home la finestra dell’evento programmato selezionato', async () => {
         const wrapper = await openClub();
-        expect(wrapper.get('#club-home-tab').attributes('aria-selected')).toBe('true');
-        await wrapper.get('[data-upcoming-screening="screening-1"] button').trigger('click');
+        expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+        await wrapper.get('[data-upcoming-screening="screening-1"]').trigger('click');
         await flushPromises();
         expect(wrapper.getComponent(CineClubCalendarDialog).props('initialScreeningId')).toBe('screening-1');
         expect(wrapper.get('#club-calendar-panel [data-screening-id="screening-1"]').isVisible()).toBe(true);
@@ -250,7 +320,7 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         wrapper.unmount();
     });
 
-    it('apre membri e invito dall’icona sotto il calendario e passa alla directory completa', async () => {
+    it('apre membri e invito dall’icona accanto al calendario e passa alla directory completa', async () => {
         const wrapper = await openClub();
         const actions = wrapper.get('.club-header-actions');
         expect(actions.findAll('button').map(button => button.attributes('id'))).toEqual(['club-calendar-tab', 'cineclub-members-button']);
@@ -267,7 +337,7 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         expect(members.attributes('aria-expanded')).toBe('true');
         expect(wrapper.get('#cineclub-members-panel').attributes('role')).toBe('dialog');
         expect(wrapper.get('#cineclub-members-panel').attributes('aria-modal')).toBeUndefined();
-        expect(wrapper.get('#cineclub-members-panel #cineclub-invite-button').text()).toBe('Invita un amico');
+        expect(wrapper.get('#cineclub-members-panel #cineclub-invite-button').text()).toBe('Invita');
         expect(document.body.style.overflow).toBe('');
         await wrapper.get('#cineclub-invite-button').trigger('click');
         await flushPromises();
@@ -282,7 +352,7 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         expect(wrapper.find('#cineclub-members-panel').exists()).toBe(false);
         expect(wrapper.get('#cineclub-utenti-page').isVisible()).toBe(true);
         expect(wrapper.emitted('sectionChange')?.at(-1)).toEqual(['utenti']);
-        expect(document.activeElement).toBe(wrapper.get('#cineclub-back-button').element);
+        expect(document.activeElement).toBe(wrapper.get('#cineclub-section-back-button').element);
         wrapper.unmount();
     });
 
@@ -333,32 +403,30 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         expect(wrapper.get('#club-calendar-popover').attributes('aria-modal')).toBeUndefined();
         expect(wrapper.find('#club-calendar-panel').exists()).toBe(false);
         expect(wrapper.find('#club-calendar-popover .calendar-agenda').exists()).toBe(false);
-        expect(wrapper.get('#club-program-panel').isVisible()).toBe(true);
+        expect(wrapper.get('[data-testid="cineclub-dashboard"]').isVisible()).toBe(true);
         expect(wrapper.emitted('sectionChange')).toHaveLength(sectionChanges!);
 
         await wrapper.get('.calendar-popover-close').trigger('click');
         await flushPromises();
         expect(calendar.attributes('aria-expanded')).toBe('false');
         expect(wrapper.find('#club-calendar-popover').exists()).toBe(false);
-        expect(wrapper.get('#club-program-panel').attributes('role')).toBe('tabpanel');
-        expect(wrapper.get('#club-home-tab').attributes('aria-selected')).toBe('true');
+        expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
         expect(document.activeElement).toBe(calendar.element);
         wrapper.unmount();
     });
 
     it('conserva ricerca e scheda dei film visti dietro il popup', async () => {
         const wrapper = await openClub();
-        await wrapper.get('#club-watched-tab').trigger('click');
+        await wrapper.get('#cineclub-visti-counter').trigger('click');
         await wrapper.get('#cineclub-watched-search').setValue('Arrival');
         await wrapper.get('#club-calendar-tab').trigger('click');
         await flushPromises();
-        expect(wrapper.get('#club-watched-tab').attributes('aria-selected')).toBe('true');
+        expect(wrapper.get('#cineclub-visti-page').isVisible()).toBe(true);
         await wrapper.get('.calendar-popover-close').trigger('click');
         await flushPromises();
         expect(wrapper.get('#club-calendar-tab').attributes('aria-expanded')).toBe('false');
-        expect(wrapper.get('#club-watched-tab').attributes('aria-selected')).toBe('true');
+        expect(wrapper.get('#cineclub-visti-page').isVisible()).toBe(true);
         expect((wrapper.get('#cineclub-watched-search').element as HTMLInputElement).value).toBe('Arrival');
-        expect(wrapper.get('#club-program-panel').attributes('aria-labelledby')).toBe('club-watched-tab');
         expect(wrapper.find('#club-calendar-popover').exists()).toBe(false);
         wrapper.unmount();
     });
@@ -392,7 +460,12 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         expect(wrapper.getComponent(CineClubCalendarDialog).props('initialDate')).toBe('2030-06-15');
         expect(wrapper.find('#club-calendar-panel .calendar-grid').exists()).toBe(false);
         expect(wrapper.get('#club-calendar-panel [data-screening-id="screening-1"]').isVisible()).toBe(true);
-        expect(wrapper.get('#club-program-panel').isVisible()).toBe(true);
+        expect(wrapper.get('[data-testid="cineclub-dashboard"]').isVisible()).toBe(true);
+        await wrapper.get('.screening-poster').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('#club-calendar-panel').exists()).toBe(false);
+        expect(document.body.style.overflow).toBe('');
+        expect(wrapper.emitted('openMovie')).toEqual([[screening().tmdbId]]);
         wrapper.unmount();
     });
 
@@ -404,7 +477,12 @@ describe('CineClub — calendario popup dall’intestazione', () => {
         const source = wrapper.getComponent(CineClubCalendarDialog).props('source');
         expect(source.getScreening).toHaveBeenCalledWith('screening-1');
         expect(wrapper.get('#club-calendar-panel [data-screening-id="screening-1"]').isVisible()).toBe(true);
-        expect(wrapper.get('#club-program-panel').isVisible()).toBe(true);
+        expect(wrapper.get('[data-testid="cineclub-dashboard"]').isVisible()).toBe(true);
+        await wrapper.get('.screening-poster').trigger('click');
+        await flushPromises();
+        expect(wrapper.find('#club-calendar-panel').exists()).toBe(false);
+        expect(document.body.style.overflow).toBe('');
+        expect(wrapper.emitted('openMovie')).toEqual([[screening().tmdbId]]);
         expect(wrapper.emitted('sectionChange')?.some(([section]) => section === 'calendario')).toBe(false);
         wrapper.unmount();
     });
@@ -435,8 +513,8 @@ describe('CineClub — calendario popup dall’intestazione', () => {
     it('non mostra il controllo calendario se la sorgente non lo supporta', async () => {
         const wrapper = await openClub(false);
         expect(wrapper.find('#club-calendar-tab').exists()).toBe(false);
-        expect(wrapper.get('#club-home-tab').attributes('aria-selected')).toBe('true');
-        expect(wrapper.find('#club-watched-tab').exists()).toBe(true);
+        expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+        expect(wrapper.find('#cineclub-visti-counter').exists()).toBe(true);
         wrapper.unmount();
     });
 });

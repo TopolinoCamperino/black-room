@@ -61,6 +61,7 @@ describe('Scheduled movie actions', () => {
     });
 
     it('updates after scheduling, rescheduling and cancellation without resetting selection', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const { dataSource, calendar } = source();
         wrapper = mount(CineClubProposals, { props: { dataSource } }); await flushPromises();
         expect(wrapper.find('.is-scheduled').exists()).toBe(false);
@@ -79,6 +80,7 @@ describe('Scheduled movie actions', () => {
     });
 
     it('does not offer new scheduling while calendar status is unavailable', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const { dataSource, calendar } = source();
         vi.mocked(calendar.getUpcomingScreenings).mockRejectedValueOnce(new Error('offline'));
         wrapper = mount(CineClubProposals, { props: { dataSource } }); await flushPromises();
@@ -102,7 +104,7 @@ describe('Scheduled movie actions', () => {
         expect(wrapper.emitted('scheduleMovie')).toBeUndefined();
     });
 
-    it.each(['home', 'tab', 'collection'])('opens the existing event dialog from %s instead of the scheduling form', async path => {
+    it.each(['home', 'collection'])('opens the existing event dialog from %s instead of the scheduling form', async path => {
         const { dataSource, calendar } = source([screening()]);
         const club = { id: 'club-1', name: 'Club', inviteCode: 'CODE', createdBy: 'me', role: 'member' as const, joinedAt: '2030-01-01' };
         const directory = { listClubs: vi.fn().mockResolvedValue([club]), forClub: vi.fn().mockReturnValue(dataSource) } as unknown as CineClubDirectoryDataSource;
@@ -110,7 +112,6 @@ describe('Scheduled movie actions', () => {
         wrapper = mount(CineClubFeature, { attachTo: document.body, global: { plugins: [pinia], stubs: { Teleport: true }, provide: { [CINECLUB_DATA_SOURCE as symbol]: directory } } });
         await (wrapper.vm as unknown as { open(): Promise<void> }).open(); await flushPromises();
         await wrapper.get('[data-club-id="club-1"]').trigger('click'); await flushPromises();
-        if (path === 'tab') await wrapper.get('#club-proposals-tab').trigger('click');
         if (path === 'collection') await wrapper.get('#cineclub-da-vedere-counter').trigger('click');
         await flushPromises();
         const selector = path === 'home' ? '.club-home-schedule' : '[data-testid="cineclub-proposals"] .is-scheduled';

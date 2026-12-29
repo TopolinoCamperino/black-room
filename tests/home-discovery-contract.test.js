@@ -32,9 +32,10 @@ describe('contenuti discovery della home', () => {
         expect(api).not.toContain("fetch('data/directors-database.json')");
     });
 
-    it('autorizza soltanto l’endpoint TMDb necessario per Top Rated', () => {
+    it('autorizza gli endpoint esatti per i film di tendenza e in uscita', () => {
         const metadataFunction = source('supabase/functions/movie-metadata/index.ts');
-        expect(metadataFunction).toContain('/^movie\\/top_rated$/');
+        expect(metadataFunction).toContain('/^trending\\/movie\\/week$/');
+        expect(metadataFunction).toContain('/^movie\\/upcoming$/');
         expect(metadataFunction).not.toContain('/^movie\\/[a-z_]+$/');
     });
 
@@ -53,45 +54,31 @@ describe('contenuti discovery della home', () => {
         expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('directors-summary'));
     });
 
-    it('produce risultati Top Rated dalla route allowlisted', async () => {
+    it('mantiene l’ordine settimanale di TMDb e include film senza un voto minimo', async () => {
         const api = new API();
-        let activeRequests = 0;
-        let maxActiveRequests = 0;
-        api.tmdbService.makeRequest = vi.fn(async () => {
-            activeRequests += 1;
-            maxActiveRequests = Math.max(maxActiveRequests, activeRequests);
-            await new Promise(resolve => setTimeout(resolve, 1));
-            activeRequests -= 1;
-            return {
-                results: [{
-                    id: 550,
-                    title: 'Fight Club',
-                    release_date: '1999-10-15',
-                    vote_average: 8.4,
-                    vote_count: 30_000
-                }]
-            };
-        });
+        api.getApiLanguageCode = () => 'it-IT';
+        api.tmdbService.makeRequest = vi.fn(async () => ({
+            results: [{ id: 1, vote_average: 0 }, { id: 2, vote_average: 9 }]
+        }));
 
-        const movies = await api.getTopRatedMovies();
-
-        expect(movies.length).toBeGreaterThan(0);
-        expect(api.tmdbService.makeRequest).toHaveBeenCalledTimes(5);
-        expect(maxActiveRequests).toBe(2);
-        expect(api.tmdbService.makeRequest.mock.calls[0][0]).toContain('tmdb/movie/top_rated');
+        expect((await api.getWeeklyTrendingMovies()).map(movie => movie.id)).toEqual([1, 2]);
+        expect(api.tmdbService.makeRequest).toHaveBeenCalledExactlyOnceWith('tmdb/trending/movie/week?language=it-IT');
     });
 
-    it('condivide il caricamento Top Rated tra richieste simultanee equivalenti', async () => {
+    it('mostra solo le prossime uscite del mercato selezionato in ordine cronologico', async () => {
         const api = new API();
-        api.tmdbService.makeRequest = vi.fn(async () => ({ results: [] }));
+        api.getApiLanguageCode = () => 'it-IT';
+        api.tmdbService.makeRequest = vi.fn(async () => ({
+            results: [
+                { id: 1, release_date: '2099-09-20' },
+                { id: 2, release_date: '1999-10-15' },
+                { id: 3, release_date: '2099-09-11' },
+                { id: 4, release_date: '' }
+            ]
+        }));
 
-        const [first, second] = await Promise.all([
-            api.getTopRatedMovies('rating.desc'),
-            api.getTopRatedMovies('rating.desc')
-        ]);
-
-        expect(first).toBe(second);
-        expect(api.tmdbService.makeRequest).toHaveBeenCalledTimes(5);
+        expect((await api.getUpcomingMovies()).map(movie => movie.id)).toEqual([3, 1]);
+        expect(api.tmdbService.makeRequest).toHaveBeenCalledExactlyOnceWith('tmdb/movie/upcoming?language=it-IT&region=IT');
     });
 
     it('limita la ricerca globale a due richieste e dodici risultati', async () => {

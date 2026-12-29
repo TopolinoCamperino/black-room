@@ -1,4 +1,5 @@
 import { createApp, type ComponentPublicInstance } from 'vue';
+import type { RandomTicketReplay } from '../../components/random-ticket';
 import { appDataLayer } from '../../data/app-data-layer';
 import { getMovieTracker } from '../../legacy/movie-tracker-bridge';
 import type { MovieData } from '../../data/repositories/movie-repository';
@@ -89,7 +90,8 @@ export function mountPersonalMovieListsFeature(): PersonalMovieListsFeatureContr
             },
             onAction: handleAction,
             onRandomMovie: type === 'watchlist'
-                ? async (movie: MovieSummary) => (await getMovieTracker()).showRandomWatchlistMovie?.(movie)
+                ? async (movie: MovieSummary, origin?: DOMRectReadOnly, replay?: RandomTicketReplay) =>
+                    (await getMovieTracker()).showRandomWatchlistMovie?.(movie, null, origin, replay)
                 : undefined
         });
         app.use(appPinia);

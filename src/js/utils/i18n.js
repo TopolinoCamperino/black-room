@@ -177,7 +177,6 @@ export class I18n {
     updateHomeTabs() {
         const tabs = [
             { selector: '[data-tab="recent"]', key: 'home.tabs.recent' },
-            { selector: '[data-tab="top-rated"]', key: 'home.tabs.topRated' }
         ];
 
         tabs.forEach(({ selector, key }) => {
@@ -197,8 +196,6 @@ export class I18n {
 
         const sectionHeaders = [
             { selector: '#recent-tab .section-header h2', key: 'home.sections.recent.title' },
-            { selector: '#top-rated-tab .section-header h2', key: 'home.sections.topRated.title' },
-            { selector: '#top-rated-tab .section-description', key: 'home.sections.topRated.description' }
         ];
 
         sectionHeaders.forEach(({ selector, key }) => {
@@ -207,53 +204,6 @@ export class I18n {
                 element.textContent = this.t(key);
             }
         });
-
-        const sortLabel = document.querySelector('label[for="movies-sort"]');
-        if (sortLabel && !this.isVueOwned(sortLabel)) {
-            sortLabel.textContent = this.t('home.sortBy');
-        }
-
-        const topRatedSortLabel = document.querySelector('label[for="top-rated-sort"]');
-        if (topRatedSortLabel && !this.isVueOwned(topRatedSortLabel)) {
-            topRatedSortLabel.textContent = this.t('home.sortBy');
-        }
-
-        this.updateSortOptions();
-    }
-
-    updateSortOptions() {
-        const sortSelect = document.getElementById('movies-sort');
-        if (sortSelect) {
-            const options = sortSelect.querySelectorAll('option');
-            const sortKeys = [
-                'home.sort.popularity',
-                'home.sort.releaseDateDesc',
-                'home.sort.releaseDateAsc'
-            ];
-
-            options.forEach((option, index) => {
-                if (sortKeys[index]) {
-                    option.textContent = this.t(sortKeys[index]);
-                }
-            });
-        }
-
-        const topRatedSortSelect = document.getElementById('top-rated-sort');
-        if (topRatedSortSelect) {
-            const options = topRatedSortSelect.querySelectorAll('option');
-            const topRatedSortKeys = [
-                'home.sort.ratingDesc',
-                'home.sort.ratingAsc',
-                'home.sort.releaseDateDesc',
-                'home.sort.releaseDateAsc'
-            ];
-
-            options.forEach((option, index) => {
-                if (topRatedSortKeys[index]) {
-                    option.textContent = this.t(topRatedSortKeys[index]);
-                }
-            });
-        }
     }
 
     updateSearchPlaceholder() {
@@ -350,62 +300,6 @@ export class I18n {
                 element.setAttribute('title', this.t(key));
             });
         });
-    }
-
-    updateDirectorsFilters() {
-        // Populate and update sort options
-        const directorsSort = document.getElementById('directors-sort');
-        if (directorsSort) {
-            const currentSortValue = directorsSort.value || 'alphabetical';
-
-            // Clear existing options
-            directorsSort.innerHTML = '';
-
-            // Add new options
-            const sortOptions = [
-                { value: 'alphabetical', key: 'home.sections.topDirectors.filters.alphabetical' },
-                { value: 'recent', key: 'home.sections.topDirectors.filters.recent' },
-                { value: 'classic', key: 'home.sections.topDirectors.filters.classic' },
-                { value: 'popularity', key: 'home.sections.topDirectors.filters.popularity' }
-            ];
-
-            sortOptions.forEach(option => {
-                const optionElement = document.createElement('option');
-                optionElement.value = option.value;
-                optionElement.textContent = this.t(option.key);
-                directorsSort.appendChild(optionElement);
-            });
-
-            directorsSort.value = currentSortValue;
-        }
-
-        // Populate and update era options
-        const directorsEra = document.getElementById('directors-era');
-        if (directorsEra) {
-            const currentEraValue = directorsEra.value || 'all';
-
-            // Clear existing options
-            directorsEra.innerHTML = '';
-
-            // Add new options
-            const eraOptions = [
-                { value: 'all', key: 'home.sections.topDirectors.filters.allEras' },
-                { value: 'silent', key: 'home.sections.topDirectors.filters.silent' },
-                { value: 'golden', key: 'home.sections.topDirectors.filters.golden' },
-                { value: 'new-wave', key: 'home.sections.topDirectors.filters.newWave' },
-                { value: 'modern', key: 'home.sections.topDirectors.filters.modern' },
-                { value: 'contemporary', key: 'home.sections.topDirectors.filters.contemporary' }
-            ];
-
-            eraOptions.forEach(option => {
-                const optionElement = document.createElement('option');
-                optionElement.value = option.value;
-                optionElement.textContent = this.t(option.key);
-                directorsEra.appendChild(optionElement);
-            });
-
-            directorsEra.value = currentEraValue;
-        }
     }
 
     updateStats() {

@@ -90,6 +90,9 @@ export function mountAuthFeature(): AuthFeatureController | null {
     const menuApp = createApp(AuthMenu, {
         onOpenProfile: () => void getMovieTracker()
             .then(tracker => tracker.navigateToPage?.('profile')),
+        onReportIssue: () => void getMovieTracker()
+            .then(tracker => tracker.showBugReportModal?.())
+            .catch(error => console.error('Bug report load failed:', error)),
         onShowLogin: () => featureController.showLogin()
     });
     configure(menuApp);

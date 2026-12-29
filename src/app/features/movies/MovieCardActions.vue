@@ -5,13 +5,11 @@ let actionDialSequence = 0;
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
-import type { MovieCardAction, MovieListType } from './movie.contract';
+import type { MovieCardAction } from './movie.contract';
 
 defineProps<{
-    currentListType: MovieListType;
-    canPropose: boolean;
-    proposed: boolean;
-    labels: { actions: string; watchlist: string; watched: string; club: string };
+    label: string;
+    items: { action: MovieCardAction; label: string; icon: string; buttonClass: string; pressed?: boolean }[];
 }>();
 
 const emit = defineEmits<{
@@ -114,6 +112,7 @@ onBeforeUnmount(() => {
         class="card-actions movie-action-dial"
         :class="{ 'is-open': isOpen }"
         :data-input="inputMode"
+        :style="{ '--quick-action-count': items.length }"
         @pointerenter="retainHover"
         @pointerleave="leaveHover"
         @focusout="handleFocusOut"
@@ -123,7 +122,7 @@ onBeforeUnmount(() => {
             ref="trigger"
             type="button"
             class="movie-action-dial-trigger"
-            :aria-label="labels.actions"
+            :aria-label="label"
             :aria-expanded="isOpen"
             :aria-controls="actionsId"
             @pointerenter="openOnHover"
@@ -133,51 +132,34 @@ onBeforeUnmount(() => {
             :id="actionsId"
             class="movie-actions"
             role="group"
-            :aria-label="labels.actions"
+            :aria-label="label"
             :aria-hidden="!isOpen"
             :inert="isOpen ? undefined : ''"
         >
             <button
+                v-for="(item, index) in items"
+                :key="item.action"
                 type="button"
-                class="action-btn watchlist-btn"
-                :class="{ active: currentListType === 'watchlist' }"
-                :aria-pressed="currentListType === 'watchlist'"
-                data-action="watchlist"
-                :title="labels.watchlist"
-                :aria-label="labels.watchlist"
-                @click="handleAction('watchlist', $event)"
-            ><i class="fas fa-clock" aria-hidden="true"></i></button>
-            <button
-                type="button"
-                class="action-btn watched-btn"
-                :class="{ active: currentListType === 'watched' }"
-                :aria-pressed="currentListType === 'watched'"
-                data-action="watched"
-                :title="labels.watched"
-                :aria-label="labels.watched"
-                @click="handleAction('watched', $event)"
-            ><i class="fas fa-check" aria-hidden="true"></i></button>
-            <button
-                v-if="canPropose"
-                type="button"
-                class="action-btn proponi-al-club-btn"
-                :class="{ proposto: proposed }"
-                data-action="proponi-club"
-                :title="labels.club"
-                :aria-label="labels.club"
-                @click="handleAction('proponi-club', $event)"
-            ><i class="fas fa-users" aria-hidden="true"></i></button>
+                class="action-btn"
+                :class="[item.buttonClass, { active: item.pressed && item.action !== 'proponi-club', proposto: item.pressed && item.action === 'proponi-club' }]"
+                :data-action="item.action"
+                :style="{ '--quick-action-index': index + 1 }"
+                :title="item.label"
+                :aria-label="item.label"
+                :aria-pressed="item.pressed"
+                @click="handleAction(item.action, $event)"
+            ><i class="fas" :class="item.icon" aria-hidden="true"></i></button>
         </div>
     </div>
 </template>
 
 <style scoped>
-#app .card-actions.movie-action-dial {
+:is(#app, .person-movies) .card-actions.movie-action-dial {
     inset: auto 4px 4px auto;
     z-index: var(--z-base);
     display: block;
     width: 44px;
-    height: 188px;
+    height: calc(44px + 48px * var(--quick-action-count));
     padding: 0;
     background: transparent;
     opacity: 1;
@@ -185,10 +167,10 @@ onBeforeUnmount(() => {
     transition: none;
     pointer-events: none;
 }
-#app .movie-action-dial.is-open { pointer-events: auto; }
-#app .movie-action-dial .movie-actions { display: block; width: 100%; height: 100%; }
-#app .movie-action-dial .action-btn,
-#app .movie-action-dial .movie-action-dial-trigger {
+:is(#app, .person-movies) .movie-action-dial.is-open { pointer-events: auto; }
+:is(#app, .person-movies) .movie-action-dial .movie-actions { display: block; width: 100%; height: 100%; }
+:is(#app, .person-movies) .movie-action-dial .action-btn,
+:is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger {
     position: absolute;
     right: 0;
     bottom: 0;
@@ -206,7 +188,7 @@ onBeforeUnmount(() => {
     backdrop-filter: none;
     font-size: 13px;
 }
-#app .movie-action-dial .action-btn::before {
+:is(#app, .person-movies) .movie-action-dial .action-btn::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -218,23 +200,23 @@ onBeforeUnmount(() => {
     background: var(--button-bg, var(--bg-1));
     transform: none;
 }
-#app .movie-action-dial .action-btn::after { content: none; }
-#app .movie-action-dial .movie-action-dial-trigger {
+:is(#app, .person-movies) .movie-action-dial .action-btn::after { content: none; }
+:is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger {
     z-index: 2;
     isolation: isolate;
     pointer-events: auto;
     color: var(--amber);
     font-size: 16px;
 }
-#app .movie-action-dial .movie-action-dial-trigger i {
+:is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger i {
     text-shadow: 0 1px 3px var(--bg-1);
     transition: transform var(--dur-1) var(--ease-out);
 }
-#app .movie-action-dial.is-open .movie-action-dial-trigger {
+:is(#app, .person-movies) .movie-action-dial.is-open .movie-action-dial-trigger {
     color: var(--amber-soft);
 }
-#app .movie-action-dial.is-open .movie-action-dial-trigger i { transform: rotate(90deg); }
-#app .movie-action-dial .action-btn {
+:is(#app, .person-movies) .movie-action-dial.is-open .movie-action-dial-trigger i { transform: rotate(90deg); }
+:is(#app, .person-movies) .movie-action-dial .action-btn {
     z-index: 1;
     visibility: hidden;
     opacity: 0;
@@ -242,33 +224,35 @@ onBeforeUnmount(() => {
     pointer-events: none;
     transition: transform var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out), visibility 0s var(--dur-1);
 }
-#app .movie-action-dial.is-open .action-btn {
+:is(#app, .person-movies) .movie-action-dial.is-open .action-btn {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
     transition-duration: 180ms, 180ms, 0s;
 }
-#app .movie-action-dial.is-open .watchlist-btn { transform: translateY(-48px); }
-#app .movie-action-dial.is-open .watched-btn { transform: translateY(-96px); transition-delay: 30ms, 30ms, 0s; }
-#app .movie-action-dial.is-open .proponi-al-club-btn { transform: translateY(-144px); transition-delay: 60ms, 60ms, 0s; }
-#app .movie-action-dial .action-btn:focus-visible,
-#app .movie-action-dial .movie-action-dial-trigger:focus-visible { outline: 2px solid var(--sand); outline-offset: -1px; }
-#app .movie-action-dial[data-input="keyboard"] .action-btn,
-#app .movie-action-dial[data-input="keyboard"] .movie-action-dial-trigger i { transition: none; }
+:is(#app, .person-movies) .movie-action-dial.is-open .action-btn {
+    transform: translateY(calc(-48px * var(--quick-action-index)));
+    transition-delay: calc(30ms * (var(--quick-action-index) - 1));
+}
+:is(#app, .person-movies) .movie-action-dial .remove-btn {
+    --button-text: var(--danger);
+    --button-border: var(--danger);
+}
+:is(#app, .person-movies) .movie-action-dial .action-btn:focus-visible,
+:is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger:focus-visible { outline: 2px solid var(--sand); outline-offset: -1px; }
+:is(#app, .person-movies) .movie-action-dial[data-input="keyboard"] .action-btn,
+:is(#app, .person-movies) .movie-action-dial[data-input="keyboard"] .movie-action-dial-trigger i { transition: none; }
 @media (hover: hover) and (pointer: fine) {
-    #app .movie-action-dial .action-btn:hover::before { border-color: currentColor; }
+    :is(#app, .person-movies) .movie-action-dial .action-btn:hover::before { border-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #app .movie-action-dial .watchlist-btn { transform: translateY(-48px); }
-    #app .movie-action-dial .watched-btn { transform: translateY(-96px); }
-    #app .movie-action-dial .proponi-al-club-btn { transform: translateY(-144px); }
-    #app .movie-action-dial .action-btn,
-    #app .movie-action-dial.is-open .action-btn { transition: opacity 100ms ease, visibility 0s 100ms; }
-    #app .movie-action-dial .movie-action-dial-trigger i,
-    #app .movie-action-dial.is-open .movie-action-dial-trigger i { transform: none; transition: none; }
+    :is(#app, .person-movies) .movie-action-dial .action-btn,
+    :is(#app, .person-movies) .movie-action-dial.is-open .action-btn { transition: opacity 100ms ease, visibility 0s 100ms; transition-delay: 0s; }
+    :is(#app, .person-movies) .movie-action-dial .movie-action-dial-trigger i,
+    :is(#app, .person-movies) .movie-action-dial.is-open .movie-action-dial-trigger i { transform: none; transition: none; }
 }
 @media (max-width:360px) {
-    :global(#app .movie-poster:has(.movie-action-dial.is-open) .movie-rating) {
+    :global(:is(#app, .person-movies) .movie-poster:has(.movie-action-dial.is-open) .movie-rating) {
         right: auto;
         left: 10px;
     }

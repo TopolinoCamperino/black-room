@@ -20,23 +20,22 @@ beforeEach(() => { localStorage.clear(); vi.stubGlobal('matchMedia', vi.fn(() =>
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('CineClub collections share the personal collection UI', () => {
-    it('offers a single thumbs-up preference that the same user can add and remove', async () => {
+    it('removes a film from Da Vedere after the last like is removed', async () => {
         const dataSource = source();
+        vi.mocked(dataSource.getProposals).mockResolvedValue([
+            { ...proposal(1), myVote: 'like', votes: { like: 1, neutral: 0, dislike: 0 } },
+            { ...proposal(2), votes: { like: 1, neutral: 0, dislike: 0 } }
+        ]);
         wrapper = mount(CineClubProposals, { props: { dataSource } }); await flushPromises();
-        expect(wrapper.findAll('.vote-btn')).toHaveLength(1);
-        expect(wrapper.get('.vote-btn i').classes()).toContain('fa-thumbs-up');
-        expect(wrapper.find('[data-vote-type="neutral"], [data-vote-type="dislike"]').exists()).toBe(false);
-        await wrapper.get('.vote-btn').trigger('click'); await flushPromises();
-        expect(dataSource.vote).toHaveBeenCalledWith({ proposal_id: 'proposal-1', vote_type: 'like' });
         expect(wrapper.get('.vote-btn').attributes('aria-pressed')).toBe('true');
-        expect(wrapper.get('.vote-btn').text()).toContain('1');
         await wrapper.get('.vote-btn').trigger('click'); await flushPromises();
         expect(dataSource.removeVote).toHaveBeenCalledWith('proposal-1');
-        expect(wrapper.get('.vote-btn').attributes('aria-pressed')).toBe('false');
-        expect(wrapper.get('.vote-btn > span').text()).toBe('0');
+        expect(wrapper.find('[data-movie-id="1"]').exists()).toBe(false);
+        expect(wrapper.find('[data-movie-id="2"]').exists()).toBe(true);
     });
 
     it('sorts ascending by likes and exports only the preference count', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const dataSource = source();
         vi.mocked(dataSource.getProposals).mockResolvedValue([
             { ...proposal(1), votes: { like: 1, neutral: 10, dislike: 0 } },
@@ -45,7 +44,8 @@ describe('CineClub collections share the personal collection UI', () => {
         const download = vi.spyOn(cineClubFormat, 'downloadCineClubFile').mockImplementation(() => {});
         wrapper = mount(CineClubProposals, { props: { dataSource } }); await flushPromises();
         expect(wrapper.get('.collection-row').attributes('data-movie-id')).toBe('2');
-        await wrapper.get('#cineclub-da-vedere-sort').setValue('fewest-votes');
+        await wrapper.get('#cineclub-da-vedere-sort').trigger('click');
+        await wrapper.get('#cineclub-da-vedere-sort-options [data-value="fewest-votes"]').trigger('click');
         expect(wrapper.get('.collection-row').attributes('data-movie-id')).toBe('1');
         await wrapper.findAll('.cineclub-export-btn')[0]!.trigger('click');
         expect(download.mock.calls[0]?.[0]).toBe('\uFEFFTitolo,Preferenze\n"Film 1",1\n"Film 2",4');
@@ -54,6 +54,7 @@ describe('CineClub collections share the personal collection UI', () => {
     });
 
     it('uses the same list table and inspector, preserves selection and opens details explicitly', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         wrapper = mount(CineClubProposals, { props: { dataSource: source() }, global: { provide: {
             [CINECLUB_MOVIE_LOADER as symbol]: vi.fn(async id => ({ id, title: `Film ${id}`, director: 'Regista', year: 2001, runtime: 120, overview: `Trama ${id}` }))
         } } });
@@ -70,6 +71,7 @@ describe('CineClub collections share the personal collection UI', () => {
     });
 
     it('opens a row directly on narrow windows where the inspector is hidden', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
         wrapper = mount(CineClubProposals, { props: { dataSource: source() } }); await flushPromises();
         await wrapper.get('[data-movie-id="2"] .movie-list-title-button').trigger('click');
@@ -77,13 +79,13 @@ describe('CineClub collections share the personal collection UI', () => {
     });
 
     it('shows zero as a club rating on the shared grid without exposing personal mutations', async () => {
-        localStorage.setItem('cineclub-visti-view', 'grid');
         wrapper = mount(CineClubWatched, { props: { dataSource: source() } }); await flushPromises();
         expect(wrapper.get('.movie-card .movie-rating-value').text()).toBe('0.0');
         expect(wrapper.get('.movie-rating-caption').text()).toContain('Voto medio');
         expect(wrapper.text()).not.toContain('Il tuo voto');
         expect(wrapper.find('[data-action="remove"], [data-action="watched"], [data-action="watchlist"], [data-action="proponi-club"]').exists()).toBe(false);
-        await wrapper.get('.movie-rating-button').trigger('click');
+        expect(wrapper.find('.movie-rating-button').exists()).toBe(false);
+        await wrapper.get('.club-participants-button').trigger('click');
         expect(wrapper.emitted('openRatings')).toEqual([[1]]);
         expect(wrapper.emitted('openMovie')).toBeUndefined();
         await wrapper.get('.movie-title-button').trigger('click');
@@ -91,6 +93,7 @@ describe('CineClub collections share the personal collection UI', () => {
     });
 
     it('retains preferences, scheduling and the full random pool without optimistic votes', async () => {
+        localStorage.setItem('cineclub-da-vedere-view', 'list');
         const dataSource = source(); let resolveVote!: () => void;
         vi.mocked(dataSource.vote).mockReturnValue(new Promise<void>(resolve => { resolveVote = resolve; }));
         wrapper = mount(CineClubProposals, { props: { dataSource } }); await flushPromises();
@@ -107,22 +110,22 @@ describe('CineClub collections share the personal collection UI', () => {
         expect(wrapper.emitted('randomMovie')).toEqual([[2]]);
     });
 
-    it('keeps grid preferences separate from personal lists and persists the club view', async () => {
+    it('defaults to grid first and persists the club view separately from personal lists', async () => {
         localStorage.setItem('movietracker_watchlist_view', 'grid');
         wrapper = mount(CineClubProposals, { props: { dataSource: source() } }); await flushPromises();
-        expect(wrapper.get('[data-view="list"]').attributes('aria-pressed')).toBe('true');
-        await wrapper.get('[data-view="grid"]').trigger('click');
+        expect(wrapper.findAll('.view-toggle button').map(button => button.attributes('data-view'))).toEqual(['grid', 'list']);
+        expect(wrapper.get('[data-view="grid"]').attributes('aria-pressed')).toBe('true');
         expect(wrapper.findAll('.movie-card')).toHaveLength(2);
-        expect(localStorage.getItem('cineclub-da-vedere-view')).toBe('grid');
+        await wrapper.get('[data-view="list"]').trigger('click');
+        expect(localStorage.getItem('cineclub-da-vedere-view')).toBe('list');
         expect(localStorage.getItem('movietracker_watchlist_view')).toBe('grid');
     });
 
-    it('unmounts tab collections when the workspace is hidden instead of keeping duplicate controls alive', async () => {
+    it('offers access to the full collection without mounting it inside the dashboard', async () => {
         wrapper = mount(CineClubDashboard, { props: { dataSource: source() } }); await flushPromises();
-        await wrapper.get('#club-proposals-tab').trigger('click'); await flushPromises();
-        expect(wrapper.findComponent(CineClubProposals).exists()).toBe(true);
-        expect(wrapper.find('#cineclub-dashboard-search').exists()).toBe(false);
-        await wrapper.setProps({ visible: false });
+        await wrapper.get('#cineclub-da-vedere-counter').trigger('click');
+        expect(wrapper.emitted('navigate')).toEqual([['da-vedere']]);
         expect(wrapper.findComponent(CineClubProposals).exists()).toBe(false);
+        expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
     });
 });

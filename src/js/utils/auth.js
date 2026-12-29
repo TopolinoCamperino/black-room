@@ -315,7 +315,6 @@ class AuthManager {
         // 4. Clear memory caches
         if (window.userMoviesCache) window.userMoviesCache.clear();
         if (window.avatarCache) window.avatarCache.clear();
-        if (window.TopRatedCache) window.TopRatedCache.clear();
         if (window.apiCache) window.apiCache.clear();
         if (window.movieDetailsCache) window.movieDetailsCache.clear();
         if (window.authTokenCache) window.authTokenCache.clear();

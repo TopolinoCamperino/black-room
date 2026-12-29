@@ -10,7 +10,7 @@ interface CarouselFilm {
     subtitle: string;
 }
 const props = defineProps<{
-    section: 'da-vedere' | 'visti'; title: string; count: number;
+    section: 'da-vedere' | 'visti'; title: string;
     films: CarouselFilm[]; loading: boolean; failed: boolean; searching: boolean;
 }>();
 const emit = defineEmits<{ expand: []; openMovie: [tmdbId: number]; retry: [] }>();
@@ -58,10 +58,10 @@ onBeforeUnmount(() => observer?.disconnect());
 <template>
     <section class="cineclub-carousel" :aria-labelledby="`${trackId}-title`" :aria-busy="loading">
         <div class="cineclub-carousel-heading">
-            <h2 :id="`${trackId}-title`">{{ title }} <span class="cineclub-section-count">{{ count }}</span></h2>
+            <h2 :id="`${trackId}-title`">{{ title }}</h2>
             <div class="cineclub-carousel-actions">
                 <button :id="`cineclub-${section}-counter`" class="cineclub-see-all" type="button" @click="emit('expand')">
-                    {{ t('seeAll', 'Vedi tutti') }} <span class="counter-number">{{ count }}</span>
+                    {{ t('seeAll', 'Vedi tutti') }}
                     <i class="fas fa-arrow-right" aria-hidden="true"></i>
                 </button>
                 <button class="cineclub-carousel-arrow" type="button" :aria-controls="trackId"

@@ -44,7 +44,7 @@ function fixture() {
         // eslint-disable-next-line no-thenable -- reproduces the gateway's query contract.
         builder.then = (resolve: (value: unknown) => unknown) => Promise.resolve({
             data: (responses[table] ?? []).filter(row => call.filters.every(([method, column, value]) =>
-                method === 'in' ? (value as unknown[]).includes(row[column]) : row[column] === value)),
+                method === 'in' ? (value as unknown[]).includes(row[column]) : (column === 'cineclub_votes.vote_type' ? (row.vote_type ?? 'like') : row[column]) === value)),
             error: null
         }).then(resolve);
         return builder;
@@ -61,6 +61,19 @@ function fixture() {
 }
 
 describe('CineClubRepository movie statuses', () => {
+    it('marks active proposals and club screenings even without a personal vote or rating', async () => {
+        const { repository, responses, queries } = fixture();
+        responses.cineclub_proposals = [
+            { tmdb_id: 42, vote_type: 'like', proposed_by: 'another-user' },
+            { tmdb_id: 43, vote_type: 'neutral' },
+            { tmdb_id: 99, vote_type: 'like' }
+        ];
+        responses.cineclub_watched_films = [{ tmdb_id: 44 }, { tmdb_id: 42 }];
+
+        await expect(repository.getListedMovieIds([42, 43, 44, 45])).resolves.toEqual(new Set([42, 44]));
+        expect(queries.map(query => query.table)).toEqual(['cineclub_proposals', 'cineclub_watched_films']);
+    });
+
     it('batches all memberships and combines any proposal with personal participation, including zero ratings', async () => {
         const { repository, responses, queries, client } = fixture();
         responses.get_my_cineclubs = [
@@ -74,6 +87,7 @@ describe('CineClubRepository movie statuses', () => {
             { club_id: 'club-1', tmdb_id: 42, proposed_by: 'another-user' },
             { club_id: 'club-2', tmdb_id: 42, proposed_by: 'another-user' },
             { club_id: 'club-4', tmdb_id: 99, proposed_by: 'user-1' },
+            { club_id: 'club-4', tmdb_id: 42, vote_type: 'neutral' },
             { club_id: 'outside-club', tmdb_id: 42 }
         ];
         responses.cineclub_film_ratings = [
@@ -95,8 +109,8 @@ describe('CineClubRepository movie statuses', () => {
         expect(client.from).toHaveBeenCalledTimes(2);
         const clubIds = responses.get_my_cineclubs.map(club => club.id);
         expect(queries).toContainEqual({
-            table: 'cineclub_proposals', columns: 'club_id',
-            filters: [['eq', 'tmdb_id', 42], ['in', 'club_id', clubIds]]
+            table: 'cineclub_proposals', columns: 'club_id, cineclub_votes!inner(vote_type)',
+            filters: [['eq', 'cineclub_votes.vote_type', 'like'], ['eq', 'tmdb_id', 42], ['in', 'club_id', clubIds]]
         });
         expect(queries).toContainEqual({
             table: 'cineclub_film_ratings', columns: 'club_id',
@@ -132,7 +146,7 @@ describe('CineClubRepository movie statuses', () => {
         await expect(repository.getMovieStatuses('42')).resolves.toEqual([]);
         expect(client.rpc).toHaveBeenCalledTimes(1);
         expect(cache.set).toHaveBeenCalledWith(expect.objectContaining({
-            namespace: 'cineclub', key: 'movie-statuses:42', userId: 'user-1', version: expect.any(Number)
+            namespace: 'cineclub', key: 'active-movie-statuses:42', userId: 'user-1', version: expect.any(Number)
         }));
         await repository.forClub('club-1').removeVote('proposal-1');
         expect(cache.clearNamespace).toHaveBeenCalledWith('cineclub', 'user-1');

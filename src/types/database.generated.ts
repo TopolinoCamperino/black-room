@@ -63,7 +63,7 @@ export type Database = {
           id: string
           poster_path: string | null
           rated_at: string | null
-          rating: number
+          rating: number | null
           review: string | null
           title: string
           tmdb_id: number
@@ -74,7 +74,7 @@ export type Database = {
           id?: string
           poster_path?: string | null
           rated_at?: string | null
-          rating: number
+          rating?: number | null
           review?: string | null
           title: string
           tmdb_id: number
@@ -85,7 +85,7 @@ export type Database = {
           id?: string
           poster_path?: string | null
           rated_at?: string | null
-          rating?: number
+          rating?: number | null
           review?: string | null
           title?: string
           tmdb_id?: number
@@ -170,6 +170,7 @@ export type Database = {
       }
       cineclub_screening_participants: {
         Row: {
+          attendance_confirmed_at: string | null
           invited_at: string
           responded_at: string | null
           response: string
@@ -177,6 +178,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          attendance_confirmed_at?: string | null
           invited_at?: string
           responded_at?: string | null
           response?: string
@@ -184,6 +186,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attendance_confirmed_at?: string | null
           invited_at?: string
           responded_at?: string | null
           response?: string
@@ -203,6 +206,7 @@ export type Database = {
       cineclub_screenings: {
         Row: {
           club_id: string
+          completed_at: string | null
           created_at: string
           created_by: string
           id: string
@@ -219,6 +223,7 @@ export type Database = {
         }
         Insert: {
           club_id: string
+          completed_at?: string | null
           created_at?: string
           created_by: string
           id?: string
@@ -235,6 +240,7 @@ export type Database = {
         }
         Update: {
           club_id?: string
+          completed_at?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -691,6 +697,10 @@ export type Database = {
           title_param: string
         }
         Returns: undefined
+      }
+      get_cineclub_film_screenings: {
+        Args: { club_id_param: string; tmdb_id_param: number }
+        Returns: Json
       }
       get_cineclub_members: {
         Args: { club_id_param: string }

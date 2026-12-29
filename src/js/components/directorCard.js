@@ -1,4 +1,5 @@
-import { setSanitizedHtml } from '../utils/safe-dom.js';
+import { clearMovieCards } from '../../app/features/movies/render-movie-cards.ts';
+import { renderFilmographyCards } from '../features/filmography-cards.js';
 import { activateModalAccessibility, deactivateModalAccessibility } from '../utils/modal-accessibility.js';
 
 export class DirectorCard {
@@ -161,7 +162,25 @@ export class DirectorCard {
 
         // Populate movies grid
         const moviesGrid = document.getElementById('director-modal-movies-grid');
-        setSanitizedHtml(moviesGrid, this.renderDirectorMovies(directorDetails.directedMovies || []));
+        const movies = directorDetails.directedMovies || [];
+        if (movies.length) {
+            moviesGrid.openCredit = movieId => {
+                const referer = {
+                    type: 'director',
+                    shouldHide: true,
+                    callback: () => this.showDirectorModal(directorDetails)
+                };
+                this.closeDirectorModal(modal);
+                window.movieTracker.showMovieDetail(movieId, referer);
+            };
+            renderFilmographyCards(moviesGrid, movies.slice(0, 20), window.movieTracker, movieId => moviesGrid.openCredit(movieId));
+        } else {
+            clearMovieCards(moviesGrid);
+            const empty = document.createElement('p');
+            empty.className = 'no-movies';
+            empty.textContent = window.i18n?.t('common.noMoviesFound') || 'Nessun film trovato';
+            moviesGrid.append(empty);
+        }
 
         // Show modal
         modal.classList.add('show');
@@ -172,35 +191,17 @@ export class DirectorCard {
         this.setupDirectorModalEventListeners();
     }
 
-    static renderDirectorMovies(movies) {
-        if (!movies || movies.length === 0) {
-            return '<p class="no-movies">Nessun film trovato</p>';
-        }
-
-        return movies.slice(0, 20).map(movie => `
-            <button class="director-movie-item" type="button" data-movie-id="${movie.id}">
-                <div class="movie-poster-small">
-                    <img src="${movie.posterPath || this.getPlaceholderImage()}"
-                         alt="${movie.title}" loading="lazy">
-                </div>
-                <div class="movie-info-small">
-                    <div class="movie-title-small">${movie.title}</div>
-                    <div class="movie-year-small">${movie.year || 'N/A'}</div>
-                </div>
-            </button>
-        `).join('');
+    static closeDirectorModal(modal) {
+        modal.classList.remove('show');
+        deactivateModalAccessibility(modal);
+        const grid = modal.querySelector('#director-modal-movies-grid');
+        if (grid) clearMovieCards(grid);
+        document.body.style.overflow = '';
     }
 
     static setupDirectorModalEventListeners() {
         const modal = document.getElementById('director-modal');
         if (!modal) return;
-
-        // Use event delegation to avoid duplicate listeners
-        const closeModal = () => {
-            modal.classList.remove('show');
-            deactivateModalAccessibility(modal);
-            document.body.style.overflow = '';
-        };
 
         // Remove existing listeners by using a unique identifier
         modal.removeEventListener('click', modal._directorModalClickHandler);
@@ -209,61 +210,18 @@ export class DirectorCard {
         // Create new handlers
         modal._directorModalClickHandler = (e) => {
             if (e.target === modal || e.target.closest('.modal-close') || e.target.closest('.modal-backdrop')) {
-                closeModal();
+                this.closeDirectorModal(modal);
             }
         };
 
         modal._directorModalEscHandler = (e) => {
             if (e.key === 'Escape' && modal.classList.contains('show')) {
-                closeModal();
+                this.closeDirectorModal(modal);
             }
         };
 
         // Add event listeners
         modal.addEventListener('click', modal._directorModalClickHandler);
         document.addEventListener('keydown', modal._directorModalEscHandler);
-
-        // Movie click handlers using event delegation
-        const moviesGrid = modal.querySelector('#director-modal-movies-grid');
-        if (moviesGrid) {
-            // Remove old handler if exists
-            if (moviesGrid._directorMovieClickHandler) {
-                moviesGrid.removeEventListener('click', moviesGrid._directorMovieClickHandler);
-            }
-
-            moviesGrid._directorMovieClickHandler = (e) => {
-                const movieItem = e.target.closest('.director-movie-item');
-
-                if (movieItem) {
-                    const movieId = movieItem.getAttribute('data-movie-id');
-
-                    if (movieId && window.movieTracker) {
-                        // Create referer BEFORE closing modal
-                        const referer = {
-                            type: 'director',
-                            shouldHide: true,
-                            callback: () => {
-                                const dirModal = document.getElementById('director-modal');
-                                if (dirModal) {
-                                    dirModal.classList.add('show');
-                                    activateModalAccessibility(dirModal, '.modal-close');
-                                    document.body.style.overflow = 'hidden';
-                                }
-                            }
-                        };
-
-                        // Close director modal
-                        closeModal();
-
-                        // Open movie detail with referer
-                        window.movieTracker.showMovieDetail(movieId, referer);
-                    }
-                }
-            };
-
-            moviesGrid.addEventListener('click', moviesGrid._directorMovieClickHandler);
-        } else {
-            console.error('DirectorCard: moviesGrid not found!');
-        }
     }
 }

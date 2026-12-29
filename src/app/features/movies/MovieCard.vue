@@ -19,6 +19,7 @@ const props = withDefaults(defineProps<{
     showRemoveButton?: boolean;
     currentListType?: MovieListType;
     showRating?: boolean;
+    sharedWatched?: boolean;
     showCineClubProposalButton?: boolean;
     interactive?: boolean;
     selected?: boolean;
@@ -68,11 +69,10 @@ const personalRating = computed(() => {
     const value = props.movie.userRating;
     return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(1) : null;
 });
-const isWatchedGrid = computed(() => props.viewMode === 'grid' && props.showRemoveButton && props.currentListType === 'watched');
+const isPersonalWatchedGrid = computed(() => props.viewMode === 'grid' && props.showRemoveButton && props.currentListType === 'watched');
+const showWatchedRating = computed(() => isPersonalWatchedGrid.value || (props.sharedWatched && props.showRating));
 const showPersonalRating = computed(() => props.currentListType === 'watched' && personalRating.value !== null);
-const displayedRating = computed(() => isWatchedGrid.value
-    ? (personalRating.value ?? '—')
-    : showPersonalRating.value ? personalRating.value : rating.value);
+const displayedRating = computed(() => showPersonalRating.value ? personalRating.value : rating.value);
 const ratingLabel = computed(() => translate(
     showPersonalRating.value ? 'redesign.detail.yourRating' : 'redesign.detail.tmdbRating',
     showPersonalRating.value ? 'Il tuo voto' : 'Valutazione TMDb'
@@ -96,6 +96,35 @@ function canProposeFromCatalog(): boolean {
 function isProposed(): boolean {
     return window.cineclubMembership?.proposedTmdbIds?.has(Number(props.movie.id)) === true;
 }
+
+function proposalLabel(): string {
+    return isProposed()
+        ? translate('modal.cineClubProposed', 'Proposto al CineClub')
+        : translate('modal.proposeToCineClub', 'Proponi al CineClub');
+}
+
+const quickActions = computed((): {
+    action: MovieCardAction; label: string; icon: string; buttonClass: string; pressed?: boolean;
+}[] => {
+    if (props.movie.mediaType === 'tv' || isPersonalWatchedGrid.value || props.sharedWatched) return [];
+    const proposal = {
+        action: 'proponi-club' as const, label: proposalLabel(), icon: 'fa-users',
+        buttonClass: 'proponi-al-club-btn', pressed: isProposed()
+    };
+    if (props.showRemoveButton && props.currentListType === 'watchlist') {
+        return [
+            { action: 'move-to-watched', label: translate('movieCard.moveToWatchedTitle', 'Sposta in Visti'), icon: 'fa-check', buttonClass: 'watched-btn' },
+            ...(canProposeToCineClub() ? [proposal] : []),
+            { action: 'remove', label: translate('movieCard.removeTitle', 'Rimuovi dalla lista'), icon: 'fa-trash', buttonClass: 'remove-btn' }
+        ];
+    }
+    if (props.showRemoveButton) return [];
+    return [
+        { action: 'watchlist', label: translate('movieCard.addToWatchlistTitle', 'Aggiungi a Da Vedere'), icon: 'fa-clock', buttonClass: 'watchlist-btn', pressed: props.currentListType === 'watchlist' },
+        { action: 'watched', label: translate('movieCard.addToWatchedTitle', 'Aggiungi a Visti'), icon: 'fa-check', buttonClass: 'watched-btn', pressed: props.currentListType === 'watched' },
+        ...(canProposeFromCatalog() ? [proposal] : [])
+    ];
+});
 
 function usePlaceholder(event: Event): void {
     const image = event.currentTarget as HTMLImageElement;
@@ -132,6 +161,7 @@ function cardAnimationDelay(step: number): string {
         class="movie-card"
         :class="{ selected: selected }"
         :data-movie-id="movie.id"
+        :data-media-type="movie.mediaType"
         :data-status="currentListType || undefined"
         :data-release-date="movie.releaseDate || ''"
         :style="{ animationDelay: cardAnimationDelay(0.08) }"
@@ -150,17 +180,12 @@ function cardAnimationDelay(step: number): string {
             </div>
 
             <slot name="rating">
-            <button
-                v-if="isWatchedGrid"
-                type="button"
-                class="movie-rating movie-rating--personal movie-rating-button"
-                data-action="view-rating"
-                :title="translate('movieCard.viewRatingTitle', 'Visualizza valutazione')"
-                :aria-label="`${translate('movieCard.viewRatingTitle', 'Visualizza valutazione')}: ${displayedRating}`"
-                @click="handleAction('view-rating', $event)"
-            >
-                <span class="movie-rating-value">{{ displayedRating }}</span>
-                <span class="movie-rating-caption">{{ translate('redesign.detail.yourRating', 'Il tuo voto') }}</span>
+            <button v-if="showWatchedRating" class="movie-rating movie-rating--personal movie-rating-button movie-rating--glass"
+                type="button" data-action="view-rating"
+                :aria-label="`${translate('movieCard.viewRatingTitle', 'Visualizza valutazione')}: ${movie.title}${personalRating === null ? '' : `, ${personalRating}/10`}`"
+                aria-haspopup="dialog" :aria-controls="sharedWatched ? 'global-friend-tooltip' : undefined"
+                :aria-expanded="sharedWatched ? false : undefined" @click="handleAction('view-rating', $event)">
+                <span class="movie-rating-value">{{ personalRating ?? '—' }}</span>
             </button>
             <div v-else-if="showRating" class="movie-rating" :class="{ 'movie-rating--personal': showPersonalRating }" :title="ratingLabel" :aria-label="`${ratingLabel}: ${displayedRating}`">
                 <i :class="showPersonalRating ? 'fas fa-user' : 'fas fa-star'" aria-hidden="true"></i>
@@ -168,91 +193,15 @@ function cardAnimationDelay(step: number): string {
             </div>
             </slot>
 
-            <slot name="poster-actions">
-            <button
-                v-if="showRemoveButton && currentListType === 'watchlist'"
-                type="button"
-                class="card-remove-btn"
-                data-action="remove"
-                :title="translate('movieCard.removeTitle', 'Rimuovi dalla lista')"
-                @click="handleAction('remove', $event)"
-            >
-                <i class="fas fa-trash"></i>
-            </button>
-            </slot>
-
+            <span v-if="movie.mediaType === 'tv'" class="movie-type-badge tv">TV</span>
+            <slot name="poster-actions"></slot>
             <slot name="actions">
-            <MovieCardActions
-                v-if="!showRemoveButton"
-                :current-list-type="currentListType"
-                :can-propose="canProposeFromCatalog()"
-                :proposed="isProposed()"
-                :labels="{
-                    actions: `${translate('movieCard.quickActionsTitle', 'Azioni film')}: ${movie.title}`,
-                    watchlist: translate('movieCard.addToWatchlistTitle', 'Aggiungi a Da Vedere'),
-                    watched: translate('movieCard.addToWatchedTitle', 'Aggiungi a Visti'),
-                    club: translate('modal.proposeToCineClub', 'Proponi al CineClub')
-                }"
-                @action="handleAction"
-            />
-            <div v-else-if="!isWatchedGrid" class="card-actions">
-                <div class="movie-actions">
-                    <template v-if="currentListType === 'watched'">
-                        <button
-                            type="button"
-                            class="action-btn remove-btn"
-                            data-action="remove"
-                            :title="translate('movieCard.removeTitle', 'Rimuovi dalla lista')"
-                            @click="handleAction('remove', $event)"
-                        >
-                            <i class="fas fa-trash"></i>
-                        </button>
-                        <button
-                            v-if="!movie.watchDate"
-                            type="button"
-                            class="action-btn complete-watch-date-btn"
-                            data-action="complete-watch-date"
-                            :title="translate('movieCard.completeWatchDateTitle', 'Aggiungi la data di visione')"
-                            @click="handleAction('complete-watch-date', $event)"
-                        >
-                            <i class="fas fa-calendar-plus"></i>
-                        </button>
-                        <button
-                            type="button"
-                            class="action-btn rating-btn"
-                            data-action="view-rating"
-                            :title="translate('movieCard.viewRatingTitle', 'Visualizza valutazione')"
-                            @click="handleAction('view-rating', $event)"
-                        >
-                            <i class="fas fa-star"></i>
-                        </button>
-                    </template>
-
-                    <template v-else-if="currentListType === 'watchlist'">
-                        <button
-                            v-if="canProposeToCineClub()"
-                            type="button"
-                            class="action-btn proponi-al-club-btn"
-                            :class="{ proposto: isProposed() }"
-                            data-action="proponi-club"
-                            :title="translate('modal.proposeToCineClub', 'Proponi al CineClub')"
-                            :aria-label="translate('modal.proposeToCineClub', 'Proponi al CineClub')"
-                            @click="handleAction('proponi-club', $event)"
-                        >
-                            <i class="fas fa-users"></i>
-                        </button>
-                        <button
-                            type="button"
-                            class="action-btn watched-btn"
-                            data-action="move-to-watched"
-                            :title="translate('movieCard.moveToWatchedTitle', 'Sposta in Visti')"
-                            @click="handleAction('move-to-watched', $event)"
-                        >
-                            <i class="fas fa-check"></i>
-                        </button>
-                    </template>
-                </div>
-            </div>
+                <MovieCardActions
+                    v-if="quickActions.length"
+                    :items="quickActions"
+                    :label="`${translate('movieCard.quickActionsTitle', 'Azioni film')}: ${movie.title}`"
+                    @action="handleAction"
+                />
             </slot>
         </div>
 
@@ -265,7 +214,8 @@ function cardAnimationDelay(step: number): string {
             >
                 {{ movie.title }}
             </button>
-            <div class="movie-release-date">{{ releaseDate }}</div>
+            <div class="movie-release-date">{{ movie.mediaType && !movie.releaseDate ? movie.year || releaseDate : releaseDate }}</div>
+            <div v-if="movie.credit" class="movie-role">{{ movie.credit }}</div>
         </div>
     </div>
 
@@ -350,8 +300,9 @@ function cardAnimationDelay(step: number): string {
                     class="action-btn proponi-al-club-btn"
                     :class="{ proposto: isProposed() }"
                     data-action="proponi-club"
-                    :title="translate('modal.proposeToCineClub', 'Proponi al CineClub')"
-                    :aria-label="translate('modal.proposeToCineClub', 'Proponi al CineClub')"
+                    :title="proposalLabel()"
+                    :aria-label="proposalLabel()"
+                    :aria-pressed="isProposed()"
                     @click="handleAction('proponi-club', $event)"
                 >
                     <i class="fas fa-users"></i>
@@ -444,6 +395,23 @@ function cardAnimationDelay(step: number): string {
     font-variant-numeric: tabular-nums;
 }
 
+#app .movie-card .movie-rating--glass {
+    top: 8px;
+    right: 8px;
+    border: 1px solid rgba(var(--sand-rgb), .7);
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgba(var(--sand-rgb), .43), rgba(116, 73, 24, .67));
+    color: var(--sand-ivory);
+    backdrop-filter: blur(12px) saturate(135%);
+    box-shadow: inset 0 1px rgba(255, 239, 204, .45), 0 4px 14px rgba(0, 0, 0, .28);
+    text-shadow: 0 1px 5px #302112;
+}
+
+#app .movie-card .movie-rating--glass:is(:hover, [aria-expanded="true"]) {
+    border-color: var(--sand-ivory);
+    color: var(--sand-ivory);
+}
+
 #app .movie-card .movie-rating-caption {
     color: var(--text-1);
     font-size: 11px;
@@ -453,13 +421,6 @@ function cardAnimationDelay(step: number): string {
 
 #app .movie-card .movie-rating-button:hover {
     color: var(--amber-soft);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    #app .movie-card .movie-rating-button:hover .movie-rating-value {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
 }
 
 #app .movie-card .movie-rating-button:focus-visible {

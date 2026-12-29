@@ -9,6 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { extractAll, listPackage } from '@electron/asar';
+import { isProfileCoverAsset, MAX_PROFILE_COVER_BYTES } from './profile-cover-budget.mjs';
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const executablePath = resolve(projectRoot, 'dist', 'win-unpacked', 'Black Room.exe');
@@ -73,8 +74,14 @@ const forbiddenContent = [
 
 const extractionPath = mkdtempSync(join(tmpdir(), 'black-room-package-check-'));
 let packageConfig;
+let profileCoverBytes = 0;
 try {
     extractAll(asarPath, extractionPath);
+    for (const entry of entries) {
+        if (entry.startsWith('renderer-dist/assets/') && isProfileCoverAsset(entry)) {
+            profileCoverBytes += statSync(resolve(extractionPath, entry)).size;
+        }
+    }
     for (const entry of readableApplicationEntries) {
         const content = readFileSync(resolve(extractionPath, entry), 'utf8');
         for (const [label, pattern] of forbiddenContent) {
@@ -94,8 +101,11 @@ if (packageConfig.main !== 'electron-main.js') {
 
 const executableSize = statSync(executablePath).size;
 const asarSize = statSync(asarPath).size;
-if (asarSize > MAX_ASAR_BYTES) {
-    fail(`app.asar supera il budget di ${MAX_ASAR_BYTES} byte: ${asarSize}.`);
+if (profileCoverBytes > MAX_PROFILE_COVER_BYTES) {
+    fail(`le cover profilo superano il budget di ${MAX_PROFILE_COVER_BYTES} byte: ${profileCoverBytes}.`);
+}
+if (asarSize - profileCoverBytes > MAX_ASAR_BYTES) {
+    fail(`app.asar supera il budget di ${MAX_ASAR_BYTES} byte per il runtime: ${asarSize - profileCoverBytes}.`);
 }
 console.log(
     `Pacchetto verificato: ${entries.length} voci ASAR, ` +

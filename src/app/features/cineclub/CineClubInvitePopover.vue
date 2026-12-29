@@ -114,7 +114,7 @@ onBeforeUnmount(() => {
     <div ref="root" class="cineclub-invite" @focusout="focusLeft" @keydown.esc="keydown">
         <button id="cineclub-invite-button" ref="trigger" type="button" class="cineclub-invite-trigger"
             :disabled="!active" :aria-expanded="open" aria-controls="cineclub-invite-panel" aria-haspopup="dialog" @click="toggle">
-            <i class="fas fa-user-plus" aria-hidden="true"></i>{{ t('inviteFriend', 'Invita un amico') }}
+            <i class="fas fa-user-plus" aria-hidden="true"></i>{{ t('inviteAction', 'Invita') }}
         </button>
         <section v-if="open" id="cineclub-invite-panel" ref="panel" class="cineclub-invite-panel" :class="{ 'is-above': above }" :style="{ maxHeight: `${panelLimit}px` }" role="dialog"
             aria-labelledby="cineclub-invite-heading" aria-describedby="cineclub-invite-hint">

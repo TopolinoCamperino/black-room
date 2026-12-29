@@ -1,4 +1,5 @@
 import { CACHE_POLICIES } from '../cache-policies';
+import { ApiError } from '../api-error';
 import type { UserScopedCache } from '../../cache/cache.contract';
 import type { DataGateway } from '../contracts';
 import type { UserContext } from '../user-context';
@@ -99,6 +100,8 @@ export interface CineClubFilmRating {
     review: string | null;
 }
 
+export type CineClubFilmParticipant = Omit<CineClubFilmRating, 'rating'> & { rating: number | null };
+
 export interface CineClubFilmRatings {
     tmdbId: number;
     title: string;
@@ -106,6 +109,14 @@ export interface CineClubFilmRatings {
     watchDate: string;
     avgRating: number | null;
     ratings: CineClubFilmRating[];
+    participants?: CineClubFilmParticipant[];
+}
+
+export interface CineClubFilmScreening {
+    id: string;
+    startsAt: string;
+    timeZone: string;
+    attendees: (Omit<CineClubFilmParticipant, 'displayName'> & { displayName: string | null })[];
 }
 
 export interface CineClubMutationResponse {
@@ -162,13 +173,33 @@ export class CineClubRepository extends RepositoryBase {
         return rows.map(row => this.normalizeClub(row as unknown as Record<string, unknown>));
     }
 
+    async getListedMovieIds(tmdbIds: number[]): Promise<Set<number>> {
+        const userId = this.users.require();
+        if (tmdbIds.length === 0) return new Set();
+
+        // RLS scopes both lists to clubs the current user belongs to.
+        const [proposals, watched] = await Promise.all([
+            this.gateway.execute<Array<{ tmdb_id: number }>>(client => client
+                .from('cineclub_proposals')
+                .select('tmdb_id, cineclub_votes!inner()')
+                .eq('cineclub_votes.vote_type', 'like')
+                .in('tmdb_id', tmdbIds)),
+            this.gateway.execute<Array<{ tmdb_id: number }>>(client => client
+                .from('cineclub_watched_films')
+                .select('tmdb_id')
+                .in('tmdb_id', tmdbIds))
+        ]);
+        if (this.users.current() !== userId) throw new Error('Utente cambiato durante il caricamento');
+        return new Set([...proposals, ...watched].map(row => row.tmdb_id));
+    }
+
     async getMovieStatuses(tmdbId: string | number): Promise<CineClubMovieStatus[]> {
         const numericId = positiveInteger(tmdbId, 'tmdb_id');
         const userId = this.users.require();
         const assertCurrentUser = () => {
             if (this.users.current() !== userId) throw new Error('Utente cambiato durante il caricamento');
         };
-        const statuses = await this.cached('cineclub', `movie-statuses:${numericId}`, CACHE_POLICIES.cineClub, async () => {
+        const statuses = await this.cached('cineclub', `active-movie-statuses:${numericId}`, CACHE_POLICIES.cineClub, async () => {
             assertCurrentUser();
             const clubs = await this.listClubs();
             assertCurrentUser();
@@ -177,7 +208,8 @@ export class CineClubRepository extends RepositoryBase {
             const [proposals, ratings] = await Promise.all([
                 this.gateway.execute(client => client
                     .from('cineclub_proposals')
-                    .select('club_id')
+                    .select('club_id, cineclub_votes!inner(vote_type)')
+                    .eq('cineclub_votes.vote_type', 'like')
                     .eq('tmdb_id', numericId)
                     .in('club_id', clubIds)),
                 this.gateway.execute(client => client
@@ -223,7 +255,7 @@ export class CineClubRepository extends RepositoryBase {
 
     async getDashboard(): Promise<CineClubDashboard> {
         const clubId = this.requireClubId();
-        return this.cached('cineclub', this.cacheKey('dashboard'), CACHE_POLICIES.cineClub, async () => {
+        return this.cached('cineclub', this.cacheKey('dashboard-active-proposals'), CACHE_POLICIES.cineClub, async () => {
             const [membersData, ratingsData, watchedData, proposalsMeta] = await Promise.all([
                 this.gateway.execute(client => client.rpc('get_cineclub_members', { club_id_param: clubId })),
                 this.gateway.execute(client => client
@@ -236,7 +268,8 @@ export class CineClubRepository extends RepositoryBase {
                     .eq('club_id', clubId)),
                 this.gateway.executeWithMeta(client => client
                     .from('cineclub_proposals')
-                    .select('id', { count: 'exact', head: true })
+                    .select('id, cineclub_votes!inner(vote_type)', { count: 'exact', head: true })
+                    .eq('cineclub_votes.vote_type', 'like')
                     .eq('club_id', clubId))
             ]);
             const dates = new Map(watchedData.map(row => [row.tmdb_id, row.watch_date]));
@@ -254,6 +287,7 @@ export class CineClubRepository extends RepositoryBase {
                     set.add(date);
                     memberDates.set(rating.user_id, set);
                 }
+                if (rating.rating === null) continue;
                 const film = filmRatings.get(rating.tmdb_id) ?? {
                     tmdbId: rating.tmdb_id,
                     title: rating.title,
@@ -321,7 +355,7 @@ export class CineClubRepository extends RepositoryBase {
 
     async getProposals(): Promise<CineClubProposal[]> {
         const clubId = this.requireClubId();
-        return this.cached('cineclub', this.cacheKey('proposals'), CACHE_POLICIES.cineClub, async () => {
+        const proposals = await this.cached('cineclub', this.cacheKey('proposals'), CACHE_POLICIES.cineClub, async () => {
             const currentUser = this.users.require();
             const [proposals, votes, members] = await Promise.all([
                 this.gateway.execute(client => client
@@ -366,6 +400,8 @@ export class CineClubRepository extends RepositoryBase {
                 };
             });
         });
+        // Filter cached results as well so older entries follow the active proposal rule.
+        return proposals.filter(film => film.votes.like > 0);
     }
 
     async getMyProposals(): Promise<{ tmdbIds?: number[] }> {
@@ -393,6 +429,15 @@ export class CineClubRepository extends RepositoryBase {
         const tmdbId = positiveInteger(payload.tmdb_id, 'tmdb_id');
         const title = String(payload.title ?? '').trim();
         if (!title) throw new Error('Titolo obbligatorio');
+        const cached = await this.gateway.execute(client => client
+            .from('movies_cache')
+            .select('tmdb_id')
+            .eq('tmdb_id', tmdbId)
+            .maybeSingle());
+        if (!cached) {
+            const language = document.documentElement.lang === 'en' ? 'en-US' : 'it-IT';
+            await this.gateway.invoke('movie-cache', { body: { movieId: tmdbId, language } });
+        }
         const existing = await this.gateway.execute<ProposalRow | null>(client => client
             .from('cineclub_proposals')
             .select('*')
@@ -419,7 +464,7 @@ export class CineClubRepository extends RepositoryBase {
                 vote_type: 'like'
             }, { onConflict: 'club_id,proposal_id,user_id' })
             .select('id'));
-        await this.invalidate('cineclub');
+        await this.invalidate('cineclub', 'movies', 'movie-status', 'statistics');
         return {
             status: existing ? 200 : 201,
             data: {
@@ -458,7 +503,7 @@ export class CineClubRepository extends RepositoryBase {
                 vote_type: voteType
             }, { onConflict: 'club_id,proposal_id,user_id' })
             .select('id'));
-        await this.invalidate('cineclub');
+        await this.invalidate('cineclub', 'movies', 'movie-status', 'statistics');
         return { success: true, vote_type: voteType };
     }
 
@@ -491,7 +536,7 @@ export class CineClubRepository extends RepositoryBase {
             ]);
             return films.map(film => {
                 const values = ratings.filter(row => row.tmdb_id === film.tmdb_id)
-                    .map(row => row.rating);
+                    .flatMap(row => row.rating === null ? [] : [row.rating]);
                 return {
                     id: film.id,
                     tmdbId: film.tmdb_id,
@@ -562,16 +607,14 @@ export class CineClubRepository extends RepositoryBase {
 
     async getMyFilmRating(tmdbId: string | number): Promise<JsonObject> {
         const clubId = this.requireClubId();
-        return this.cached('cineclub', this.cacheKey(`my-rating:${tmdbId}`), CACHE_POLICIES.cineClub, async () => {
-            const rating = await this.gateway.execute<Pick<FilmRatingRow, 'rating' | 'review'> | null>(client => client
-                .from('cineclub_film_ratings')
-                .select('rating, review')
-                .eq('club_id', clubId)
-                .eq('tmdb_id', Number(tmdbId))
-                .eq('user_id', this.users.require())
-                .maybeSingle());
-            return rating ? { found: true, ...rating } : { found: false };
-        });
+        const rating = await this.gateway.execute<Pick<FilmRatingRow, 'rating' | 'review'> | null>(client => client
+            .from('cineclub_film_ratings')
+            .select('rating, review')
+            .eq('club_id', clubId)
+            .eq('tmdb_id', Number(tmdbId))
+            .eq('user_id', this.users.require())
+            .maybeSingle());
+        return rating ? { found: true, ...rating } : { found: false };
     }
 
     async getWatchedFilmRatings(tmdbId: string | number): Promise<CineClubFilmRatings | null> {
@@ -594,12 +637,13 @@ export class CineClubRepository extends RepositoryBase {
             ]);
             if (!film) return null;
             const names = new Map(members.map(member => [member.user_id, member.display_name || 'Membro']));
-            const normalized = ratings.map(rating => ({
+            const participants = ratings.map(rating => ({
                 userId: rating.user_id,
                 displayName: names.get(rating.user_id) ?? 'Membro',
                 rating: rating.rating,
                 review: rating.review ?? null
             }));
+            const normalized = participants.filter((entry): entry is CineClubFilmRating => entry.rating !== null);
             return {
                 tmdbId: film.tmdb_id,
                 title: film.title,
@@ -608,16 +652,33 @@ export class CineClubRepository extends RepositoryBase {
                 avgRating: normalized.length
                     ? Number((normalized.reduce((sum, item) => sum + item.rating, 0) / normalized.length).toFixed(2))
                     : null,
-                ratings: normalized
+                ratings: normalized,
+                participants
             };
         });
+    }
+
+    async getFilmScreenings(tmdbId: number): Promise<CineClubFilmScreening[] | null> {
+        const clubId = this.requireClubId();
+        try {
+            const data = await this.gateway.execute(client => client.rpc('get_cineclub_film_screenings', {
+                club_id_param: clubId,
+                tmdb_id_param: positiveInteger(tmdbId, 'tmdb_id')
+            }));
+            if (!Array.isArray(data)) throw new Error('Cronologia delle proiezioni non valida');
+            return data as unknown as CineClubFilmScreening[];
+        } catch (error) {
+            // The renderer and the database are deployed independently.
+            if (error instanceof ApiError && (error.payload as JsonObject | null)?.code === 'PGRST202') return null;
+            throw error;
+        }
     }
 
     async rateFilm(payload: JsonObject): Promise<unknown> {
         const clubId = this.requireClubId();
         const tmdbId = positiveInteger(payload.tmdb_id, 'tmdb_id');
-        const rating = Math.round(Number(payload.rating) * 4) / 4;
-        if (rating < 0.25 || rating > 10) throw new Error('Voto non valido');
+        const rating = payload.rating == null ? null : Math.round(Number(payload.rating) * 4) / 4;
+        if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 10)) throw new Error('Voto non valido');
         await this.gateway.execute(client => client
             .from('cineclub_film_ratings')
             .upsert({
@@ -630,7 +691,7 @@ export class CineClubRepository extends RepositoryBase {
                 review: typeof payload.review === 'string' && payload.review.trim()
                     ? payload.review.trim()
                     : null,
-                rated_at: new Date().toISOString()
+                rated_at: rating === null && !payload.review ? null : new Date().toISOString()
             }, { onConflict: 'club_id,user_id,tmdb_id' })
             .select('tmdb_id, rating')
             .single());
@@ -641,6 +702,7 @@ export class CineClubRepository extends RepositoryBase {
     async removeUserFilm(tmdbId: string | number): Promise<unknown> {
         const clubId = this.requireClubId();
         const numericId = Number(tmdbId);
+        const screenings = await this.getFilmScreenings(numericId);
         await this.gateway.execute(client => client
             .from('cineclub_film_ratings')
             .delete()
@@ -653,7 +715,8 @@ export class CineClubRepository extends RepositoryBase {
             .select('id', { count: 'exact', head: true })
             .eq('club_id', clubId)
             .eq('tmdb_id', numericId));
-        if ((remaining.count ?? 0) === 0) {
+        const watchedFilmRemoved = (remaining.count ?? 0) === 0 && !screenings?.length;
+        if (watchedFilmRemoved) {
             await this.gateway.execute(client => client
                 .from('cineclub_watched_films')
                 .delete()
@@ -662,6 +725,6 @@ export class CineClubRepository extends RepositoryBase {
                 .select('id'));
         }
         await this.invalidate('cineclub');
-        return { success: true, watchedFilmRemoved: (remaining.count ?? 0) === 0 };
+        return { success: true, watchedFilmRemoved };
     }
 }

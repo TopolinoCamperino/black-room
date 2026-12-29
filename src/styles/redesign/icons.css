@@ -33,9 +33,10 @@
 .fa-arrow-right{--fa:"\f061"}
 .fa-bell{--fa:"\f0f3"}
 .fa-bookmark{--fa:"\f02e"}
+.fa-bug{--fa:"\f188"}
 .fa-cake-candles{--fa:"\f1fd"}
-.fa-calendar-alt,.fa-calendar-days{--fa:"\f073"}
 .fa-calendar-check{--fa:"\f274"}
+.fa-calendar-days,.fa-calendar-alt{--fa:"\f073"}
 .fa-calendar-plus{--fa:"\f271"}
 .fa-calendar-xmark{--fa:"\f273"}
 .fa-calendar{--fa:"\f133"}
@@ -52,7 +53,6 @@
 .fa-clock{--fa:"\f017"}
 .fa-comment{--fa:"\f075"}
 .fa-copy{--fa:"\f0c5"}
-.fa-dice{--fa:"\f522"}
 .fa-download{--fa:"\f019"}
 .fa-edit{--fa:"\f044"}
 .fa-ellipsis{--fa:"\f141"}
@@ -65,17 +65,17 @@
 .fa-film{--fa:"\f008"}
 .fa-gauge-high{--fa:"\f625"}
 .fa-home{--fa:"\f015"}
-.fa-info-circle,.fa-circle-info{--fa:"\f05a"}
+.fa-info-circle{--fa:"\f05a"}
 .fa-key{--fa:"\f084"}
 .fa-layer-group{--fa:"\f5fd"}
 .fa-list{--fa:"\f03a"}
 .fa-location-dot,.fa-map-marker-alt{--fa:"\f3c5"}
 .fa-lock{--fa:"\f023"}
 .fa-paper-plane{--fa:"\f1d8"}
-.fa-pause{--fa:"\f04c"}
 .fa-play{--fa:"\f04b"}
 .fa-plus{--fa:"\+"}
 .fa-question-circle{--fa:"\f059"}
+.fa-question{--fa:"\?"}
 .fa-redo{--fa:"\f01e"}
 .fa-rotate{--fa:"\f2f1"}
 .fa-search,.fa-magnifying-glass{--fa:"\f002"}
@@ -86,6 +86,7 @@
 .fa-star{--fa:"\f005"}
 .fa-thumbs-up{--fa:"\f164"}
 .fa-th{--fa:"\f00a"}
+.fa-ticket{--fa:"\f145"}
 .fa-times,.fa-xmark{--fa:"\f00d"}
 .fa-times-circle{--fa:"\f057"}
 .fa-trash-alt{--fa:"\f2ed"}

@@ -1,9 +1,41 @@
 import { DirectorCard } from '../components/directorCard.js';
 import { setSanitizedHtml } from '../utils/safe-dom.js';
 import { renderHomeSpotlight } from '../../app/features/home/render-home-spotlight.ts';
+import { homeFilterDefaults, mountHomeFilters } from '../../app/features/home/mount-home-filters.ts';
 import { appDataLayer } from '../../app/data/app-data-layer.ts';
 
 let homeWatchlistRequestId = 0;
+const homeCineClubRequests = new WeakMap();
+
+export async function refreshHomeCineClubStatuses(container, tmdbId) {
+    if (!container) return;
+    const cards = [...container.querySelectorAll('.movie-card[data-movie-id]:not([data-media-type="tv"])')]
+        .filter(card => tmdbId == null || Number(card.dataset.movieId) === tmdbId);
+    const request = {};
+    for (const card of cards) homeCineClubRequests.set(card, request);
+
+    const session = currentHomeSession();
+    if (!session) {
+        for (const card of cards) card.removeAttribute('data-cineclub-listed');
+        return;
+    }
+    const ids = [...new Set(cards.map(card => Number(card.dataset.movieId)))]
+        .filter(id => Number.isSafeInteger(id) && id > 0);
+    if (!ids.length) return;
+
+    try {
+        const listed = await appDataLayer.cineClub.getListedMovieIds(ids);
+        if (!isCurrentHomeSession(session)) return;
+        for (const card of cards) {
+            if (homeCineClubRequests.get(card) === request) {
+                card.toggleAttribute('data-cineclub-listed', listed.has(Number(card.dataset.movieId)));
+            }
+        }
+    } catch (error) {
+        if (isCurrentHomeSession(session)) console.warn('CineClub status unavailable:', error);
+    }
+}
+
 
 function currentHomeSession() {
     const manager = window.authManager;
@@ -33,6 +65,11 @@ function toSpotlightMovie(movie) {
 
 export const homeFeatureMethods = {
 setupHomeTabs() {
+        this.setupHomeFilters();
+        document.addEventListener('cineclubFilmChanged', event => {
+            const tmdbId = Number(event.detail?.tmdbId);
+            if (tmdbId > 0) void refreshHomeCineClubStatuses(document.getElementById('home-page'), tmdbId);
+        });
         const homeTabs = document.querySelectorAll('.home-tab');
 
         homeTabs.forEach(tab => {
@@ -89,6 +126,7 @@ async switchHomeTab(tabName) {
 
         try {
             await this.ensureHomeTabContent(tabName);
+            if (hasLoadedContent) void refreshHomeCineClubStatuses(movieGrid);
 
             if (movieGrid) {
                 movieGrid.style.opacity = '1';
@@ -134,7 +172,7 @@ async ensureHomeTabContent(tabName) {
 async loadHomeTabContent(tabName) {
         switch (tabName) {
             case 'recent':
-                const moviesSort = document.getElementById('movies-sort')?.value || 'popularity.desc';
+                const moviesSort = this.homeFilters?.movies ?? homeFilterDefaults.movies;
                 const recentMovies = await this.api.getRecentPopularMovies(moviesSort);
                 this.renderMovieGrid('recent-movies', recentMovies);
                 break;
@@ -144,18 +182,16 @@ async loadHomeTabContent(tabName) {
                 this.renderMovieGrid('cult-movies', cultMovies);
                 break;
 
-            case 'top-rated':
-                const topRatedMovies = await this.api.getTopRatedMovies();
-                console.log('🎬 Top Rated Movies loaded:', topRatedMovies.length);
-                this.setTopRatedMovies(topRatedMovies);
+            case 'trending':
+                await this.renderMovieGrid('trending-movies', await this.api.getWeeklyTrendingMovies());
+                break;
+
+            case 'upcoming':
+                await this.renderMovieGrid('upcoming-movies', await this.api.getUpcomingMovies());
                 break;
 
             case 'top-directors':
                 await this.loadTopDirectors();
-                // Initialize directors filters after loading
-                if (window.i18n) {
-                    window.i18n.updateDirectorsFilters();
-                }
                 break;
         }
     },
@@ -182,14 +218,6 @@ async loadTopDirectors() {
 
             // Render directors with current filters
             this.renderDirectorsWithFilters();
-
-            // Setup filter listeners
-            this.setupDirectorsFilters();
-
-            // Initialize filters with current language
-            if (window.i18n) {
-                window.i18n.updateDirectorsFilters();
-            }
 
         } catch (error) {
             console.error('Error loading top directors:', error);
@@ -220,46 +248,20 @@ getEmptyDirectorsState() {
         `;
     },
 
-setupDirectorsFilters() {
-        const sortSelect = document.getElementById('directors-sort');
-        const eraSelect = document.getElementById('directors-era');
-        const resetBtn = document.getElementById('directors-reset-filters');
-
-        if (sortSelect && !sortSelect._directorsFilterHandler) {
-            sortSelect._directorsFilterHandler = () => {
-                this.renderDirectorsWithFilters();
-            };
-            sortSelect.addEventListener('change', sortSelect._directorsFilterHandler);
-        }
-
-        if (eraSelect && !eraSelect._directorsFilterHandler) {
-            eraSelect._directorsFilterHandler = () => {
-                this.renderDirectorsWithFilters();
-            };
-            eraSelect.addEventListener('change', eraSelect._directorsFilterHandler);
-        }
-
-        if (resetBtn && !resetBtn._directorsFilterHandler) {
-            resetBtn._directorsFilterHandler = () => {
-                this.resetDirectorsFilters();
-            };
-            resetBtn.addEventListener('click', resetBtn._directorsFilterHandler);
-        }
+setupHomeFilters() {
+        if (this.homeFilters) return;
+        this.homeFilters = mountHomeFilters(
+            value => void this.applyRecentMoviesSort(value),
+            () => this.renderDirectorsWithFilters()
+        );
+        document.getElementById('directors-reset-filters')?.addEventListener('click', () => this.resetDirectorsFilters());
     },
 
 resetDirectorsFilters() {
-        const sortSelect = document.getElementById('directors-sort');
-        const eraSelect = document.getElementById('directors-era');
-
-        if (sortSelect) {
-            sortSelect.value = 'alphabetical';
+        if (this.homeFilters) {
+            this.homeFilters.directors = homeFilterDefaults.directors;
+            this.homeFilters.era = homeFilterDefaults.era;
         }
-
-        if (eraSelect) {
-            eraSelect.value = 'all';
-        }
-
-        // Re-render with default filters
         this.renderDirectorsWithFilters();
 
         // Show feedback
@@ -270,20 +272,9 @@ resetDirectorsFilters() {
 renderDirectorsWithFilters() {
         if (!this.allDirectors) return;
 
-        const sortSelect = document.getElementById('directors-sort');
-        const eraSelect = document.getElementById('directors-era');
-
-        let filteredDirectors = [...this.allDirectors];
-
-        // Apply era filter
-        if (eraSelect && eraSelect.value !== 'all') {
-            filteredDirectors = this.filterDirectorsByEra(filteredDirectors, eraSelect.value);
-        }
-
-        // Apply sort filter
-        if (sortSelect) {
-            filteredDirectors = this.sortDirectors(filteredDirectors, sortSelect.value);
-        }
+        const { directors: sort, era } = this.homeFilters ?? homeFilterDefaults;
+        const filtered = era === 'all' ? this.allDirectors : this.filterDirectorsByEra(this.allDirectors, era);
+        const filteredDirectors = this.sortDirectors(filtered, sort);
 
         // Render filtered directors
         const container = document.getElementById('top-directors');
@@ -351,104 +342,21 @@ sortDirectors(directors, sortBy) {
         }
     },
 
-setupSortListeners() {
-        const moviesSort = document.getElementById('movies-sort');
-        const topRatedSort = document.getElementById('top-rated-sort');
-
-        if (moviesSort && !moviesSort.hasAttribute('data-listener-added')) {
-            moviesSort.addEventListener('change', async () => {
-                // Only reload if we're on the recent movies tab
-                if (this.currentHomeTab === 'recent') {
-                    this.showLoading(true);
-                    try {
-                        const movies = await this.api.getRecentPopularMovies(moviesSort.value);
-                        this.renderMovieGrid('recent-movies', movies);
-                    } catch (error) {
-                        console.error('Error sorting movies:', error);
-                    }
-                    this.showLoading(false);
-                }
-            });
-            moviesSort.setAttribute('data-listener-added', 'true');
+async applyRecentMoviesSort(sort) {
+        if (this.currentHomeTab !== 'recent') return;
+        const request = (this.recentMoviesSortRequest ?? 0) + 1;
+        this.recentMoviesSortRequest = request;
+        this.showLoading(true);
+        try {
+            const movies = await this.api.getRecentPopularMovies(sort);
+            if (request === this.recentMoviesSortRequest) {
+                await this.renderMovieGrid('recent-movies', movies);
+            }
+        } catch (error) {
+            console.error('Error sorting movies:', error);
+        } finally {
+            if (request === this.recentMoviesSortRequest) this.showLoading(false);
         }
-
-        if (topRatedSort && !topRatedSort.hasAttribute('data-listener-added')) {
-            topRatedSort.addEventListener('change', async () => {
-                // Only reload if we're on the top-rated tab
-                if (this.currentHomeTab === 'top-rated') {
-                    this.showLoading(true);
-                    try {
-                        const movies = await this.api.getTopRatedMovies(topRatedSort.value);
-                        this.setTopRatedMovies(movies);
-                    } catch (error) {
-                        console.error('Error sorting top-rated movies:', error);
-                    }
-                    this.showLoading(false);
-                }
-            });
-            topRatedSort.setAttribute('data-listener-added', 'true');
-        }
-    },
-
-setupTopRatedPagination() {
-        const previousButton = document.getElementById('top-rated-prev');
-        const nextButton = document.getElementById('top-rated-next');
-        if (!previousButton || !nextButton || previousButton.dataset.listenerAdded) return;
-
-        previousButton.addEventListener('click', () => {
-            if (!this.topRatedPager.state.hasPrevious) return;
-            this.topRatedPager.previous();
-            this.renderTopRatedPage({ scrollToTop: true });
-        });
-
-        nextButton.addEventListener('click', () => {
-            if (!this.topRatedPager.state.hasNext) return;
-            this.topRatedPager.next();
-            this.renderTopRatedPage({ scrollToTop: true });
-        });
-
-        previousButton.dataset.listenerAdded = 'true';
-        nextButton.dataset.listenerAdded = 'true';
-        this.updateTopRatedPagination();
-    },
-
-setTopRatedMovies(movies) {
-        this.topRatedPager.setItems(movies);
-        this.renderTopRatedPage();
-    },
-
-renderTopRatedPage({ scrollToTop = false } = {}) {
-        this.renderMovieGrid('top-rated-movies', this.topRatedPager.pageItems, true);
-        this.updateTopRatedPagination();
-
-        if (scrollToTop) {
-            const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            requestAnimationFrame(() => {
-                document.querySelector('#top-rated-tab .section-header')?.scrollIntoView({
-                    behavior: reduceMotion ? 'auto' : 'smooth',
-                    block: 'start'
-                });
-            });
-        }
-    },
-
-updateTopRatedPagination() {
-        const pagination = document.getElementById('top-rated-pagination');
-        const previousButton = document.getElementById('top-rated-prev');
-        const nextButton = document.getElementById('top-rated-next');
-        const status = document.getElementById('top-rated-page-status');
-        if (!pagination || !previousButton || !nextButton || !status) return;
-
-        const state = this.topRatedPager.state;
-        pagination.hidden = state.totalItems === 0 || state.totalPages <= 1;
-        previousButton.disabled = !state.hasPrevious;
-        nextButton.disabled = !state.hasNext;
-
-        const translator = window.i18n || this.i18n;
-        status.textContent = translator.t('home.pagination.status', {
-            page: state.page,
-            total: state.totalPages
-        });
     },
 
 async loadHomeWatchlistSpotlight() {
@@ -456,7 +364,7 @@ async loadHomeWatchlistSpotlight() {
         const session = currentHomeSession();
         if (!session) {
             renderHomeSpotlight([], {
-                onOpenMovie: () => {}, onMarkWatched: () => {}
+                onOpenMovie: () => {}
             });
             return;
         }
@@ -464,15 +372,14 @@ async loadHomeWatchlistSpotlight() {
             const movies = await appDataLayer.movies.list('watchlist');
             if (requestId !== homeWatchlistRequestId || !isCurrentHomeSession(session)) return;
             renderHomeSpotlight(movies.map(toSpotlightMovie), {
-            onOpenMovie: movieId => this.showMovieDetail(movieId),
-                onMarkWatched: movie => this.handleWatchedActionForMovie(movie),
+                onOpenMovie: movieId => this.showMovieDetail(movieId),
                 localizeMovies: (items, language) => appDataLayer.movies.localizeMetadata(items, language)
             });
         } catch (error) {
             if (requestId === homeWatchlistRequestId && isCurrentHomeSession(session)) {
                 console.error('Error loading home watchlist spotlight:', error);
                 renderHomeSpotlight([], {
-                    onOpenMovie: () => {}, onMarkWatched: () => {}
+                    onOpenMovie: () => {}
                 });
             }
         }
@@ -481,18 +388,12 @@ async loadHomeWatchlistSpotlight() {
 async loadHomePage() {
         try {
             void this.loadHomeWatchlistSpotlight();
+            this.setupHomeFilters();
             // Load content for the current active tab
             await this.loadHomeTabContent(this.currentHomeTab);
             this.loadedHomeTabs ||= new Set();
             this.loadedHomeTabs.add(this.currentHomeTab);
 
-            // Setup sort listeners if not already set
-            this.setupSortListeners();
-
-            // Initialize directors filters if they exist
-            if (window.i18n) {
-                window.i18n.updateDirectorsFilters();
-            }
         } catch (error) {
             console.error('Error loading home page:', error);
         }

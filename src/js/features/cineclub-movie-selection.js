@@ -18,13 +18,13 @@ function controls() {
 
 export const cineClubMovieSelectionMethods = {
     cineClubActionText: clubText,
-    setupWatchedCineClubSelection(movie, { editing = false } = {}) {
+    setupWatchedCineClubSelection(movie, { editing = false, ratingClubId } = {}) {
         this.clearWatchedCineClubSelection();
         const ui = controls();
         if (!ui.row || !ui.toggle || !ui.select || !ui.field) return;
         const membership = window.cineclubMembership;
         const clubs = membership?.clubs ?? [];
-        const state = { movieId: Number(movie.id), editing, context: null, originalRating: false, removeRequested: false, pending: false, error: false, request: 0, toggleRevision: 0 };
+        const state = { movieId: Number(movie.id), editing, ratingClubId, context: null, originalRating: false, removeRequested: false, pending: false, error: false, request: 0, toggleRevision: 0 };
         this.watchedCineClubSelection = state;
         ui.row.style.display = clubs.length ? 'flex' : 'none';
         ui.toggle.checked = false;
@@ -40,7 +40,7 @@ export const cineClubMovieSelectionMethods = {
             option.textContent = club.name;
             ui.select.append(option);
         }
-        const preferred = membership?.activeClub?.id;
+        const preferred = ratingClubId ?? membership?.activeClub?.id;
         ui.select.value = clubs.some(club => club.id === preferred) ? preferred : clubs.length === 1 ? clubs[0].id : '';
         const render = () => {
             ui.field.hidden = !ui.toggle.checked && !editing;

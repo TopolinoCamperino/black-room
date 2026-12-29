@@ -61,6 +61,7 @@ afterEach(() => {
 
 describe('liste personali Vue', () => {
     it.each([7, 0, null])('distingue il voto personale %s da TMDb nelle righe e nel dettaglio', async userRating => {
+        localStorage.setItem('movietracker_watched_view', 'list');
         const { wrapper, onAction } = mountPage({ listType: 'watched', movies: [{ ...movies[0], rating: 5.8, userRating }] });
         await loadPage(wrapper);
         const personal = wrapper.get('.collection-inspector-personal-rating');
@@ -80,7 +81,7 @@ describe('liste personali Vue', () => {
         const badge = wrapper.get('.movie-card .movie-rating');
         expect(badge.classes()).toContain('movie-rating--personal');
         expect(badge.get('.movie-rating-value').text()).toBe(userRating === null ? '—' : `${userRating}.0`);
-        expect(badge.element.tagName).toBe('BUTTON');
+        expect(wrapper.find('.movie-action-dial-trigger').exists()).toBe(false);
         await badge.trigger('click');
         expect(onAction).toHaveBeenLastCalledWith(expect.objectContaining({ action: 'view-rating' }));
         wrapper.unmount();
@@ -102,7 +103,8 @@ describe('liste personali Vue', () => {
         const { wrapper, list, onAction } = mountPage({ listType: 'watched', localize, movies: movies.map(movie => ({ ...movie, watchDate: '2026-10-25' })) });
         await loadPage(wrapper);
         await wrapper.get('#watched-search').setValue('Film');
-        await wrapper.get('#watched-sort').setValue('title');
+        await wrapper.get('#watched-sort').trigger('click');
+        await wrapper.get('#watched-sort-options [data-value="title"]').trigger('click');
         if (mode === 'list') await wrapper.findAll('.collection-row')[1].trigger('click');
         language = 'en';
         listeners.forEach(listener => listener());
@@ -113,7 +115,7 @@ describe('liste personali Vue', () => {
         expect(wrapper.text()).toContain('Film en 2');
         expect(wrapper.findAll('[data-movie-id]')[0].get('img').attributes('src')).toContain('/en-1.jpg');
         expect(wrapper.get('#watched-search').element).toHaveProperty('value', 'Film');
-        expect(wrapper.get('#watched-sort').element).toHaveProperty('value', 'title');
+        expect(wrapper.get('#watched-sort-options [data-value="title"]').attributes('aria-pressed')).toBe('true');
         expect(list).toHaveBeenCalledTimes(1);
         if (mode === 'list') {
             expect(wrapper.get('.collection-inspector-title').text()).toBe('Film en 2');
@@ -126,6 +128,7 @@ describe('liste personali Vue', () => {
     });
 
     it('ignora metadati in ritardo di una lingua precedente', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         let language = 'it';
         const listeners = new Set<() => void>();
         let finishItalian!: (items: PersonalMovieListMetadata[]) => void;
@@ -163,6 +166,7 @@ describe('liste personali Vue', () => {
     });
 
     it('mantiene la lista utilizzabile se i metadati tradotti non sono disponibili', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         const { wrapper } = mountPage({ localize: vi.fn().mockRejectedValue(new Error('offline')) });
         await loadPage(wrapper);
         expect(wrapper.findAll('[data-movie-id]')).toHaveLength(2);
@@ -175,8 +179,9 @@ describe('liste personali Vue', () => {
         const { wrapper, onRandomMovie } = mountPage();
         await loadPage(wrapper);
         const toolbar = wrapper.get('.collection-toolbar');
-        expect(toolbar.get('.list-search-container').element.nextElementSibling)
-            .toBe(toolbar.get('.random-watchlist-btn').element);
+        expect(toolbar.element.parentElement).toBe(wrapper.get('.collection-heading').element.parentElement);
+        expect(toolbar.get('.random-watchlist-btn').text()).toBe('');
+        expect(toolbar.get('.random-watchlist-btn').attributes('aria-label')).toBe('Film Casuale');
         expect(wrapper.get('.collection-page-header').element.parentElement)
             .toBe(wrapper.element);
         expect(wrapper.find('.collection-footer .random-watchlist-btn').exists()).toBe(false);
@@ -191,7 +196,36 @@ describe('liste personali Vue', () => {
         expect(wrapper.findAll('.random-watchlist-btn')).toHaveLength(1);
     });
 
+    it.each(['watchlist', 'watched'] as const)('apre la ricerca dalla lente e mantiene il filtro alla chiusura in %s', async listType => {
+        const { wrapper } = mountPage({ listType });
+        await loadPage(wrapper);
+        const toggle = wrapper.get('.collection-search-toggle');
+        const panel = wrapper.get<HTMLElement>('#' + listType + '-search-panel').element;
+        expect(toggle.attributes('aria-expanded')).toBe('false');
+        expect(panel.style.display).toBe('none');
+        for (const button of wrapper.findAll('.collection-toolbar .view-btn')) {
+            expect(button.text()).toBe('');
+            expect(button.attributes('aria-label')).toBeTruthy();
+        }
+
+        await toggle.trigger('click');
+        expect(toggle.attributes('aria-expanded')).toBe('true');
+        expect(panel.style.display).not.toBe('none');
+        const input = wrapper.get('#' + listType + '-search');
+        await input.setValue('arrival');
+        await input.trigger('keydown', { key: 'Escape' });
+        expect(toggle.attributes('aria-expanded')).toBe('false');
+        expect(wrapper.findAll('[data-movie-id]')).toHaveLength(1);
+
+        await toggle.trigger('click');
+        expect((input.element as HTMLInputElement).value).toBe('arrival');
+        await wrapper.get('#' + listType + '-clear').trigger('click');
+        expect(wrapper.findAll('[data-movie-id]')).toHaveLength(2);
+        wrapper.unmount();
+    });
+
     it('usa tutta la pagina per lo stato vuoto anche in elenco e disabilita Film casuale', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         const { wrapper } = mountPage({ movies: [] });
         await loadPage(wrapper);
         expect(wrapper.get('[data-view="list"]').attributes('aria-pressed')).toBe('true');
@@ -219,7 +253,7 @@ describe('liste personali Vue', () => {
         await loadPage(wrapper);
 
         expect(list).toHaveBeenCalledWith('watchlist');
-        expect(wrapper.get('#watchlist-movies').classes()).toContain('movie-list');
+        expect(wrapper.get('#watchlist-movies').classes()).toContain('movie-grid');
         expect(wrapper.findAll('[data-movie-id]')).toHaveLength(2);
         expect(wrapper.get('#watchlist-count').text()).toBe('2 film nella tua lista');
 
@@ -255,7 +289,7 @@ describe('liste personali Vue', () => {
         expect(wrapper.findAll('[data-movie-id]')).toHaveLength(1);
         expect(wrapper.get('[data-movie-id]').attributes('data-movie-id')).toBe('2');
 
-        await wrapper.get('[data-action="complete-watch-date"]').trigger('click');
+        await wrapper.get('.movie-card [data-action="complete-watch-date"]').trigger('click');
         expect(onAction).toHaveBeenCalledWith(expect.objectContaining({
             type: 'watched',
             action: 'complete-watch-date',
@@ -267,6 +301,7 @@ describe('liste personali Vue', () => {
     });
 
     it('rimuove localmente una card solo dopo la conferma del bridge legacy', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         vi.useFakeTimers();
         const onAction = vi.fn().mockResolvedValue(true);
         const { wrapper } = mountPage({ onAction });
@@ -312,19 +347,22 @@ describe('liste personali Vue', () => {
         expect(wrapper.findAll('[data-movie-id]')).toHaveLength(120);
     });
 
-    it('usa l’elenco senza una preferenza e rispetta la griglia salvata', async () => {
-        const list = mountPage();
-        await loadPage(list.wrapper);
-        expect(list.wrapper.get('#watchlist-movies').classes()).toContain('movie-list');
-        expect(list.wrapper.get('[data-view="list"]').attributes('aria-pressed')).toBe('true');
-        expect(list.wrapper.get('.collection-inspector').exists()).toBe(true);
-
-        localStorage.setItem('movietracker_watchlist_view', 'grid');
-        const grid = mountPage();
+    it.each(['watchlist', 'watched'] as const)('usa la griglia come prima opzione per %s e rispetta l’elenco salvato', async listType => {
+        const grid = mountPage({ listType });
         await loadPage(grid.wrapper);
-        expect(grid.wrapper.get('#watchlist-movies').classes()).toContain('movie-grid');
+        expect(grid.wrapper.findAll('.view-toggle button').map(button => button.attributes('data-view'))).toEqual(['grid', 'list']);
+        expect(grid.wrapper.get(`#${listType}-movies`).classes()).toContain('movie-grid');
         expect(grid.wrapper.get('[data-view="grid"]').attributes('aria-pressed')).toBe('true');
         expect(grid.wrapper.find('.collection-inspector').exists()).toBe(false);
+        grid.wrapper.unmount();
+
+        localStorage.setItem(`movietracker_${listType}_view`, 'list');
+        const list = mountPage({ listType });
+        await loadPage(list.wrapper);
+        expect(list.wrapper.get(`#${listType}-movies`).classes()).toContain('movie-list');
+        expect(list.wrapper.get('[data-view="list"]').attributes('aria-pressed')).toBe('true');
+        expect(list.wrapper.find('.collection-inspector').exists()).toBe(true);
+        list.wrapper.unmount();
     });
 
     it('ordina per titolo, anno e voto mantenendo i valori ignoti in fondo', async () => {
@@ -339,13 +377,16 @@ describe('liste personali Vue', () => {
 
         expect(ids()).toEqual(['1', '2', '3']);
 
-        await wrapper.get('#watchlist-sort').setValue('title');
+        await wrapper.get('#watchlist-sort').trigger('click');
+        await wrapper.get('#watchlist-sort-options [data-value="title"]').trigger('click');
         expect(ids()).toEqual(['2', '3', '1']);
 
-        await wrapper.get('#watchlist-sort').setValue('year');
+        await wrapper.get('#watchlist-sort').trigger('click');
+        await wrapper.get('#watchlist-sort-options [data-value="year"]').trigger('click');
         expect(ids()).toEqual(['2', '1', '3']);
 
-        await wrapper.get('#watchlist-sort').setValue('rating');
+        await wrapper.get('#watchlist-sort').trigger('click');
+        await wrapper.get('#watchlist-sort-options [data-value="rating"]').trigger('click');
         expect(ids()).toEqual(['2', '1', '3']);
     });
 
@@ -381,6 +422,7 @@ describe('liste personali Vue', () => {
     });
 
     it('usa backdrop, regista e generi reali nella tabella e nell’inspector', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         const { wrapper } = mountPage({ movies: [{
             id: 1,
             title: 'Arrival',
@@ -413,6 +455,7 @@ describe('liste personali Vue', () => {
     });
 
     it('invia l’azione dal dettaglio del film selezionato senza aprire la scheda completa', async () => {
+        localStorage.setItem('movietracker_watchlist_view', 'list');
         const { wrapper, onAction, onOpenMovie } = mountPage();
         await loadPage(wrapper);
         await wrapper.get('[data-movie-id="2"] .movie-list-title-button').trigger('click');

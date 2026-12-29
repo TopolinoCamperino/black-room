@@ -20,7 +20,7 @@ import type { CineClubScreening } from '../../data/repositories/cineclub-calenda
 
 const emit = defineEmits<{
     enter: []; exit: []; sectionChange: [section: CineClubSection]; clubChange: [club: CineClubSummary | null];
-    openMovie: [tmdbId: number]; randomMovie: [tmdbId: number];
+    openMovie: [tmdbId: number]; randomMovie: [tmdbId: number, origin?: DOMRectReadOnly];
 }>();
 const directory = inject(CINECLUB_DATA_SOURCE);
 if (!directory) throw new Error('CineClubDataSource non configurato');
@@ -40,7 +40,7 @@ const selectedRatingsMovie = ref<number | null>(null);
 const displayName = ref('');
 const t = useCineClubI18n();
 const searchQuery = ref('');
-const backButton = ref<HTMLButtonElement | null>(null);
+const sectionBackButton = ref<HTMLButtonElement | null>(null);
 const clubHeading = ref<HTMLElement | null>(null);
 const calendarOpen = ref(false);
 const membersOpen = ref(false);
@@ -50,6 +50,7 @@ const schedulingFilm = shallowRef<{ tmdbId: number; title: string; posterPath: s
 const editingScreening = shallowRef<CineClubScreening | null>(null);
 const calendarScreeningId = ref<string | null>(null);
 const pickerOpen = ref(false);
+const pickerLikedClubIds = ref<string[]>([]);
 const pickerConfirming = ref(false);
 const pickerMovieTitle = ref('');
 const scrollPositions: Partial<Record<CineClubSection, number>> = {};
@@ -67,9 +68,10 @@ function settleProposal(context: CineClubActionContext | null): void {
     resolve?.(context);
 }
 
-function chooseProposalClub(movie: { tmdbId: number; title: string }): Promise<CineClubActionContext | null> {
+function chooseProposalClub(movie: { tmdbId: number; title: string; likedClubIds?: string[] }): Promise<CineClubActionContext | null> {
     if (!session.authenticated || pendingProposal || !clubs.value.length) return Promise.resolve(null);
     pickerMovieTitle.value = movie.title;
+    pickerLikedClubIds.value = movie.likedClubIds ?? [];
     pickerOpen.value = true;
     return new Promise(resolve => { pendingProposal = resolve; });
 }
@@ -207,8 +209,10 @@ async function navigateTo(section: CineClubSection): Promise<void> {
     if (activeSection.value === 'dashboard') dashboardTrigger = document.activeElement as HTMLElement | null;
     activeSection.value = section; selectedRatingsMovie.value = null; emit('sectionChange', section);
     await nextTick();
-    if (section === 'dashboard' && dashboardTrigger?.isConnected) dashboardTrigger.focus({ preventScroll: true });
-    else backButton.value?.focus({ preventScroll: true });
+    const focusTarget = section === 'dashboard'
+        ? (dashboardTrigger?.isConnected ? dashboardTrigger : clubHeading.value)
+        : sectionBackButton.value;
+    focusTarget?.focus({ preventScroll: true });
     if (content) content.scrollTop = scrollPositions[section] ?? 0;
 }
 function openCalendar(): void {
@@ -233,6 +237,13 @@ async function openCalendarDay(date: string | null = null, screeningId: string |
 function closeCalendar(): void {
     ++modalTransition; calendarOpen.value = false; calendarDayOpen.value = false;
     calendarDate.value = null; calendarScreeningId.value = null;
+}
+async function openScreeningMovie(tmdbId: number): Promise<void> {
+    const source = dataSource.value;
+    closeCalendar();
+    const version = modalTransition;
+    await nextTick();
+    if (version === modalTransition && source === dataSource.value && entered.value) emit('openMovie', tmdbId);
 }
 async function scheduleMovie(film: { tmdbId: number; title: string; posterPath: string | null }, screening: CineClubScreening | null = null): Promise<void> {
     const source = dataSource.value;
@@ -282,19 +293,19 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
 
 <template>
     <CineClubProposalPicker v-if="pickerOpen" :clubs="clubs" :active-club-id="activeClub?.id ?? null"
-        :loading="loading" :error="loadError" :confirming="pickerConfirming" :movie-title="pickerMovieTitle"
+        :loading="loading" :error="loadError" :confirming="pickerConfirming" :movie-title="pickerMovieTitle" :liked-club-ids="pickerLikedClubIds"
         @confirm="confirmProposalClub" @cancel="settleProposal(null)" @retry="initialize" />
     <div v-if="entered" data-testid="cineclub-feature">
         <CineClubLobby v-if="!activeClub" :clubs="clubs" :loading="loading" :error="loadError" :busy="busy"
             :create-error="createError" :join-error="joinError" @select="selectClub" @create="submit('create', $event)"
             @join="submit('join', $event)" @retry="initialize" />
-        <div v-else-if="dataSource" :key="activeClub.id" class="club-workspace" :data-active-club="activeClub.id">
+        <div v-else-if="dataSource" :key="activeClub.id" class="club-workspace"
+            :class="{ 'club-workspace--home': activeSection === 'dashboard' }" :data-active-club="activeClub.id">
             <header class="club-identity">
                 <nav class="cineclub-navigation club-navigation" :aria-label="t('navigation', 'Navigazione CineClub')">
-                    <button id="cineclub-back-button" ref="backButton" class="btn-secondary cineclub-back-button" type="button"
-                        @click="activeSection === 'dashboard' ? showLobby() : navigateTo('dashboard')">
+                    <button id="cineclub-back-button" class="btn-secondary cineclub-back-button" type="button" @click="showLobby">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i>
-                        {{ activeSection === 'dashboard' ? t('myClubs', 'I tuoi club') : t('backClub', 'CineClub') }}
+                        {{ t('myClubs', 'I tuoi club') }}
                     </button>
                 </nav>
                 <div class="club-identity-name">
@@ -314,14 +325,21 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
                     </button>
                 </div>
             </header>
-            <CineClubDashboard v-show="activeSection === 'dashboard'" :data-source="dataSource" :display-name="displayName" :visible="activeSection === 'dashboard'"
-                v-model:search-query="searchQuery" :active="activeSection === 'dashboard' && !calendarOpen && !calendarDayOpen && !membersOpen"
+            <div v-if="activeSection !== 'dashboard'" class="club-navigation club-section-navigation">
+                <button id="cineclub-section-back-button" ref="sectionBackButton" class="btn-secondary cineclub-back-button" type="button" @click="navigateTo('dashboard')">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>{{ t('homeCarousel.home', 'Home') }}
+                </button>
+            </div>
+            <CineClubDashboard v-show="activeSection === 'dashboard' || activeSection === 'statistiche'"
+                :id="activeSection === 'statistiche' ? 'cineclub-statistiche-page' : undefined"
+                :show-statistics="activeSection === 'statistiche'" :data-source="dataSource"
+                :active="(activeSection === 'dashboard' || activeSection === 'statistiche') && !calendarOpen && !calendarDayOpen && !membersOpen"
                 @navigate="navigateTo" @open-movie="emit('openMovie', $event)" @open-ratings="selectedRatingsMovie = $event"
-                @random-movie="emit('randomMovie', $event)" @schedule-movie="scheduleMovie" @open-screening="openCalendarDay(null, $event)" />
-            <section v-show="activeSection !== 'dashboard'" :id="activeSection === 'dashboard' ? undefined : `cineclub-${activeSection}-page`" class="cineclub-page">
+                @schedule-movie="scheduleMovie" @open-screening="openCalendarDay(null, $event)" />
+            <section v-show="activeSection !== 'dashboard' && activeSection !== 'statistiche'" :id="activeSection === 'dashboard' || activeSection === 'statistiche' ? undefined : `cineclub-${activeSection}-page`" class="cineclub-page">
                 <KeepAlive :include="['CineClubProposals', 'CineClubWatched']">
                     <CineClubProposals v-if="activeSection === 'da-vedere'" :data-source="dataSource" :display-name="displayName" v-model:search-query="searchQuery"
-                        @open-movie="emit('openMovie', $event)" @random-movie="emit('randomMovie', $event)" @schedule-movie="scheduleMovie" @open-screening="openCalendarDay(null, $event)" />
+                        @open-movie="emit('openMovie', $event)" @random-movie="(...args) => emit('randomMovie', ...args)" @schedule-movie="scheduleMovie" @open-screening="openCalendarDay(null, $event)" />
                     <CineClubWatched v-else-if="activeSection === 'visti'" :data-source="dataSource" v-model:search-query="searchQuery" @open-movie="emit('openMovie', $event)" @open-ratings="selectedRatingsMovie = $event" />
                     <CineClubUsers v-else-if="activeSection === 'utenti'" :data-source="dataSource" @open-ratings="selectedRatingsMovie = $event" />
                 </KeepAlive>
@@ -333,7 +351,7 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
             <CineClubCalendarPopover v-if="calendarOpen && dataSource.calendar" :source="dataSource.calendar" :club-id="activeClub.id"
                 @close="closeCalendar" @open-day="openCalendarDay" />
             <CineClubCalendarDialog v-if="calendarDayOpen && dataSource.calendar" :source="dataSource.calendar" :club-id="activeClub.id"
-                :initial-screening-id="calendarScreeningId" :initial-date="calendarDate" @close="closeCalendar" @edit="editScreening" />
+                :initial-screening-id="calendarScreeningId" :initial-date="calendarDate" @close="closeCalendar" @edit="editScreening" @open-movie="openScreeningMovie" />
             <CineClubScheduleModal v-if="schedulingFilm && dataSource.calendar" :source="dataSource.calendar" :data-source="dataSource"
                 :club-id="activeClub.id" :film="schedulingFilm" :screening="editingScreening" :current-user-id="session.userId ?? ''"
                 @saved="finishScheduling" @cancel="finishScheduling(editingScreening?.id ?? null)" />
@@ -343,16 +361,18 @@ defineExpose({ initialize, open, openActivity, enter, exit, navigateTo, reset,
 
 <style scoped>
 .club-workspace { width: 100%; max-width: 1320px; min-width: 0; margin-inline: auto; }
+.club-workspace--home { max-width: 1440px; }
 .club-navigation { width: auto; min-width: 0; margin: 0; }
 .club-navigation .cineclub-back-button { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; color: var(--text-secondary); }
 .club-navigation .cineclub-back-button:hover { background: transparent; color: var(--text-primary); }
-.club-identity { display: grid; grid-template-columns: 160px minmax(0, 1fr) 160px; align-items: center; gap: 16px; min-height: 138px; padding: 20px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 26px; }
+.club-section-navigation { flex-shrink: 0; margin-bottom: 12px; }
+.club-identity { display: grid; flex-shrink: 0; grid-template-columns: 160px minmax(0, 1fr) 160px; align-items: center; gap: 16px; min-height: 80px; padding: 8px 0; border-bottom: 1px solid var(--border-color); margin-bottom: 18px; }
 .club-identity-name { grid-column: 2; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
 .club-identity h1 { font: 400 clamp(2rem, 3.5vw, 2.8rem)/1.12 var(--font-editorial); letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
-.club-header-actions { grid-column: 3; justify-self: end; display: flex; flex-direction: column; gap: 4px; }
+.club-header-actions { grid-column: 3; justify-self: end; display: flex; gap: 4px; }
 .club-header-action { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--action-club-text); font-size: 20px; cursor: pointer; }
 .club-header-action[aria-expanded="true"] { border-color: var(--action-club-border); background: var(--action-club-bg); }
 .club-header-action:focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .club-header-action:hover { background: var(--action-club-hover); } }
-@media (max-width: 680px) { .club-identity { grid-template-columns: minmax(0, 1fr) 44px; gap: 12px; padding-block: 20px; } .club-identity-name { grid-column: 1 / -1; grid-row: 2; } .club-header-actions { grid-column: 2; grid-row: 1; } }
+@media (max-width: 680px) { .club-identity { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding-block: 8px; } .club-identity-name { grid-column: 1 / -1; grid-row: 2; } .club-header-actions { grid-column: 2; grid-row: 1; } }
 </style>

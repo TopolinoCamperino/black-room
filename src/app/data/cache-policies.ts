@@ -8,7 +8,7 @@ const policy = (ttlMs: number, version = 1): CachePolicy => ({
 
 export const CACHE_POLICIES = Object.freeze({
     movieLists: policy(30_000),
-    localizedMovieMetadata: policy(24 * 60 * 60_000),
+    localizedMovieMetadata: policy(24 * 60 * 60_000, 2),
     movieStatus: policy(15_000),
     ratings: policy(30_000),
     profile: policy(5 * 60_000),

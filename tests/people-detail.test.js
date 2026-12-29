@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { movieActionFeatureMethods } from '../src/js/features/movie-actions.js';
 import { peopleFeatureMethods } from '../src/js/features/people.js';
 
 const translations = {
@@ -25,12 +26,19 @@ function translate(key, params = {}) {
 
 function createFeature() {
     return {
+        ...movieActionFeatureMethods,
         ...peopleFeatureMethods,
+        ensureMovieActionEventListeners: vi.fn(),
+        updateHomeMovieButtonStates: vi.fn(),
         expandedSections: {},
         _formatRating: value => Number(value).toFixed(1),
         formatDate: date => date,
         getPersonPlaceholder: () => 'placeholder-person.jpg',
-        getMoviePlaceholder: () => 'placeholder-movie.jpg'
+        modalManager: {
+            show: (_id, content) => { document.querySelector('.modal-content').innerHTML = content; },
+            hide: vi.fn(),
+            clearState: vi.fn()
+        }
     };
 }
 
@@ -58,64 +66,78 @@ beforeEach(() => {
 });
 
 describe('scheda dettaglio persona', () => {
-    it('crea un profilo strutturato, localizzato e con card accessibili', () => {
+    it('crea un profilo accessibile con le card e le azioni rapide della Home', async () => {
         const feature = createFeature();
-        document.querySelector('.modal-content').innerHTML = feature.generatePersonContent(person);
+        feature.showPersonPage(person);
 
         expect(document.querySelector('.person-modal-close')?.getAttribute('aria-label')).toBe('Chiudi');
         expect(document.querySelector('.person-photo img')?.getAttribute('src')).toBe('agnes.jpg');
         expect(document.querySelector('.person-content-count')?.textContent).toBe('2 contenuti');
+        expect(document.querySelector('[data-section="directed-movies"] .filmography-section-heading')).toBeNull();
         expect(document.querySelector('.person-department')?.textContent).toContain('Regista');
         expect(document.querySelector('[data-section="acted-content"]')).toBeNull();
 
-        const cards = [...document.querySelectorAll('.person-movie-card')];
+        const cards = [...document.querySelectorAll('.person-movies .movie-card')];
         expect(cards).toHaveLength(2);
-        expect(cards.every(card => card.matches('article.movie-card'))).toBe(true);
-        expect(cards[0].querySelector('.person-movie-open')?.getAttribute('aria-label')).toContain('Senza tetto né legge');
+        expect(cards[0].querySelector('.movie-title-button')?.textContent).toBe('Senza tetto né legge');
+        const trigger = cards[0].querySelector('.movie-action-dial-trigger');
+        expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+        trigger.click();
+        await Promise.resolve();
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
         expect([...cards[0].querySelectorAll('.action-btn')].map(button => button.dataset.action)).toEqual(['watchlist', 'watched']);
         expect(cards[0].querySelector('.movie-rating')).toBeNull();
         expect(cards[1].querySelector('.movie-rating')).toBeNull();
         expect(cards[1].querySelector('.action-btn')).toBeNull();
         expect(cards[1].querySelector('.movie-type-badge')?.textContent).toBe('TV');
         expect(cards[1].querySelector('.movie-title')?.textContent).toBe('Cléo dalle 5 alle 7');
+        feature.closePersonModal();
     });
 
-    it('inizializza lo stato delle card film senza interrogare le card TV', () => {
+    it('inizializza in blocco lo stato dei film e mantiene i tre puntini dopo l’espansione', () => {
         const feature = createFeature();
-        feature.updateSingleCardButtonState = vi.fn();
-        document.querySelector('.modal-content').innerHTML = feature.generatePersonContent(person);
+        const directedMovies = [...person.directedMovies, ...Array.from({ length: 8 }, (_, index) => ({
+            id: index + 50, title: `Film ${index + 50}`, year: 1950 + index
+        }))];
+        feature.showPersonPage({ ...person, directedMovies });
+        const grid = document.querySelector('.person-movies');
+        const button = document.querySelector('.show-more-btn');
 
-        feature.hydratePersonMovieCards(document.getElementById('movie-modal'));
+        expect(grid.querySelectorAll('.movie-card')).toHaveLength(8);
+        expect(feature.updateHomeMovieButtonStates).toHaveBeenLastCalledWith(grid,
+            expect.arrayContaining([expect.objectContaining({ id: 10 })]));
+        expect(feature.updateHomeMovieButtonStates.mock.lastCall[1].map(movie => movie.id)).not.toContain(11);
 
-        expect(feature.updateSingleCardButtonState).toHaveBeenCalledTimes(1);
-        expect(feature.updateSingleCardButtonState).toHaveBeenCalledWith(
-            document.querySelector('[data-movie-id="10"]'),
-            10
-        );
+        button.click();
+        expect(grid.querySelectorAll('.movie-card')).toHaveLength(10);
+        expect(grid.querySelector('[data-movie-id="50"] .movie-action-dial-trigger')).not.toBeNull();
+        button.click();
+        expect(grid.querySelectorAll('.movie-card')).toHaveLength(8);
+        feature.closePersonModal();
     });
 
-    it('gestisce le azioni rapide senza aprire il dettaglio del film', async () => {
+    it('gestisce azioni, apertura e ritorno tramite il flusso condiviso senza aprire il film dal menu', async () => {
         const feature = createFeature();
-        feature.eventDelegationHandlers = new Map();
         feature.handleMovieAction = vi.fn().mockResolvedValue(true);
         feature.updateAllMovieCardsForMovie = vi.fn();
-        feature.handleWatchedActionFromCard = vi.fn();
-        feature.showMovieFromPerson = vi.fn();
-        document.querySelector('.modal-content').innerHTML = feature.generatePersonContent(person);
-        feature.setupGlobalEventDelegation();
+        feature.showMovieDetail = vi.fn();
+        feature.showPersonPage(person);
 
-        document.querySelector('[data-movie-id="10"] [data-action="watchlist"]').click();
+        const card = document.querySelector('[data-movie-id="10"]');
+        card.querySelector('.movie-action-dial-trigger').click();
+        await Promise.resolve();
+        card.querySelector('[data-action="watchlist"]').click();
         await Promise.resolve();
 
         expect(feature.handleMovieAction).toHaveBeenCalledWith('10', 'watchlist', expect.any(HTMLButtonElement));
         expect(feature.updateAllMovieCardsForMovie).toHaveBeenCalledWith('10', 'watchlist');
-        expect(feature.showMovieFromPerson).not.toHaveBeenCalled();
+        expect(feature.showMovieDetail).not.toHaveBeenCalled();
 
-        document.querySelector('[data-movie-id="10"] .person-movie-open').click();
-        expect(feature.showMovieFromPerson).toHaveBeenCalledWith('10');
-
-        const registration = feature.eventDelegationHandlers.get('global-delegation');
-        document.removeEventListener('click', registration.handler);
+        card.querySelector('.movie-title-button').click();
+        expect(feature.showMovieDetail).toHaveBeenCalledWith('10', expect.objectContaining({ type: 'person', personId: 1 }));
+        feature.showMovieDetail.mock.lastCall[1].callback();
+        expect(document.querySelector('[data-movie-id="10"] .movie-action-dial-trigger')).not.toBeNull();
+        feature.closePersonModal();
     });
 
     it('separa esplicitamente la modalità persona da quella film', () => {
@@ -131,11 +153,7 @@ describe('scheda dettaglio persona', () => {
 
     it('chiude la scheda persona dal controllo visibile', () => {
         const feature = createFeature();
-        feature.modalManager = { hide: vi.fn(), clearState: vi.fn() };
-        feature.hydratePersonMovieCards = vi.fn();
-        document.querySelector('.modal-content').innerHTML = feature.generatePersonContent(person);
-
-        feature.setupPersonModalListeners();
+        feature.showPersonPage(person);
         document.querySelector('.person-modal-close').click();
 
         expect(feature.modalManager.hide).toHaveBeenCalledWith('movie-modal');

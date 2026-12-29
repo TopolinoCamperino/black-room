@@ -48,6 +48,19 @@ describe('notification navigation', () => {
         expect(club.openActivity).toHaveBeenCalledWith('club-b', section);
         expect(navigate).not.toHaveBeenCalled();
     });
+    it('opens the rating form for the notified movie and club', async () => {
+        const showWatchedDateEditor = vi.fn();
+        const ensureCoreMovieFeatures = vi.fn();
+        window.movieTracker = { showWatchedDateEditor, ensureCoreMovieFeatures };
+        try {
+            await openNotification(notification('club_screening_rating_request'));
+            expect(club.openActivity).toHaveBeenCalledWith('club-b', 'visti');
+            expect(ensureCoreMovieFeatures).toHaveBeenCalledOnce();
+            expect(showWatchedDateEditor).toHaveBeenCalledWith(550, 'club-b');
+        } finally {
+            delete window.movieTracker;
+        }
+    });
     it('does not navigate a pending notification after switching account', async () => {
         vi.mocked(window.appFeatureLoader!.cineClub).mockImplementationOnce(async () => {
             session.setSession(true, 'user-2');

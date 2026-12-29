@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { activateModalAccessibility, deactivateModalAccessibility } from '../../../js/utils/modal-accessibility.js';
 import type { CineClubFilmRatings } from '../../data/repositories/cineclub-repository';
 import type { CineClubDataSource } from './cineclub.contract';
+import CineClubScreeningAttendance from './CineClubScreeningAttendance.vue';
 import { useCineClubI18n } from './use-cineclub-i18n';
 import {
     cineClubPosterUrl,
@@ -79,7 +80,7 @@ onBeforeUnmount(() => {
                 </div>
             </div>
 
-            <div v-else class="cineclub-visti-modal" role="dialog" aria-modal="true" :aria-label="t('ratingsFor', 'Valutazioni di {title}', { title: data.title })">
+            <div v-else class="cineclub-visti-modal" role="dialog" aria-modal="true" :aria-label="dataSource.getFilmScreenings ? t('screeningParticipantsFor', 'Partecipanti · {title}', { title: data.title }) : t('ratingsFor', 'Valutazioni di {title}', { title: data.title })">
                 <button class="modal-close" type="button" :aria-label="t('close', 'Chiudi')" @click="close">
                     <i class="fas fa-times"></i>
                 </button>
@@ -105,24 +106,34 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div class="cineclub-visti-modal-right">
-                    <h3 class="cineclub-visti-modal-ratings-title">{{ t('ratingsTitle', 'Valutazioni ({count})', { count: data.ratings.length }) }}</h3>
-                    <div class="cineclub-visti-ratings-list">
-                        <p v-if="data.ratings.length === 0" class="cineclub-visti-no-ratings">
-                            {{ t('noMemberRatings', 'Nessun membro ha ancora valutato questo film.') }}
-                        </p>
-                        <article v-for="rating in data.ratings" v-else :key="rating.userId" class="cineclub-visti-rating-row">
-                            <span class="cineclub-visti-rating-avatar" aria-hidden="true">{{ rating.displayName.slice(0, 1) }}</span>
-                            <div class="cineclub-visti-rating-body">
-                                <div class="cineclub-visti-rating-header">
-                                    <span class="cineclub-visti-rating-name">{{ rating.displayName }}</span>
-                                    <span class="cineclub-visti-rating-score"><i class="fas fa-star" aria-hidden="true"></i>{{ formatCineClubRating(rating.rating) }}</span>
+                    <CineClubScreeningAttendance v-if="dataSource.getFilmScreenings" :data-source="dataSource" :tmdb-id="tmdbId" :participants="data.participants ?? data.ratings" />
+                    <template v-else>
+                        <h3 class="cineclub-visti-modal-ratings-title">{{ t('ratingsTitle', 'Valutazioni ({count})', { count: data.ratings.length }) }}</h3>
+                        <div class="cineclub-visti-ratings-list">
+                            <p v-if="data.ratings.length === 0" class="cineclub-visti-no-ratings">
+                                {{ t('noMemberRatings', 'Nessun membro ha ancora valutato questo film.') }}
+                            </p>
+                            <article v-for="rating in data.ratings" v-else :key="rating.userId" class="cineclub-visti-rating-row">
+                                <span class="cineclub-visti-rating-avatar" aria-hidden="true">{{ rating.displayName.slice(0, 1) }}</span>
+                                <div class="cineclub-visti-rating-body">
+                                    <div class="cineclub-visti-rating-header">
+                                        <span class="cineclub-visti-rating-name">{{ rating.displayName }}</span>
+                                        <span class="cineclub-visti-rating-score"><i class="fas fa-star" aria-hidden="true"></i>{{ formatCineClubRating(rating.rating) }}</span>
+                                    </div>
+                                    <p v-if="rating.review" class="cineclub-visti-rating-review">“{{ rating.review }}”</p>
                                 </div>
-                                <p v-if="rating.review" class="cineclub-visti-rating-review">“{{ rating.review }}”</p>
-                            </div>
-                        </article>
-                    </div>
+                            </article>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
     </Teleport>
 </template>
+
+<style scoped>
+@media (max-width: 680px) {
+    .cineclub-visti-modal-left { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 12px; padding-inline-end: 32px; }
+    .cineclub-visti-modal-film-info { margin-top: 0; overflow-wrap: anywhere; }
+}
+</style>

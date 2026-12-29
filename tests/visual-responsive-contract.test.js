@@ -29,28 +29,21 @@ describe('contratto responsive dell’interfaccia', () => {
         expect(pages).toContain('.auth-gate .auth-gate-header .brand-logo--auth');
     });
 
-    it('limita al solo logo della sidebar le riduzioni dei breakpoint stretti', () => {
+    it('mantiene il menu del profilo e i risultati di ricerca nella barra unica', () => {
         const editorial = source('src/styles/redesign/editorial.css');
-        const responsive = editorial.slice(editorial.indexOf('@media (max-width:760px)'));
+        const header = source('src/app/features/shell/ShellHeader.vue');
+        const authMenu = source('src/app/features/auth/AuthMenu.vue');
 
-        expect(responsive).toContain('#app > .sidebar .logo.brand-lockup');
-        expect(responsive).not.toMatch(/^\s*\.logo\.brand-lockup/m);
+        expect(header).toMatch(/<GlobalSearch[\s\S]*class="language-switcher"[\s\S]*<NotificationCenter[\s\S]*class="user-menu"/);
+        expect(authMenu).toMatch(/id="user-menu-content"[\s\S]*id="shell-sidebar-vue-root"/);
+        expect(editorial).toMatch(/\.user-menu-content\s*\{[^}]*overflow-y:\s*auto/);
+        expect(editorial).toMatch(/\.search-results\s*\{[^}]*position:\s*fixed[^}]*top:\s*calc\(var\(--header-h\) \+ 8px\)/);
     });
 
-    it('mantiene accessibile la navigazione principale anche nel CineClub', () => {
+    it('mantiene accessibili i pulsanti di esportazione su mobile', () => {
         const blackRoom = source('src/styles/redesign/black-room.css');
         const mobile = blackRoom.slice(blackRoom.indexOf('@media (max-width: 680px)'));
-        const editorial = source('src/styles/redesign/editorial.css');
-        const narrow = editorial.slice(editorial.indexOf('@media (max-width:760px)'));
-
-        expect(editorial).toMatch(/body\.cineclub-active #app > \.sidebar\.sidebar--collapsed\s*\{[^}]*display:\s*flex/);
-        expect(editorial).toContain('visibility: visible;');
-        expect(narrow).toMatch(/\.nav-menu\s*\{[^}]*overflow-x:\s*auto/);
-        expect(editorial).toContain('.nav-item > span:not(.count-badge)');
         expect(mobile).toMatch(/\.export-buttons \.account-btn\s*\{[^}]*flex:\s*1 1 0/);
-        expect(narrow).toMatch(/\.search-results\s*\{[^}]*position:\s*fixed/);
-        expect(narrow).toMatch(/\.search-results\s*\{[^}]*left:\s*16px/);
-        expect(narrow).toContain('max-height: min(420px,calc(100dvh - 190px))');
     });
 
     it('mantiene una chiusura esplicita nel pannello inline di invito agli amici', () => {
@@ -59,7 +52,7 @@ describe('contratto responsive dell’interfaccia', () => {
 
         expect(index).toContain('id="friends-vue-root"');
         expect(index).not.toContain('friendship-management-modal');
-        expect(friends).toMatch(/class="friends-hub__text-button" type="button" @click="inviteOpen = false">\{\{ translate\('friendsHub\.closeInvite'/);
+        expect(friends).toMatch(/class="friends-hub__text-button" type="button" @click="closeInvite">\{\{ translate\('friendsHub\.closeInvite'/);
     });
 
     it('traduce entrambe le direzioni di ordinamento per valutazione', () => {
@@ -102,9 +95,12 @@ describe('contratto responsive dell’interfaccia', () => {
         const proposals = source('src/app/features/cineclub/CineClubProposals.vue');
         const watched = source('src/app/features/cineclub/CineClubWatched.vue');
         const collection = source('src/app/features/cineclub/CineClubMovieCollection.vue');
+        const search = source('src/app/components/CollectionSearch.vue');
         expect(proposals).toContain('search-id="cineclub-proposals-search"');
         expect(watched).toContain('search-id="cineclub-watched-search"');
-        expect(collection).toMatch(/:id="searchId"[^>]+:aria-label="t\('searchFilms', 'Cerca film'\)"/);
+        expect(collection).toMatch(/<CollectionSearch[^>]+:input-id="searchId"[^>]+:label="t\('searchFilmsPlaceholder', 'Cerca film\.\.\.'\)"/);
+        expect(search).toMatch(/<input[^>]+:id="inputId"[^>]+:aria-label="label"/);
+        expect(search).toMatch(/<button[^>]+:aria-controls="inputId \+ '-panel'"[^>]+:aria-label="label"/);
     });
 
     it('rende scorrevole il dettaglio film nei viewport mobili stretti', () => {

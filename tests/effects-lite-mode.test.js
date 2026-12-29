@@ -7,8 +7,8 @@ describe('inizializzazione effetti in modalità Lite', () => {
         vi.resetModules();
         vi.useFakeTimers();
         document.documentElement.classList.add('low-performance-mode');
-        document.body.innerHTML = '<aside class="sidebar"></aside><main class="page-content"></main>';
-        window.matchMedia = vi.fn(() => ({ matches: false }));
+        document.body.innerHTML = '<header id="shell-header-vue-root"></header><main class="page-content"></main>';
+        window.matchMedia = vi.fn(query => ({ matches: query === '(min-width: 768px)' }));
     });
 
     afterEach(() => {

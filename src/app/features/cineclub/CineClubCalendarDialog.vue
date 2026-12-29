@@ -6,7 +6,7 @@ import CineClubCalendar from './CineClubCalendar.vue';
 import { useCineClubI18n } from './use-cineclub-i18n';
 
 defineProps<{ source: CineClubCalendarDataSource; clubId: string; initialScreeningId?: string | null; initialDate?: string | null }>();
-const emit = defineEmits<{ close: []; edit: [screening: CineClubScreening] }>();
+const emit = defineEmits<{ close: []; edit: [screening: CineClubScreening]; openMovie: [tmdbId: number] }>();
 const t = useCineClubI18n();
 const dialog = ref<HTMLElement | null>(null);
 let previousOverflow = '';
@@ -43,12 +43,11 @@ onBeforeUnmount(() => {
     <Teleport to="body">
         <div class="cineclub-calendar-overlay" @click="onBackdrop">
             <section id="club-calendar-panel" ref="dialog" class="cineclub-calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="club-calendar-heading" tabindex="-1">
-                <header class="calendar-popup-header">
-                    <h2 id="club-calendar-heading">{{ t('calendar.dayTitle', 'Visioni del CineClub') }}</h2>
-                    <button type="button" class="calendar-popup-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-                </header>
+                <h2 id="club-calendar-heading">{{ initialScreeningId ? t('calendar.eventTitle', 'Dettaglio proiezione') : t('calendar.dayTitle', 'Visioni del CineClub') }}</h2>
+                <button type="button" class="calendar-popup-close" :aria-label="t('calendar.close', 'Chiudi')" @click="close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 <div class="calendar-popup-body">
-                    <CineClubCalendar :source="source" :club-id="clubId" :initial-screening-id="initialScreeningId" :initial-date="initialDate" display="agenda" @edit="emit('edit', $event)" />
+                    <CineClubCalendar :source="source" :club-id="clubId" :initial-screening-id="initialScreeningId" :initial-date="initialDate" display="agenda"
+                        @edit="emit('edit', $event)" @open-movie="emit('openMovie', $event)" />
                 </div>
             </section>
         </div>
@@ -57,20 +56,21 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .cineclub-calendar-overlay { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / .72); }
-.cineclub-calendar-dialog { display: flex; flex-direction: column; width: min(100%, 680px); min-width: 0; max-height: calc(100dvh - 48px); overflow: hidden; color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-3); }
-.calendar-popup-header { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px 8px 24px; }
-.calendar-popup-header h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; font: 500 1.6rem/1.2 'Newsreader', Georgia, serif; }
-.calendar-popup-close { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); background: transparent; font-size: 1.15rem; cursor: pointer; }
+.cineclub-calendar-dialog { position: relative; display: flex; flex-direction: column; width: min(100%, 680px); min-width: 0; max-height: calc(100dvh - 48px); overflow: hidden; color: var(--text-primary); background: var(--bg-3); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-3); animation: screening-detail-in 360ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes screening-detail-in { from { opacity: 0; transform: translateY(-10px) scale(.96); } to { opacity: 1; transform: none; } }
+#club-calendar-heading { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.calendar-popup-close { position: absolute; z-index: 1; top: 10px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; color: var(--text-secondary); background: var(--bg-3); font-size: 1.15rem; cursor: pointer; }
 .calendar-popup-close:hover { color: var(--text-primary); background: transparent; }
 .calendar-popup-close:focus-visible { outline: 2px solid var(--action-club-text); outline-offset: 2px; }
-.calendar-popup-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px 24px; }
+.calendar-popup-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 21px 24px 12px; }
+.calendar-popup-body:not(:has(.screening)) { padding-right: 60px; }
 .calendar-popup-body :deep(.club-calendar) { margin: 0; min-width: 0; }
 .calendar-popup-body :deep(.calendar-agenda) { margin-top: 0; }
 @media (max-width: 540px) {
     .cineclub-calendar-overlay { padding: 12px; }
     .cineclub-calendar-dialog { max-height: calc(100dvh - 24px); border-radius: 12px; }
-    .calendar-popup-header { gap: 8px; padding: 12px 8px 4px 16px; }
-    .calendar-popup-header h2 { font-size: 1.35rem; }
-    .calendar-popup-body { padding: 8px 16px 16px; }
+    .calendar-popup-close { top: 5px; right: 5px; }
+    .calendar-popup-body { padding: 15px 15px 9px; }
 }
+@media (prefers-reduced-motion: reduce) { .cineclub-calendar-dialog { animation: none; } }
 </style>

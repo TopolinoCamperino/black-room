@@ -37,6 +37,8 @@ export interface MovieCountry {
 export interface MovieSummary {
     id: MovieId;
     title: string;
+    mediaType?: 'movie' | 'tv';
+    credit?: string | null;
     posterPath?: string | null;
     backdropPath?: string | null;
     director?: string | null;
@@ -52,7 +54,7 @@ export interface MovieSummary {
 }
 
 export type MovieMetadataPatch = Pick<MovieSummary, 'id' | 'title'> &
-    Partial<Pick<MovieSummary, 'overview' | 'genres' | 'posterPath' | 'backdropPath'>>;
+    Partial<Pick<MovieSummary, 'overview' | 'genres' | 'posterPath' | 'backdropPath' | 'year'>>;
 
 export type MovieMetadataLoader = (movies: MovieSummary[], language: string) => Promise<MovieMetadataPatch[]>;
 
@@ -85,6 +87,9 @@ export interface MovieCardRenderOptions {
     currentListType?: MovieListType;
     showRating?: boolean;
     showCineClubProposalButton?: boolean;
+    sharedWatched?: boolean;
+    onOpen?: (movie: MovieSummary) => void;
+    onAction?: (action: MovieCardAction, movie: MovieSummary, button: HTMLButtonElement) => void;
 }
 
 export interface MovieActionDetail {

@@ -1,8 +1,17 @@
 type ClubMemberIdentity = { displayName: string; role: 'admin' | 'member' };
 
+export function normalizeCineClubSearch(value: string): string {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").trim().toLocaleLowerCase();
+}
+
 export function compareCineClubMembers(a: ClubMemberIdentity, b: ClubMemberIdentity): number {
     return Number(b.role === 'admin') - Number(a.role === 'admin')
         || a.displayName.localeCompare(b.displayName, undefined, { sensitivity: 'base' });
+}
+
+export function memberInitials(name: string): string {
+    const words = name.trim().split(/\s+/).slice(0, 2);
+    return words.map(word => word.match(/[\p{L}\p{N}]\p{M}*/u)?.[0] ?? '').join('').toLocaleUpperCase() || '—';
 }
 
 export function formatCineClubRating(value: number | null | undefined): string {

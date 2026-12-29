@@ -30,6 +30,37 @@ describe('infrastruttura accessibile delle modali', () => {
         expect(watched.inert).toBe(false);
     });
 
+    it('lascia attiva la barra con il dettaglio e la disattiva durante un dialogo sovrapposto', () => {
+        document.body.innerHTML = `
+            <div id="app"><header><button id="search">Cerca</button></header><main><button>Home</button></main></div>
+            <section id="detail"><div role="dialog" aria-modal="true"><button id="back">Indietro</button></div></section>
+            <section id="confirm"><button>Conferma</button></section>
+        `;
+        const header = document.querySelector('header');
+        const page = document.querySelector('main');
+        const detail = document.querySelector('#detail');
+        const confirm = document.querySelector('#confirm');
+        const search = document.querySelector('#search');
+
+        activateModalAccessibility(detail, '#back', { keepInteractive: header });
+        expect(header.inert).toBe(false);
+        expect(page.inert).toBe(true);
+        expect(detail.querySelector('[role="dialog"]').getAttribute('aria-modal')).toBe('false');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        expect(document.activeElement).toBe(search);
+
+        activateModalAccessibility(confirm);
+        expect(document.querySelector('#app').inert).toBe(true);
+        deactivateModalAccessibility(confirm);
+        expect(header.inert).toBe(false);
+        expect(page.inert).toBe(true);
+        expect(document.activeElement).toBe(search);
+
+        deactivateModalAccessibility(detail);
+        expect(page.inert).toBeFalsy();
+        expect(detail.querySelector('[role="dialog"]').getAttribute('aria-modal')).toBe('true');
+    });
+
     it('sposta, intrappola e ripristina il focus', async () => {
         document.body.innerHTML = `
             <button id="opener">Apri</button>

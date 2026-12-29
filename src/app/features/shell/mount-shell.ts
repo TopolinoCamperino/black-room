@@ -10,12 +10,10 @@ import { translate } from '../movies/movie-format';
 
 interface SidebarExposed extends ComponentPublicInstance {
     setActive(page: AppPage): void;
-    setCounts(counts: { watchlist: number; watched: number }): void;
 }
 
 export interface ShellFeatureController {
     navigate(page: AppPage): Promise<void>;
-    refreshCounts(): Promise<void>;
     readonly currentPage: AppPage;
 }
 
@@ -25,14 +23,6 @@ export const shellDataSource: ShellDataSource = {
         if (!api?.searchMovies) throw new Error('Servizio ricerca non disponibile');
         const results = await api.searchMovies(query, { signal, maxResults: 12 });
         return Array.isArray(results) ? results : [];
-    },
-    async counts() {
-        if (!window.authManager?.isUserAuthenticated?.()) return { watchlist: 0, watched: 0 };
-        const [watchlist, watched] = await Promise.all([
-            appDataLayer.movies.list('watchlist'),
-            appDataLayer.movies.list('watched')
-        ]);
-        return { watchlist: watchlist.length, watched: watched.length };
     }
 };
 
@@ -47,31 +37,39 @@ function configure(app: ReturnType<typeof createApp>): void {
 }
 
 let controller: ShellFeatureController | null = null;
+let sidebar: SidebarExposed | null = null;
+
+export function mountShellNavigation(): void {
+    const sidebarHost = document.getElementById('shell-sidebar-vue-root');
+    if (sidebar || !controller || !sidebarHost) return;
+
+    const sidebarApp = createApp(SidebarNavigation, {
+        onNavigate: (page: AppPage) => void controller?.navigate(page),
+        onOpenCineClub: () => void getMovieTracker()
+            .then(() => window.appFeatureLoader?.cineClub())
+            .then(feature => {
+                if (!feature) return;
+                document.dispatchEvent(new Event('movieDetailNavigation'));
+                return feature.open();
+            })
+            .catch(error => console.error('CineClub load failed:', error))
+    });
+    configure(sidebarApp);
+    sidebar = sidebarApp.mount(sidebarHost) as SidebarExposed;
+    sidebar.setActive(controller.currentPage);
+}
 
 export function mountShellFeature(): ShellFeatureController | null {
     if (controller) return controller;
-    const sidebarHost = document.getElementById('shell-sidebar-vue-root');
     const headerHost = document.getElementById('shell-header-vue-root');
-    if (!sidebarHost || !headerHost) return null;
-
-    let shellController!: ShellFeatureController;
-    const sidebarApp = createApp(SidebarNavigation, {
-        onNavigate: (page: AppPage) => void shellController.navigate(page),
-        onOpenCineClub: () => void getMovieTracker()
-            .then(() => window.appFeatureLoader?.cineClub())
-            .then(feature => feature?.open())
-            .catch(error => console.error('CineClub load failed:', error)),
-        onReportIssue: () => void getMovieTracker()
-            .then(tracker => tracker.showBugReportModal?.())
-            .catch(error => console.error('Bug report load failed:', error))
-    });
-    configure(sidebarApp);
-    const sidebar = sidebarApp.mount(sidebarHost) as SidebarExposed;
+    if (!headerHost) return null;
 
     const headerApp = createApp(ShellHeader, {
+        onGoHome: () => void controller?.navigate('home'),
         onOpenNotification: async (notification: AppNotification) => {
             try {
                 const { openNotification } = await import('../notifications/open-notification');
+                document.dispatchEvent(new Event('movieDetailNavigation'));
                 await openNotification(notification);
             } catch (error) {
                 console.error('Notification navigation failed:', error);
@@ -97,13 +95,14 @@ export function mountShellFeature(): ShellFeatureController | null {
     headerApp.mount(headerHost);
 
     let currentPage: AppPage = 'home';
-    shellController = {
+    controller = {
         async navigate(page) {
             const target = document.getElementById(`${page}-page`);
             if (!target) {
                 console.error(`Page not found: ${page}`);
                 return;
             }
+            document.dispatchEvent(new Event('movieDetailNavigation'));
             if (currentPage === page && target.classList.contains('active')) return;
 
             document.querySelectorAll<HTMLElement>('.page').forEach(element => {
@@ -118,26 +117,16 @@ export function mountShellFeature(): ShellFeatureController | null {
             window.cineclubFeature?.exit();
             target.classList.add('active');
             currentPage = page;
-            sidebar.setActive(page);
+            sidebar?.setActive(page);
             const tracker = await getMovieTracker();
             tracker.currentPage = page;
             await tracker.loadPageContent?.(page);
-        },
-        async refreshCounts() {
-            try {
-                sidebar.setCounts(await shellDataSource.counts());
-            } catch (error) {
-                console.error('Shell counters load failed:', error);
-            }
         },
         get currentPage() {
             return currentPage;
         }
     };
 
-    controller = shellController;
     window.shellFeature = controller;
-    sidebar.setActive(currentPage);
-    void controller.refreshCounts();
     return controller;
 }

@@ -301,7 +301,7 @@ export class Database {
     async addMovieRating(movieId, rating, review = null, watchDate = null, platform = null) {
         const data = {
             movieId: parseInt(movieId),
-            rating: parseFloat(rating),
+            rating: rating === null ? null : parseFloat(rating),
             review: review,
             watchDate: watchDate || new Date().toISOString(),
             platform: platform
@@ -318,9 +318,9 @@ export class Database {
         }
     }
 
-    async getWatchedMovieDetails(movieId) {
+    async getWatchedMovieDetails(movieId, options) {
         try {
-            return await this.dataLayer.ratings.getWatchedDetails(movieId);
+            return await this.dataLayer.ratings.getWatchedDetails(movieId, options);
         } catch (error) {
             console.error('Error getting watched movie details:', error);
             return null;
@@ -559,12 +559,9 @@ export class Database {
                 // Continue without cached data
             }
 
-            // Prima aggiorna lo status del film come "watched" con data e luogo
-            const statusResult = await this.updateMovieStatus(movieId, 'watched', details.watchDate, details.watchLocation, movieData);
-
-            // Poi aggiungi il rating e il commento se forniti
-            if (details.rating !== null && details.rating !== undefined) {
-                const ratingResult = await this.addMovieRating(movieId, details.rating, details.comment, details.watchDate, details.watchLocation);
+            await this.updateMovieStatus(movieId, 'watched', details.watchDate, details.watchLocation, movieData);
+            if (details.rating !== undefined) {
+                await this.addMovieRating(movieId, details.rating, details.comment, details.watchDate, details.watchLocation);
             }
 
             return { success: true };
