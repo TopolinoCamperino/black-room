@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co ws://127.0.0.1:*">
+    <title>Conferma Cambio Email - Black Room</title>
+    <link rel="stylesheet" href="styles/redesign/app.css">
+</head>
+<body>
+    <div id="app">
+        <div class="auth-gate">
+            <div class="auth-gate-background"></div>
+            <div class="auth-gate-content">
+                <div class="auth-gate-header">
+                    <div class="logo brand-lockup">
+                        <img class="brand-logo brand-logo--auth" src="assets/brand/black-room-logo.png" alt="Black Room">
+                    </div>
+                </div>
+                
+                <div class="confirm-email-container">
+                    <div class="confirm-email-card">
+                        <div class="confirm-email-header">
+                            <i class="fas fa-envelope-open-text"></i>
+                            <h2>Conferma Cambio Email</h2>
+                        </div>
+                        
+                        <div class="confirm-email-body">
+                            <div id="loading-state" class="loading-state">
+                                <div class="spinner"></div>
+                                <p>Verificando la tua richiesta...</p>
+                            </div>
+                            
+                            <div id="success-state" class="success-state" style="display: none;">
+                                <i class="fas fa-check-circle"></i>
+                                <h3>Email Aggiornata!</h3>
+                                <p>La tua email è stata aggiornata con successo.</p>
+                                <p>Ora puoi accedere con la nuova email.</p>
+                                <button id="go-to-app" class="btn-primary">
+                                    <i class="fas fa-home"></i>
+                                    Vai all'App
+                                </button>
+                            </div>
+                            
+                            <div id="error-state" class="error-state" style="display: none;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h3>Errore</h3>
+                                <p id="error-message">Si è verificato un errore durante la conferma.</p>
+                                <button id="try-again" class="btn-secondary">
+                                    <i class="fas fa-redo"></i>
+                                    Riprova
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/confirm-email.js" type="module"></script>
+</body>
+</html>

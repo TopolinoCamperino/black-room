@@ -1,0 +1,233 @@
+/* ==========================================================================
+   BASE — reset, font, sfondo ambient, scrollbar, focus, utility
+   ========================================================================== */
+
+/* ---------- Font locale: RRR Climax (solo logo) ---------- */
+@font-face {
+  font-family: 'RRR Climax';
+  src: url('../../RRR-Climax/variable/RRRClimaxVF.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-1);
+  background-color: var(--bg-1);
+  overflow: hidden;
+  height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* ---------- Sfondo ambient: aurora + grana film ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(52% 42% at 12% 8%, rgba(var(--accent-rgb), 0.20) 0%, transparent 62%),
+    radial-gradient(46% 40% at 88% 12%, rgba(var(--accent-2-rgb), 0.15) 0%, transparent 60%),
+    radial-gradient(58% 52% at 78% 92%, rgba(var(--sand-rgb), 0.07) 0%, transparent 62%),
+    radial-gradient(40% 36% at 8% 88%, rgba(var(--accent-bright-rgb), 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Grana film sottile sopra tutto il background */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  pointer-events: none;
+  z-index: 0;
+  animation: grain-shift 0.9s steps(4) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1%); }
+  50% { transform: translate(1%, -2%); }
+  75% { transform: translate(-1%, 2%); }
+  100% { transform: translate(2%, -1%); }
+}
+
+#app {
+  position: relative;
+  z-index: var(--z-base);
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ---------- Tipografia base ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+h2 { font-size: var(--fs-2xl); font-weight: 600; }
+h3 { font-size: var(--fs-xl); }
+h4 { font-size: var(--fs-lg); }
+
+a { color: var(--accent-soft); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { font-family: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+i { font-style: normal; } /* Font Awesome usa <i> */
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.45);
+  color: #fff;
+}
+
+/* ---------- Focus visibile (accessibilità) ---------- */
+:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---------- Scrollbar ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--bg-4);
+  border-radius: var(--r-pill);
+  border: 2px solid var(--bg-1);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--bg-4) transparent; }
+
+/* ---------- Loading spinner globale ---------- */
+.loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-glass);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-2) var(--ease-out), visibility var(--dur-2);
+  z-index: var(--z-overlay);
+}
+.loading.show { opacity: 1; visibility: visible; }
+
+.spinner {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 4px solid var(--bg-4);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent-2);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Notifiche toast (create da JS) ---------- */
+#notification-container {
+  position: fixed;
+  bottom: var(--sp-6);
+  right: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  z-index: var(--z-toast);
+  pointer-events: none;
+}
+
+.notification {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 14px 20px;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  font-weight: 700;
+  font-size: var(--fs-md);
+  animation: toast-in var(--dur-3) var(--ease-spring);
+  max-width: 380px;
+}
+.notification.success { border-left: 4px solid var(--play); }
+.notification.warning { border-left: 4px solid var(--amber); }
+.notification.error { border-left: 4px solid var(--danger); }
+.notification.info { border-left: 4px solid var(--info); }
+.notification i { font-size: 1.1rem; }
+.notification.success i { color: var(--play); }
+.notification.warning i { color: var(--amber); }
+.notification.error i { color: var(--danger); }
+.notification.info i { color: var(--info); }
+
+@keyframes toast-in {
+  from { transform: translateX(120%) scale(0.9); opacity: 0; }
+  to { transform: translateX(0) scale(1); opacity: 1; }
+}
+
+.notification.is-leaving {
+  animation: toast-out var(--dur-2) var(--ease-out) forwards;
+}
+
+@keyframes toast-out {
+  to { transform: translateX(120%) scale(0.9); opacity: 0; }
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
+  color: var(--text-3);
+}
+.empty-state i {
+  font-size: 3.4rem;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0.9;
+}
+.empty-state h3 { color: var(--text-2); font-size: var(--fs-xl); }
+.empty-state p { font-size: var(--fs-md); max-width: 340px; }
+
+/* ---------- Utility ---------- */
+.flag-icon { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: block; }
+
+[hidden] { display: none !important; }

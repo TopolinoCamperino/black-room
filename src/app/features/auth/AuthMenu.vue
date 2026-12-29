@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
+import defaultAvatarUrl from '../../../assets/icons/user.png';
+import { useSessionStore } from '../../stores/session';
+import { legacyI18n, translate } from '../movies/movie-format';
+import {
+    AUTH_FEATURE_SERVICE,
+    AUTH_NOTIFICATION,
+    AUTH_PROFILE_DATA_SOURCE
+} from './auth.contract';
+
+const props = defineProps<{
+    onOpenProfile: () => void;
+    onShowLogin: () => void;
+}>();
+
+const auth = inject(AUTH_FEATURE_SERVICE);
+const profiles = inject(AUTH_PROFILE_DATA_SOURCE);
+const notify = inject(AUTH_NOTIFICATION, (message: string) => console.log(message));
+if (!auth || !profiles) throw new Error('Auth menu dependencies not provided');
+
+const session = useSessionStore();
+const open = ref(false);
+const loading = ref(false);
+const displayName = ref('Utente');
+const avatar = ref(defaultAvatarUrl);
+const languageVersion = ref(0);
+let request = 0;
+
+function t(key: string, fallback: string): string {
+    void languageVersion.value;
+    return translate(key, fallback);
+}
+
+async function synchronize(): Promise<void> {
+    const currentRequest = ++request;
+    const user = auth.getCurrentUser();
+    if (!user || !session.authenticated) {
+        reset();
+        return;
+    }
+    displayName.value = String(user.user_metadata?.display_name ?? user.email?.split('@')[0] ?? 'Utente');
+    avatar.value = defaultAvatarUrl;
+    try {
+        const profile = await profiles.get();
+        if (currentRequest !== request) return;
+        displayName.value = profile.display_name || displayName.value;
+        avatar.value = profile.avatar_data || profile.avatar_url || defaultAvatarUrl;
+    } catch (error) {
+        if (currentRequest === request) console.error('Profile menu load failed:', error);
+    }
+}
+
+function reset(): void {
+    request += 1;
+    open.value = false;
+    displayName.value = 'Utente';
+    avatar.value = defaultAvatarUrl;
+}
+
+function toggle(event: MouseEvent): void {
+    event.stopPropagation();
+    open.value = !open.value;
+}
+
+function close(): void {
+    open.value = false;
+}
+
+function openProfile(): void {
+    close();
+    props.onOpenProfile();
+}
+
+async function logout(): Promise<void> {
+    close();
+    loading.value = true;
+    try {
+        await auth.logout();
+    } catch (error) {
+        console.error('Logout failed:', error);
+        notify('Errore durante la disconnessione', 'error');
+    } finally {
+        loading.value = false;
+    }
+}
+
+function onLanguageChange(): void {
+    languageVersion.value += 1;
+}
+
+onMounted(() => {
+    document.addEventListener('click', close);
+    legacyI18n()?.addListener?.(onLanguageChange);
+});
+onBeforeUnmount(() => {
+    document.removeEventListener('click', close);
+    legacyI18n()?.removeListener?.(onLanguageChange);
+});
+
+defineExpose({ synchronize, reset });
+</script>
+
+<template>
+    <div v-if="session.authenticated" id="user-dropdown" class="user-dropdown">
+        <button
+            id="user-menu-btn"
+            class="user-menu-btn"
+            type="button"
+            aria-haspopup="menu"
+            :aria-expanded="String(open)"
+            aria-controls="user-menu-content"
+            @click="toggle"
+        >
+            <img id="header-user-avatar" :src="avatar" alt="Avatar" class="header-avatar">
+            <span id="user-name" class="user-name">{{ displayName }}</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div id="user-menu-content" class="user-menu-content" :class="{ active: open }" role="menu" @click.stop>
+            <a id="user-profile" href="#" class="user-menu-item" role="menuitem" @click.prevent="openProfile">
+                <i class="fas fa-user"></i><span>{{ t('auth.profile', 'Profilo') }}</span>
+            </a>
+            <div class="user-menu-divider"></div>
+            <a id="user-logout" href="#" class="user-menu-item" role="menuitem" @click.prevent="logout">
+                <i :class="loading ? 'fas fa-spinner fa-spin' : 'fas fa-sign-out-alt'"></i>
+                <span>{{ t('auth.signOut', 'Esci') }}</span>
+            </a>
+        </div>
+    </div>
+    <button v-else id="login-btn" class="login-btn" type="button" @click="onShowLogin">
+        <i class="fas fa-user"></i><span>{{ t('auth.login', 'Accedi') }}</span>
+    </button>
+</template>

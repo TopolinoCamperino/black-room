@@ -1,0 +1,146 @@
+/* Archivio personale: righe operative e inspector cinematografico. */
+.personal-movie-list-page .collection-body { display: grid; gap: 24px; align-items: start; }
+.personal-movie-list-page .collection-body--grid { grid-template-columns: minmax(0, 1fr); }
+.personal-movie-list-page .collection-body--list { grid-template-columns: minmax(0, 1fr) minmax(320px, 38%); }
+.personal-movie-list-page .collection-main { min-width: 0; }
+.personal-movie-list-page .collection-page-header { flex-direction: column; align-items: stretch; gap: 24px; margin: 0 0 16px; }
+.personal-movie-list-page .collection-heading { min-width: 0; }
+.personal-movie-list-page .collection-heading h2 { display: block; margin: 0 0 3px; padding: 0; color: var(--sand-ivory); font: 800 48px/1.1 var(--font-body); letter-spacing: -.025em; }
+.personal-movie-list-page .collection-heading h2::before { display: none; }
+.personal-movie-list-page .collection-description { margin: 0; color: var(--text-2); font: 600 18px/1.45 var(--font-body); }
+.personal-movie-list-page .collection-toolbar { display: flex; flex-wrap: nowrap; gap: 12px; width: 100%; }
+.personal-movie-list-page .list-search-container { flex: 1; min-width: 160px; }
+.personal-movie-list-page .list-search-container > i { left: 14px; font-size: 17px; color: var(--text-2); }
+.personal-movie-list-page input.list-search-input { width: 100%; min-height: 44px; padding: 10px 36px 10px 42px !important; border: 1px solid var(--border-2); border-radius: 6px !important; background: var(--bg-2); box-shadow: none; color: var(--text-1); font: 400 15px/1.4 var(--font-body); caret-color: var(--sand); }
+.personal-movie-list-page .list-search-input::placeholder { color: var(--text-2); opacity: 1; }
+.personal-movie-list-page .search-clear-btn { background: transparent; color: var(--text-2); }
+.personal-movie-list-page .collection-sort { display: flex; align-items: center; gap: 6px; flex: 0 0 206px; min-width: 0; min-height: 44px; padding: 0 10px 0 12px; border: 1px solid var(--border-2); border-radius: 6px; background: transparent; }
+.personal-movie-list-page .collection-sort-label { flex-shrink: 0; color: var(--text-2); font-size: 14px; font-weight: 400; }
+.personal-movie-list-page .collection-sort-select { width: 100%; min-width: 0; height: 42px; padding: 0 18px 0 0; border: 0; border-radius: 0; background-color: transparent; color: var(--text-1); font: 600 14px/1.3 var(--font-body); text-overflow: ellipsis; box-shadow: none; }
+.personal-movie-list-page .collection-sort-select option { background: var(--bg-2); color: var(--text-1); }
+.personal-movie-list-page .view-controls { flex-shrink: 0; }
+.personal-movie-list-page .view-toggle { gap: 0; padding: 0; border: 1px solid var(--border-2); border-radius: 6px; overflow: hidden; background: transparent; }
+.personal-movie-list-page .view-btn { width: auto; min-width: 102px; height: 42px; gap: 10px; padding: 0 13px; border-radius: 4px; color: var(--text-2); font: 600 14px/1 var(--font-body); box-shadow: none; transform: none; transition: none; }
+.personal-movie-list-page .view-btn.active { background: var(--sand); color: var(--text-on-accent); box-shadow: none; }
+.personal-movie-list-page .view-btn-label { font: inherit; }
+.personal-movie-list-page .movie-list { display: block; }
+.personal-movie-list-page .collection-table { width: 100%; table-layout: fixed; border-collapse: collapse; color: var(--text-2); font: 400 16px/1.35 var(--font-body); }
+.personal-movie-list-page .collection-film-column { width: auto; }
+.personal-movie-list-page .collection-year-column { width: 64px; }
+.personal-movie-list-page .collection-runtime-column { width: 82px; }
+.personal-movie-list-page .collection-table th { height: 34px; padding: 0 10px 8px; color: var(--text-2); text-align: left; vertical-align: bottom; font-size: 14px; font-weight: 400; }
+#app .personal-movie-list-page .collection-row { display: table-row; contain-intrinsic-size: none; content-visibility: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: none; transform: none; cursor: pointer; }
+.personal-movie-list-page .collection-row td { height: 110px; padding: 7px 10px; border-bottom: 1px solid var(--border-1); vertical-align: middle; }
+#app .personal-movie-list-page .collection-row.selected { background: rgba(var(--sand-rgb), .15); box-shadow: none; }
+.personal-movie-list-page .collection-film-cell { position: relative; }
+.personal-movie-list-page .collection-row.selected .collection-film-cell::before { position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--sand); content: ''; }
+.personal-movie-list-page .collection-film { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.personal-movie-list-page .movie-list-poster { flex: 0 0 64px; width: 64px; height: 96px; border-radius: 4px; background: var(--bg-2); box-shadow: none; overflow: hidden; }
+.personal-movie-list-page .movie-list-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.personal-movie-list-page .movie-list-info { min-width: 0; flex: 1; }
+.personal-movie-list-page .movie-list-title-button { display: block; width: 100%; margin: 0 0 3px; padding: 0; border: 0; background: transparent; color: var(--text-1); font: 800 21px/1.25 var(--font-body); text-align: left; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; cursor: pointer; }
+.personal-movie-list-page .collection-row-director,
+.personal-movie-list-page .collection-row-genres { margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 15px; line-height: 1.3; }
+.personal-movie-list-page .collection-row-genres { color: var(--text-3); }
+.personal-movie-list-page .collection-row-mobile-meta { display: none; }
+.personal-movie-list-page .collection-row-year,
+.personal-movie-list-page .collection-row-runtime { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.personal-movie-list-page .collection-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 10px 0; color: var(--text-2); font-size: 14px; }
+.personal-movie-list-page .random-watchlist-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; box-shadow: none; color: var(--text-2); font: 600 13px/1.3 var(--font-body); transform: none; }
+.personal-movie-list-page .collection-inspector { position: sticky; top: 0; display: block; min-width: 0; min-height: 780px; padding: 0 0 24px 24px; border: 0; border-left: 1px solid var(--border-2); border-radius: 0; background: transparent; box-shadow: none; }
+.personal-movie-list-page .collection-inspector-image { aspect-ratio: 16 / 9; margin-bottom: 24px; overflow: hidden; border-radius: 4px; background: var(--bg-2); }
+.personal-movie-list-page .collection-inspector-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.personal-movie-list-page .collection-inspector-image--poster img { object-fit: contain; }
+.personal-movie-list-page .collection-inspector-title { margin: 0 0 7px; color: var(--sand-ivory); font: 800 32px/1.15 var(--font-body); letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.personal-movie-list-page .collection-inspector-director { margin: 0 0 8px; color: var(--text-1); font-size: 17px; line-height: 1.4; }
+.personal-movie-list-page .collection-inspector-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0 0 22px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+.personal-movie-list-page .collection-inspector-meta > span + span { padding-left: 12px; border-left: 1px solid var(--border-2); }
+.personal-movie-list-page .collection-row-personal-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; color: var(--amber-soft); font-size: 12px; line-height: 1.35; }
+.personal-movie-list-page .collection-row-personal-rating strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.personal-movie-list-page .collection-inspector-ratings { display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--border-2); }
+.personal-movie-list-page .collection-inspector-personal-rating { display: grid; gap: 7px; color: var(--text-1); font-size: 14px; font-weight: 800; }
+.personal-movie-list-page .collection-inspector-personal-rating strong { color: var(--amber); font-size: 38px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.personal-movie-list-page .collection-inspector-personal-rating small { margin-left: 4px; color: var(--text-2); font-size: 16px; font-weight: 600; }
+.personal-movie-list-page .collection-inspector-unrated { color: var(--text-2); font-size: 15px; font-weight: 400; }
+.personal-movie-list-page .collection-inspector-rating { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; color: var(--text-2); font-size: 13px; }
+.personal-movie-list-page .collection-inspector-rating strong { color: var(--text-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.personal-movie-list-page .collection-inspector-overview { margin: 16px 0 24px; color: var(--text-2); font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.personal-movie-list-page .collection-inspector-actions { display: grid; gap: 12px; }
+.personal-movie-list-page .collection-inspector-primary,
+.personal-movie-list-page .collection-inspector-action { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid var(--sand); border-radius: 6px; background: transparent; color: var(--text-1); font: 600 17px/1.35 var(--font-body); cursor: pointer; box-shadow: none; }
+.personal-movie-list-page .collection-inspector-primary { background: var(--sand); color: var(--text-on-accent); font-weight: 800; }
+.personal-movie-list-page[data-list-type="watchlist"] .collection-inspector-primary { background: var(--status-watched-bg); border-color: var(--status-watched-border); color: var(--status-watched-text); }
+.personal-movie-list-page[data-list-type="watchlist"] .collection-inspector-primary:focus-visible { background: var(--status-watched-hover); outline-color: var(--status-watched); }
+.personal-movie-list-page .collection-inspector-primary i { display: grid; place-items: center; width: 29px; height: 29px; border: 2px solid currentColor; border-radius: 50%; font-size: 16px; }
+.personal-movie-list-page .collection-inspector-quiet-actions { display: grid; gap: 2px; margin-top: 12px; padding-top: 15px; border-top: 1px solid var(--border-2); }
+.personal-movie-list-page .collection-inspector-quiet-actions .collection-inspector-action { justify-content: flex-start; min-height: 42px; padding: 8px 4px; border: 0; color: var(--text-2); font-size: 14px; }
+.personal-movie-list-page .collection-inspector-quiet-actions i { width: 24px; text-align: center; font-size: 18px; }
+.personal-movie-list-page button:disabled { opacity: .6; cursor: wait; }
+.personal-movie-list-page :is(button, input, select):focus-visible { outline: 2px solid var(--sand); outline-offset: 3px; }
+.personal-movie-list-page .collection-sort:focus-within { border-color: var(--sand); }
+.personal-movie-list-page .collection-load-more { display: block; margin: 18px auto; }
+.personal-movie-list-page .collection-no-results button,
+.personal-movie-list-page .empty-state button { margin-top: 16px; }
+.personal-movie-list-page .collection-loading { grid-column: 1 / -1; }
+.personal-movie-list-page .collection-loading-label { display: block; margin-bottom: 12px; color: var(--text-2); }
+.personal-movie-list-page .collection-skeleton { display: flex; align-items: center; gap: 18px; height: 110px; border-bottom: 1px solid var(--border-1); }
+.personal-movie-list-page .collection-skeleton-poster { width: 64px; height: 96px; border-radius: 4px; background: var(--bg-3); }
+.personal-movie-list-page .collection-skeleton-copy { width: 45%; height: 48px; border-radius: 4px; background: var(--bg-2); }
+#app .personal-movie-list-page .collection-row.removing { opacity: 0; transform: none; transition: opacity 180ms var(--ease-out); pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  #app .personal-movie-list-page .collection-row:hover { background: rgba(var(--sand-rgb), .07); }
+  #app .personal-movie-list-page .collection-row.selected:hover { background: rgba(var(--sand-rgb), .17); }
+  .personal-movie-list-page .movie-list-title-button:hover,
+  .personal-movie-list-page .collection-inspector-details:hover { color: var(--sand-soft); }
+  .personal-movie-list-page .collection-inspector-remove:hover { color: var(--danger); }
+  .personal-movie-list-page .collection-inspector-primary:hover { background: var(--sand-soft); }
+  .personal-movie-list-page[data-list-type="watchlist"] .collection-inspector-primary:hover { background: var(--status-watched-hover); border-color: var(--status-watched); }
+  .personal-movie-list-page .proponi-al-club-btn:hover { background: var(--action-club-hover); border-color: var(--action-club-border); color: var(--action-club-text); }
+}
+@media (max-width: 1180px) {
+  .personal-movie-list-page .collection-body--list { grid-template-columns: minmax(0, 1fr); }
+  .personal-movie-list-page .collection-inspector { display: none; }
+}
+@media (min-width: 1181px) {
+  #app .page-content:has(.page.active .collection-body--list) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 20px; }
+  #app .page.active:has(.collection-body--list),
+  #app .page.active :is(#watchlist-vue-root, #watched-vue-root):has(.collection-body--list),
+  .personal-movie-list-page:has(.collection-body--list) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .personal-movie-list-page .collection-page-header,
+  .personal-movie-list-page .personal-list-filter-notice { flex-shrink: 0; }
+  .personal-movie-list-page .collection-body--list { flex: 1; min-height: 0; overflow: hidden; }
+  .personal-movie-list-page .collection-body--list > .collection-main,
+  .personal-movie-list-page .collection-body--list > .collection-inspector { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; }
+  .personal-movie-list-page .collection-body--list > .collection-main { padding-right: 12px; }
+  .personal-movie-list-page .collection-body--list > .collection-inspector { position: static; padding-right: 10px; }
+  .personal-movie-list-page .collection-table thead { position: sticky; top: 0; z-index: var(--z-base); background: var(--bg-1); }
+}
+@media (max-width: 720px) {
+  .personal-movie-list-page .collection-heading h2 { font-size: 36px; }
+  .personal-movie-list-page .collection-description { font-size: 16px; }
+  .personal-movie-list-page .collection-toolbar { flex-wrap: wrap; }
+  .personal-movie-list-page .list-search-container { flex-basis: 100%; }
+  .personal-movie-list-page .collection-sort { flex: 1; }
+  .personal-movie-list-page .view-btn { min-width: 90px; }
+  .personal-movie-list-page .collection-year-column,
+  .personal-movie-list-page .collection-runtime-column,
+  .personal-movie-list-page .collection-table th:nth-child(2),
+  .personal-movie-list-page .collection-table th:nth-child(3),
+  .personal-movie-list-page .collection-row-year,
+  .personal-movie-list-page .collection-row-runtime { display: none; }
+  .personal-movie-list-page .collection-row td { height: 88px; padding: 7px 6px; }
+  .personal-movie-list-page .collection-film { gap: 12px; }
+  .personal-movie-list-page .movie-list-poster { flex-basis: 44px; width: 44px; height: 66px; }
+  .personal-movie-list-page .movie-list-title-button { font-size: 17px; }
+  .personal-movie-list-page .collection-row-director,
+  .personal-movie-list-page .collection-row-genres { font-size: 13px; }
+  .personal-movie-list-page .collection-row-genres { display: none; }
+  .personal-movie-list-page .collection-row-mobile-meta { display: flex; gap: 10px; margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .personal-movie-list-page .collection-sort { flex-basis: 100%; }
+  .personal-movie-list-page .view-controls,
+  .personal-movie-list-page .view-toggle { width: 100%; }
+  .personal-movie-list-page .view-btn { flex: 1; }
+}

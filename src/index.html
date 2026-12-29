@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://image.tmdb.org https://*.supabase.co https://i.ytimg.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.emailjs.com ws://127.0.0.1:*; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob:; worker-src 'self' blob:">
+    <title>Black Room</title>
+
+    <!-- Black Room: Sala editoriale e Archivio personale -->
+    <link rel="stylesheet" href="styles/redesign/app.css">
+
+</head>
+
+<body>
+    <!-- Auth Gate - Shown when user must login -->
+    <div id="auth-gate" class="auth-gate"></div>
+
+    <div id="app" style="display: none;">
+        <!-- Navigazione principale: i selettori della shell restano compatibili -->
+        <aside id="shell-sidebar-vue-root" class="sidebar"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header with Search -->
+            <header id="shell-header-vue-root" class="header"></header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Home Page -->
+                <div id="home-page" class="page active">
+                    <div id="hero-spotlight" hidden></div>
+
+                    <!-- Tab Navigation -->
+                    <div class="home-tabs">
+                        <button type="button" class="home-tab active" data-tab="recent">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span data-i18n="home.tabs.recent">Ultime Uscite</span>
+                        </button>
+                        <button type="button" class="home-tab" data-tab="top-rated">
+                            <i class="fas fa-star"></i>
+                            <span data-i18n="home.tabs.topRated">Top Rated</span>
+                        </button>
+                        <button type="button" class="home-tab" data-tab="top-directors">
+                            <i class="fas fa-video"></i>
+                            <span data-i18n="home.tabs.topDirectors">Top Directors</span>
+                        </button>
+                    </div>
+
+                    <!-- Recent Movies Tab -->
+                    <section id="recent-tab" class="home-tab-content active">
+                        <div class="section-header">
+                            <h2>Ultime Uscite (3 mesi)</h2>
+                            <div class="sort-controls">
+                                <label for="movies-sort">Ordina per:</label>
+                                <select id="movies-sort" class="sort-select">
+                                    <option value="popularity.desc">Popolarità (maggiore)</option>
+                                    <option value="release_date.desc">Data di uscita (più recenti)</option>
+                                    <option value="release_date.asc">Data di uscita (meno recenti)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="movie-grid" id="recent-movies"></div>
+                    </section>
+
+                    <!-- Top Rated Movies Tab -->
+                    <section id="top-rated-tab" class="home-tab-content">
+                        <div class="section-header">
+                            <h2>Film con Valutazione Più Alta</h2>
+                            <div class="sort-controls">
+                                <label for="top-rated-sort">Ordina per:</label>
+                                <select id="top-rated-sort" class="sort-select">
+                                    <option value="rating.desc">Valutazione (maggiore)</option>
+                                    <option value="rating.asc">Valutazione (minore)</option>
+                                    <option value="release_date.desc">Data di uscita (più recenti)</option>
+                                    <option value="release_date.asc">Data di uscita (meno recenti)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="movie-grid" id="top-rated-movies"></div>
+                        <nav id="top-rated-pagination" class="top-rated-pagination" aria-label="Paginazione Top Rated" hidden>
+                            <button id="top-rated-prev" class="top-rated-page-btn" type="button">
+                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                <span data-i18n="home.pagination.previous">Precedente</span>
+                            </button>
+                            <span id="top-rated-page-status" class="top-rated-page-status" aria-live="polite"></span>
+                            <button id="top-rated-next" class="top-rated-page-btn" type="button">
+                                <span data-i18n="home.pagination.next">Successiva</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </nav>
+                    </section>
+
+                    <!-- Top Directors Tab -->
+                    <section id="top-directors-tab" class="home-tab-content">
+                        <div class="section-header">
+                            <h2>Directors Collection</h2>
+                        </div>
+
+                        <!-- Directors Filters -->
+                        <div class="directors-filters">
+                            <div class="filter-group">
+                                <label for="directors-sort" data-i18n="home.sections.topDirectors.filters.sortBy">Ordina
+                                    per:</label>
+                                <select id="directors-sort" class="filter-select">
+                                    <!-- Options will be populated by JavaScript -->
+                                </select>
+                            </div>
+
+                            <div class="filter-group">
+                                <label for="directors-era"
+                                    data-i18n="home.sections.topDirectors.filters.era">Epoca:</label>
+                                <select id="directors-era" class="filter-select">
+                                    <!-- Options will be populated by JavaScript -->
+                                </select>
+                            </div>
+
+                            <div class="filter-actions">
+                            <button id="directors-reset-filters" type="button" class="reset-filters-btn" title="Reset filtri">
+                                    <i class="fas fa-undo"></i>
+                                    <span data-i18n="home.sections.topDirectors.filters.reset">Reset</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="directors-grid" id="top-directors"></div>
+                    </section>
+                </div>
+
+                <!-- Pagina Profilo Utente -->
+                <div id="profile-page" class="page">
+                    <div id="profile-vue-root"></div>
+                </div>
+                <!-- Fine Pagina Profilo Utente -->
+
+                <!-- Watchlist Page -->
+                <div id="watchlist-page" class="page">
+                    <div id="watchlist-vue-root"></div>
+                </div>
+
+                <!-- Watched Page -->
+                <div id="watched-page" class="page">
+                    <div id="watched-vue-root"></div>
+                </div>
+
+                <!-- Statistics Page -->
+                <div id="stats-page" class="page">
+                    <div id="statistics-vue-root"></div>
+                </div>
+
+                <!-- Friendlist Page -->
+                <div id="friendlist-page" class="page">
+                    <div id="friendlist-overview">
+                        <div id="friends-vue-root"></div>
+                    </div>
+
+                    <!-- Sottopagina dedicata alle liste del singolo amico.
+                         L'id storico resta invariato per compatibilità con gli adapter legacy. -->
+                    <section id="friend-lists-modal" class="friend-lists-page-view" hidden aria-hidden="true"
+                        aria-labelledby="friend-lists-modal-title">
+                        <nav class="friend-lists-page-nav" aria-label="Navigazione liste amico">
+                            <button id="friend-lists-back" class="friend-lists-back-button" type="button">
+                                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                                <span data-i18n="pages.friendlist.backToFriends">Torna agli amici</span>
+                            </button>
+                        </nav>
+
+                        <header class="friend-lists-page-header">
+                            <div class="friend-lists-profile">
+                                <div id="friend-lists-avatar" class="friend-lists-avatar" aria-hidden="true">U</div>
+                                <div class="friend-lists-profile-copy">
+                                    <h2 id="friend-lists-modal-title">Liste di [Nome Amico]</h2>
+                                    <p id="friend-lists-member-since"></p>
+                                </div>
+                            </div>
+                        </header>
+
+                        <div class="friend-lists-page-body">
+                            <div class="friend-lists-tabs" role="tablist" aria-label="Liste dell'amico">
+                                <button class="friend-tab active" type="button" role="tab" aria-selected="true"
+                                    aria-controls="friend-watchlist-tab" data-tab="watchlist">
+                                    <i class="fas fa-clock" aria-hidden="true"></i>
+                                    <span data-i18n="friends.lists.watchlist">Da vedere</span>
+                                    <span id="friend-watchlist-count" class="friend-tab-count">0</span>
+                                </button>
+                                <button class="friend-tab" type="button" role="tab" aria-selected="false"
+                                    aria-controls="friend-watched-tab" data-tab="watched">
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                    <span data-i18n="friends.lists.watched">Visti</span>
+                                    <span id="friend-watched-count" class="friend-tab-count">0</span>
+                                </button>
+                            </div>
+
+                            <div class="friend-lists-content">
+                                <div id="friend-watchlist-tab" class="friend-tab-content active" role="tabpanel">
+                                    <div class="movie-grid" id="friend-watchlist-movies"></div>
+                                </div>
+                                <div id="friend-watched-tab" class="friend-tab-content" role="tabpanel" hidden>
+                                    <div class="movie-grid" id="friend-watched-movies"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- Fine Pagina Profilo Utente -->
+
+                <!-- CineClub Vue feature -->
+                <section id="cineclub-home" class="page" style="display:none;">
+                    <div id="cineclub-vue-root"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Movie Detail Modal -->
+    <div id="movie-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div id="movie-detail-vue-root"></div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="loading" role="status" aria-live="polite"
+        aria-label="Caricamento" aria-hidden="true">
+        <div class="spinner" aria-hidden="true"></div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content confirmation-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="confirmation-heading">
+            <div class="confirmation-header">
+                <i class="fas fa-question-circle" aria-hidden="true"></i>
+                <h3 id="confirmation-heading">Conferma Spostamento</h3>
+            </div>
+
+            <div class="confirmation-body">
+                <p id="confirmation-message"></p>
+            </div>
+
+            <div class="confirmation-actions">
+                <button class="btn-secondary" id="confirmation-cancel" type="button">
+                    <i class="fas fa-times"></i>
+                    Annulla
+                </button>
+                <button class="btn-primary" id="confirmation-confirm" type="button">
+                    <i class="fas fa-check"></i>
+                    Conferma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watched Form Modal -->
+    <div id="watched-form-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content watched-form-content" role="dialog" aria-modal="true"
+            aria-labelledby="watched-form-heading">
+            <div class="watched-form-header">
+                <h3 id="watched-form-heading" data-i18n="watchedForm.title">
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="watchedForm.title">Add to Watched Movies</span>
+                </h3>
+            </div>
+
+            <div class="watched-form-body">
+                <form id="watched-form" class="watched-form">
+                    <!-- Prima riga: Poster + Rating/Data/Luogo -->
+                    <div class="watched-form-row-1">
+                        <div class="movie-poster-section">
+                            <img id="watched-form-poster" src="" alt="">
+                            <div class="movie-title-info">
+                                <h4 id="watched-form-title"></h4>
+                                <span id="watched-form-year"></span>
+                            </div>
+                            <!-- CineClub toggle — inside poster column so si allinea alla locandina -->
+                            <div id="cineclub-watched-toggle-row" class="cineclub-watched-toggle-row" style="display:none">
+                                <span class="cineclub-toggle-label">
+                                    <i class="fas fa-users" aria-hidden="true"></i>
+                                    <span id="cineclub-watched-toggle-label" class="cineclub-toggle-text" data-i18n="cineclub.watchedWithClub">Visto con CineClub</span>
+                                </span>
+                                <label class="cineclub-toggle-switch">
+                                    <input type="checkbox" id="visto-con-cineclub-toggle" class="cineclub-toggle-input" aria-labelledby="cineclub-watched-toggle-label" aria-controls="cineclub-watched-selection">
+                                    <span class="cineclub-toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div id="cineclub-watched-selection" class="form-group" hidden>
+                                <label for="cineclub-watched-club" data-i18n="cineclub.selectClub">CineClub</label>
+                                <select id="cineclub-watched-club" class="form-input" aria-describedby="cineclub-watched-status cineclub-watched-error"></select>
+                                <p id="cineclub-watched-status" class="field-hint" role="status"></p>
+                                <p id="cineclub-watched-error" class="form-error" role="alert" hidden></p>
+                                <button id="cineclub-watched-retry" class="btn-secondary" type="button" data-i18n="cineclub.retry" hidden>Riprova</button>
+                            </div>
+                        </div>
+
+                        <div class="movie-details-section">
+                            <!-- Rating -->
+                            <div class="form-group rating-group">
+                                <label for="movie-rating" data-i18n="watchedForm.rating">Your rating</label>
+                                <div class="rating-input-group">
+                                    <input type="range" id="movie-rating" min="0" max="10" step="0.25" value="7.0">
+                                    <div class="rating-display">
+                                        <span id="rating-value">7.0</span>
+                                        <span class="rating-helper">/10</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data e Luogo -->
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="watch-date-trigger" data-i18n="watchedForm.watchDate">Watch date</label>
+                                    <div class="watched-input-wrapper date-input-wrapper">
+                                        <input type="hidden" id="watch-date">
+                                        <button class="form-input watched-field-input watch-date-trigger" type="button"
+                                            id="watch-date-trigger" aria-haspopup="dialog" aria-expanded="false"
+                                            aria-controls="watch-date-calendar">
+                                            <span id="watch-date-display"></span>
+                                            <i class="fas fa-calendar-alt date-icon" aria-hidden="true"></i>
+                                        </button>
+                                        <div class="watch-date-calendar" id="watch-date-calendar" role="dialog"
+                                            aria-modal="false" aria-label="Calendario data di visione" hidden>
+                                            <div class="watch-date-calendar-header">
+                                                <button type="button" class="calendar-nav-btn" data-calendar-nav="previous"
+                                                    aria-label="Mese precedente"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                                                <strong class="calendar-month-label"></strong>
+                                                <button type="button" class="calendar-nav-btn" data-calendar-nav="next"
+                                                    aria-label="Mese successivo"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                                            </div>
+                                            <div class="calendar-weekdays" aria-hidden="true"></div>
+                                            <div class="calendar-days"></div>
+                                            <div class="watch-date-calendar-footer">
+                                                <button type="button" class="calendar-today-btn" data-calendar-today>Oggi</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="watch-location" data-i18n="watchedForm.watchLocation">Watch
+                                        location</label>
+                                    <div class="watched-input-wrapper location-input-wrapper">
+                                        <i class="fas fa-location-dot field-icon" aria-hidden="true"></i>
+                                        <input class="form-input watched-field-input" type="text" id="watch-location"
+                                            data-i18n="watchedForm.locationPlaceholder"
+                                            placeholder="E.g. Cinema Odeon, Home, Netflix...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Commento -->
+                            <div class="form-group comment-group">
+                                <label for="movie-comment" data-i18n="watchedForm.comment">Personal comment</label>
+                                <textarea id="movie-comment" rows="4" data-i18n="watchedForm.commentPlaceholder"
+                                    placeholder="Write your thoughts about the movie..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="watched-form-actions">
+                <button class="btn-cancel" id="watched-form-cancel" type="button">
+                    <i class="fas fa-times"></i>
+                    <span data-i18n="watchedForm.cancel">Cancel</span>
+                </button>
+                <button class="btn-save" id="watched-form-save" type="button">
+                    <i class="fas fa-check"></i>
+                    <span data-i18n="watchedForm.save">Add to Watched</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CineClub Date Conflict Dialog -->
+    <div id="cineclub-date-conflict-dialog" class="cineclub-date-conflict-overlay" style="display:none"
+        aria-hidden="true" tabindex="-1">
+        <div class="cineclub-date-conflict-card" role="dialog" aria-modal="true"
+            aria-labelledby="cineclub-conflict-heading">
+            <h4 id="cineclub-conflict-heading" class="cineclub-conflict-title">
+                <i class="fas fa-calendar-alt"></i>
+                Data di visione diversa
+            </h4>
+            <div class="cineclub-conflict-dates">
+                <div class="conflict-date-row">
+                    <span class="conflict-label">Data registrata:</span>
+                    <span class="conflict-date" id="conflict-existing-date">—</span>
+                </div>
+                <div class="conflict-date-row">
+                    <span class="conflict-label">Data inserita:</span>
+                    <span class="conflict-date" id="conflict-new-date">—</span>
+                </div>
+            </div>
+            <div class="cineclub-conflict-actions">
+                <button class="btn-conflict-keep" id="conflict-keep-existing" type="button">
+                    Usa data esistente
+                </button>
+                <button class="btn-conflict-overwrite" id="conflict-use-new" type="button">
+                    Sovrascrivi con nuova data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Random Movie Overlay -->
+    <div id="random-movie-overlay" class="random-overlay" aria-hidden="true" tabindex="-1" hidden>
+        <div class="random-overlay-backdrop"></div>
+        <section class="random-movie-card" role="dialog" aria-modal="true" aria-labelledby="random-movie-heading" tabindex="-1">
+            <header class="random-dialog-header">
+                <div>
+                    <h2 id="random-movie-heading" data-i18n="buttons.randomMovie">Film casuale</h2>
+                    <p id="random-movie-source" data-i18n="randomMovie.watchlistSource">Dalla tua lista Da Vedere</p>
+                </div>
+                <button class="random-close-btn" type="button" aria-label="Chiudi" title="Chiudi">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="random-loading" id="random-loading" role="status" aria-live="polite">
+                <div class="random-reel-pointer" aria-hidden="true"><i class="fas fa-chevron-down"></i></div>
+                <div class="random-reel-window" aria-hidden="true">
+                    <div id="random-reel-track" class="random-reel-track" aria-hidden="true"></div>
+                </div>
+                <p data-i18n="common.extracting">Estrazione in corso...</p>
+                <button id="random-skip-btn" class="random-skip-btn" type="button" data-i18n="randomMovie.skipDraw" hidden>Mostra subito</button>
+            </div>
+            <div id="random-movie-content" class="random-result" hidden>
+                <div class="random-poster-frame">
+                    <img id="random-poster" alt="" width="300" height="450">
+                    <div id="random-poster-fallback" class="random-poster-fallback" hidden>
+                        <i class="fas fa-film" aria-hidden="true"></i>
+                        <span data-i18n="randomMovie.noPoster">Poster non disponibile</span>
+                    </div>
+                    <span class="random-winner-mark" aria-hidden="true"><i class="fas fa-check"></i></span>
+                </div>
+                <h3 id="random-title" aria-live="polite" aria-atomic="true"></h3>
+                <div class="random-result-actions">
+                    <button class="view-details-btn" type="button">
+                        <span data-i18n="buttons.viewDetails">Dettagli</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                    <button class="random-again-btn" type="button" hidden>
+                        <i class="fas fa-dice" aria-hidden="true"></i>
+                        <span data-i18n="randomMovie.drawAgain">Estrai ancora</span>
+                    </button>
+                </div>
+            </div>
+            <div id="random-movie-feedback" class="random-feedback" role="status" aria-live="polite" hidden>
+                <i class="fas fa-film" aria-hidden="true"></i>
+                <h3 id="random-feedback-title"></h3>
+                <p id="random-feedback-copy"></p>
+                <button id="random-retry" class="btn-secondary" type="button" data-i18n="common.retry">Riprova</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Director Detail Modal -->
+    <div id="director-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content director-modal-content" role="dialog" aria-modal="true"
+            aria-labelledby="director-modal-name">
+            <div class="director-modal-header">
+                <h3>
+                    <i class="fas fa-video"></i>
+                    <span id="director-modal-name"></span>
+                </h3>
+                <button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="director-modal-body">
+                <div class="director-profile-section">
+                    <div class="director-photo-large">
+                        <img id="director-modal-photo" src="" alt="">
+                    </div>
+                    <div class="director-details">
+                        <h4>Informazioni</h4>
+                        <div class="director-detail-item">
+                            <strong>Film diretti:</strong> <span id="director-modal-movies-count">0</span>
+                        </div>
+                        <div id="director-modal-birthday" class="director-detail-item" style="display: none;">
+                            <strong>Data di nascita:</strong> <span></span>
+                        </div>
+                        <div id="director-modal-place" class="director-detail-item" style="display: none;">
+                            <strong>Luogo di nascita:</strong> <span></span>
+                        </div>
+                        <div id="director-modal-bio" class="director-biography" style="display: none;">
+                            <strong>Biografia:</strong>
+                            <p></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="director-filmography-section">
+                    <h4>Filmografia (<span id="director-modal-filmography-count">0</span> film)</h4>
+                    <div class="director-movies-grid" id="director-modal-movies-grid">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Rating Modal -->
+    <div id="view-rating-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content view-rating-content" role="dialog" aria-modal="true"
+            aria-labelledby="view-rating-heading">
+            <div class="view-rating-header">
+                <h3 id="view-rating-heading" data-i18n="viewRating.title">
+                    <i class="fas fa-star"></i>
+                    La tua valutazione
+                </h3>
+                <button class="modal-close" type="button" aria-label="Chiudi"
+                    title="Chiudi" data-i18n-title="viewRating.close">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+                <!-- CineClub tags — due pill non cliccabili nell'header del modal valutazione -->
+                <div class="view-rating-cineclub-tags">
+                    <span id="view-rating-tag-watched" class="cineclub-tag cineclub-tag--watched" style="display:none">
+                        <i class="fas fa-users"></i> Visto con CineClub
+                    </span>
+                    <span id="view-rating-tag-avg" class="cineclub-tag cineclub-tag--avg" style="display:none">
+                        <i class="fas fa-star"></i> <span id="view-rating-tag-avg-text"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="view-rating-body">
+                <!-- Prima riga: Film info + Voto -->
+                <div class="rating-row-1">
+                    <div class="movie-info-section">
+                        <img id="view-rating-poster" class="view-rating-poster" src="" alt="">
+                        <div class="movie-preview-info">
+                            <h4 id="view-rating-title"></h4>
+                            <span id="view-rating-year"></span>
+                        </div>
+                    </div>
+
+                    <div class="rating-score-section">
+                        <div class="rating-score-display">
+                            <span id="view-rating-value">8.5</span>
+                            <span class="rating-score-scale">/10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seconda riga: Data + Luogo | Commento -->
+                <div class="rating-row-2">
+                    <div class="metadata-section">
+                        <div class="metadata-item">
+                            <i class="fas fa-calendar"></i>
+                            <span data-i18n="viewRating.watchDate">Data di visione:</span>
+                            <strong id="view-rating-date"></strong>
+                        </div>
+                        <div class="metadata-item" id="view-rating-location-container">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span data-i18n="viewRating.watchLocation">Luogo:</span>
+                            <strong id="view-rating-location"></strong>
+                        </div>
+                    </div>
+
+                    <div class="comment-section" id="view-rating-comment-container">
+                        <h4 data-i18n="viewRating.comment">💭 Il tuo commento</h4>
+                        <div class="comment-text" id="view-rating-comment"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-rating-actions">
+                <button class="btn-primary single-action" id="view-rating-edit" type="button">
+                    <i class="fas fa-edit"></i>
+                    <span data-i18n="viewRating.edit">Modifica valutazione</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bug Report Modal -->
+    <div id="bug-report-modal" class="modal" aria-hidden="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content bug-report-content" role="dialog" aria-modal="true"
+            aria-labelledby="bug-report-heading">
+            <div class="bug-report-header">
+                <h3 id="bug-report-heading">
+                    <i>🐛</i>
+                    Segnala Bug o Feedback
+                </h3>
+                <button class="modal-close" type="button" aria-label="Chiudi" title="Chiudi">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div class="bug-report-body">
+                <form id="bug-report-form" class="bug-report-form">
+                    <div class="form-group">
+                        <label for="report-type">Tipo di segnalazione</label>
+                        <select id="report-type" class="form-select">
+                            <option value="bug">🐛 Bug / Errore</option>
+                            <option value="feature">💡 Idea / Suggerimento</option>
+                            <option value="feedback">💬 Feedback / Opinione</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="report-message">Descrizione</label>
+                        <textarea id="report-message" rows="6"
+                            placeholder="Descrivi il problema, l'idea o il feedback in dettaglio..."></textarea>
+                    </div>
+
+                    <label class="feedback-privacy-consent" for="report-include-identity">
+                        <input id="report-include-identity" type="checkbox">
+                        <span>Includi il mio nome e la mia email per permettere una risposta.</span>
+                    </label>
+                    <p class="feedback-privacy-note">Se non selezioni questa opzione, la segnalazione viene inviata in forma anonima.</p>
+
+                </form>
+            </div>
+
+            <div class="bug-report-actions">
+                <button class="btn-secondary" id="bug-report-cancel" type="button">
+                    <i class="fas fa-times"></i>
+                    Annulla
+                </button>
+                <button class="btn-primary" id="bug-report-send" type="button">
+                    <i class="fas fa-paper-plane"></i>
+                    Invia Segnalazione
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Authentication Modals -->
+    <div id="login-modal" class="modal"></div>
+    <div id="register-modal" class="modal"></div>
+    <div id="reset-password-modal" class="modal"></div>
+
+    <script src="/app/bootstrap.ts" type="module"></script>
+</body>
+
+</html>

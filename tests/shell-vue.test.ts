@@ -1,0 +1,207 @@
+// @vitest-environment jsdom
+
+import { flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import GlobalSearch from '../src/app/features/shell/GlobalSearch.vue';
+import SidebarNavigation from '../src/app/features/shell/SidebarNavigation.vue';
+import { shellDataSource } from '../src/app/features/shell/mount-shell';
+import { SHELL_DATA_SOURCE, type ShellDataSource } from '../src/app/features/shell/shell.contract';
+import { I18n } from '../src/js/utils/i18n.js';
+import itTranslations from '../src/js/translations/it.js';
+import enTranslations from '../src/js/translations/en.js';
+
+function source(overrides: Partial<ShellDataSource> = {}): ShellDataSource {
+    return {
+        search: vi.fn().mockResolvedValue([]),
+        counts: vi.fn().mockResolvedValue({ watchlist: 0, watched: 0 }),
+        ...overrides
+    };
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    window.i18n = undefined;
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe('shell Vue', () => {
+    it('aggiorna la ricerca montata quando le traduzioni iniziali sono pronte', async () => {
+        localStorage.setItem('movietracker_language', 'en');
+        const i18n = new I18n();
+        window.i18n = i18n;
+        const wrapper = mount(GlobalSearch, {
+            props: { onOpenMovie: vi.fn(), onOpenPerson: vi.fn() },
+            global: { provide: { [SHELL_DATA_SOURCE as symbol]: source() } }
+        });
+        expect(wrapper.get('.search-input').attributes('placeholder')).toBe(itTranslations.search.placeholder);
+
+        await i18n.init();
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.get('.search-input').attributes('placeholder')).toBe(enTranslations.search.placeholder);
+        expect(wrapper.get('.search-input').attributes('aria-label')).toBe(enTranslations.search.placeholder);
+        expect(document.documentElement.lang).toBe('en');
+        expect(i18n.listeners).toHaveLength(1);
+        wrapper.unmount();
+        expect(i18n.listeners).toHaveLength(0);
+        localStorage.removeItem('movietracker_language');
+    });
+
+    it.each(['minQuery', 'searching', 'noResults', 'error'] as const)(
+        'aggiorna etichetta e stato %s al cambio lingua senza modificare la ricerca', async state => {
+            const i18n = new I18n();
+            await i18n.init();
+            i18n.currentLanguage = 'it';
+            window.i18n = i18n;
+            const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+            let finishSearch: (results: []) => void = () => {};
+            const search = vi.fn(() => state === 'error'
+                ? Promise.reject(new Error('Search unavailable'))
+                : new Promise<[]>((resolve) => { finishSearch = resolve; }));
+            const wrapper = mount(GlobalSearch, {
+                props: { onOpenMovie: vi.fn(), onOpenPerson: vi.fn() },
+                global: { provide: { [SHELL_DATA_SOURCE as symbol]: source({ search }) } }
+            });
+            const query = state === 'minQuery' ? 'a' : 'arrival';
+            await wrapper.get('.search-input').setValue(query);
+            if (state !== 'minQuery') {
+                await vi.advanceTimersByTimeAsync(300);
+                if (state === 'noResults') finishSearch([]);
+                await flushPromises();
+            }
+            expect(wrapper.get('.search-status span').text()).toBe(itTranslations.search[state]);
+            const callCount = search.mock.calls.length;
+
+            await i18n.setLanguage('en');
+            await wrapper.vm.$nextTick();
+            expect(wrapper.get('.search-input').attributes('placeholder')).toBe(enTranslations.search.placeholder);
+            expect(wrapper.get('.search-input').attributes('aria-label')).toBe(enTranslations.search.placeholder);
+            expect(wrapper.get('.search-status span').text()).toBe(enTranslations.search[state]);
+            await i18n.setLanguage('it');
+            await wrapper.vm.$nextTick();
+            expect(wrapper.get('.search-status span').text()).toBe(itTranslations.search[state]);
+            expect((wrapper.get('.search-input').element as HTMLInputElement).value).toBe(query);
+            expect(search).toHaveBeenCalledTimes(callCount);
+            wrapper.unmount();
+            expect(i18n.listeners).toHaveLength(0);
+            consoleError.mockRestore();
+            localStorage.removeItem('movietracker_language');
+        }
+    );
+
+    it('mantiene il contesto dell’API durante la ricerca generale', async () => {
+        const searchMovies = vi.fn().mockResolvedValue([
+            { personId: 138, type: 'person', name: 'Quentin Tarantino' }
+        ]);
+        const api = { searchMovies };
+        Object.defineProperty(window, 'movieTracker', {
+            configurable: true,
+            writable: true,
+            value: { api }
+        });
+
+        await expect(shellDataSource.search('tarantino')).resolves.toEqual([
+            { personId: 138, type: 'person', name: 'Quentin Tarantino' }
+        ]);
+        expect(searchMovies).toHaveBeenCalledWith('tarantino', {
+            signal: undefined,
+            maxResults: 12
+        });
+        expect(searchMovies.mock.contexts[0]).toBe(api);
+    });
+
+    it('ricerca film e persone con debounce e apre il risultato selezionato', async () => {
+        const dataSource = source({
+            search: vi.fn().mockResolvedValue([
+                { id: 42, type: 'movie', title: 'Arrival', year: 2016 },
+                { personId: 7, type: 'person', name: 'Amy Adams', department: 'Acting' }
+            ])
+        });
+        const onOpenMovie = vi.fn();
+        const onOpenPerson = vi.fn();
+        const wrapper = mount(GlobalSearch, {
+            props: { onOpenMovie, onOpenPerson },
+            global: { provide: { [SHELL_DATA_SOURCE as symbol]: dataSource } }
+        });
+
+        await wrapper.get('.search-input').setValue('arr');
+        await vi.advanceTimersByTimeAsync(300);
+        await flushPromises();
+        expect(dataSource.search).toHaveBeenCalledWith('arr', expect.any(AbortSignal));
+        expect(wrapper.findAll('.search-result-item')).toHaveLength(2);
+
+        await wrapper.get('.search-input').trigger('keydown', { key: 'ArrowDown' });
+        await wrapper.get('.search-input').trigger('keydown', { key: 'Enter' });
+        expect(onOpenMovie).toHaveBeenCalledWith(42);
+        expect(onOpenPerson).not.toHaveBeenCalled();
+    });
+
+    it('tratta titoli esterni come testo e non come markup eseguibile', async () => {
+        const dataSource = source({
+            search: vi.fn().mockResolvedValue([
+                { id: 1, type: 'movie', title: '<img src=x onerror=alert(1)>', year: 2026 }
+            ])
+        });
+        const wrapper = mount(GlobalSearch, {
+            props: { onOpenMovie: vi.fn(), onOpenPerson: vi.fn() },
+            global: { provide: { [SHELL_DATA_SOURCE as symbol]: dataSource } }
+        });
+        await wrapper.get('.search-input').setValue('xx');
+        await vi.advanceTimersByTimeAsync(300);
+        await flushPromises();
+        expect(wrapper.get('.search-result-title').text()).toContain('<img');
+        expect(wrapper.find('.search-result-title img').exists()).toBe(false);
+    });
+
+    it('annulla la ricerca superata quando l’utente continua a digitare', async () => {
+        const signals: AbortSignal[] = [];
+        const search = vi.fn((query: string, signal?: AbortSignal) => {
+            if (signal) signals.push(signal);
+            if (query === 'arrival') return Promise.resolve([]);
+            return new Promise((resolve, reject) => signal?.addEventListener('abort', () => {
+                reject(new DOMException('Ricerca annullata', 'AbortError'));
+            }, { once: true }));
+        });
+        const wrapper = mount(GlobalSearch, {
+            props: { onOpenMovie: vi.fn(), onOpenPerson: vi.fn() },
+            global: { provide: { [SHELL_DATA_SOURCE as symbol]: source({ search }) } }
+        });
+
+        await wrapper.get('.search-input').setValue('arr');
+        await vi.advanceTimersByTimeAsync(300);
+        await wrapper.get('.search-input').setValue('arrival');
+        expect(signals[0].aborted).toBe(true);
+        await vi.advanceTimersByTimeAsync(300);
+        await flushPromises();
+
+        expect(search).toHaveBeenCalledTimes(2);
+        expect(wrapper.findAll('.search-result-item')).toHaveLength(0);
+    });
+
+    it('mantiene navigazione, contatori e azioni pubbliche della sidebar', async () => {
+        const onNavigate = vi.fn();
+        const onOpenCineClub = vi.fn();
+        const onReportIssue = vi.fn();
+        const wrapper = mount(SidebarNavigation, {
+            props: { onNavigate, onOpenCineClub, onReportIssue }
+        });
+        const exposed = wrapper.vm as unknown as {
+            setActive(page: 'watched'): void;
+            setCounts(counts: { watchlist: number; watched: number }): void;
+        };
+        exposed.setActive('watched');
+        exposed.setCounts({ watchlist: 3, watched: 12 });
+        await wrapper.vm.$nextTick();
+
+        expect(wrapper.get('[data-page="watched"]').classes()).toContain('active');
+        expect(wrapper.get('[data-page="watchlist"] .count-badge').text()).toBe('3');
+        expect(wrapper.get('[data-page="watched"] .count-badge').text()).toBe('12');
+        await wrapper.get('[data-page="stats"]').trigger('click');
+        await wrapper.get('.cineclub-btn').trigger('click');
+        await wrapper.get('#bug-report-btn').trigger('click');
+        expect(onNavigate).toHaveBeenCalledWith('stats');
+        expect(onOpenCineClub).toHaveBeenCalledOnce();
+        expect(onReportIssue).toHaveBeenCalledOnce();
+    });
+});

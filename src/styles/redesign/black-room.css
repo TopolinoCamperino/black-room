@@ -1,0 +1,701 @@
+
+
+.movie-card {
+  padding: 0;
+  border: 0;
+  /* La sagoma arrotondata vive su .movie-poster. Il wrapper resta rettangolare:
+     content-visibility applica paint containment e altrimenti ritaglia la data
+     collocata vicino all'angolo inferiore sinistro. */
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform-origin: 50% 80%;
+}
+
+/* ========================================================================== 
+   BLACK ROOM — organic cinematic interface
+   Layer finale del redesign: preserva i contratti DOM e ridisegna l'esperienza.
+   ========================================================================== */
+
+/* ---------- Atmosfera e tipografia ---------- */
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.34);
+  color: var(--text-1);
+}
+
+:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 4px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.025em;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--accent-soft-rgb), 0.18);
+  border-color: var(--bg-1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-soft-rgb), 0.34);
+}
+
+/* ---------- Directors, statistiche e classifiche ---------- */
+
+.director-card,
+.stats-card,
+.friends-lists-card,
+.profile-privacy,
+.profile-performance,
+.profile-account,
+.cineclub-counter-btn,
+.cineclub-utenti-member {
+  border-color: var(--border-1);
+  background: var(--bg-2);
+  box-shadow: none;
+}
+
+.director-card {
+  border-radius: 30px 30px 18px 52px;
+}
+
+.director-photo {
+  border-color: rgba(var(--accent-soft-rgb), 0.22);
+  box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.09);
+}
+
+.stats-layout {
+  gap: 20px;
+}
+
+.stats-card {
+  border-radius: 12px;
+}
+
+ .stats-card:nth-child(even) {
+  border-radius: 12px;
+}
+
+.stat-item {
+  border-color: var(--border-1);
+  border-radius: 12px;
+  background: rgba(var(--accent-soft-rgb), 0.04);
+}
+
+.stat-item > i {
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  background: rgba(var(--accent-soft-rgb), 0.1);
+  box-shadow: none;
+  color: var(--accent-soft);
+}
+
+.stat-item:nth-child(2) > i {
+  border-color: rgba(var(--sand-rgb), 0.32);
+  background: rgba(var(--sand-rgb), 0.1);
+  color: var(--play);
+}
+
+.stat-number {
+  color: var(--accent-soft);
+}
+
+/* Palette Sabbia limitata alle statistiche. */
+.statistics-dashboard {
+  --accent: var(--stats-sand);
+  --accent-soft: var(--stats-ivory);
+  --accent-2: var(--stats-sand);
+  --accent-rgb: var(--stats-sand-rgb);
+  --accent-soft-rgb: 244, 238, 228;
+  --accent-2-rgb: var(--stats-sand-rgb);
+  --play: var(--stats-sand);
+}
+
+.statistics-dashboard .stat-number,
+.statistics-dashboard .statistics-month strong,
+.statistics-dashboard .director-percentage-text {
+  color: var(--stats-ivory);
+}
+
+.statistics-dashboard .stat-item > i {
+  color: var(--stats-sand);
+  border-color: rgba(var(--stats-sand-rgb), 0.22);
+  background: rgba(var(--stats-sand-rgb), 0.1);
+  box-shadow: none;
+}
+
+.statistics-dashboard .statistics-card-heading h3 i,
+.statistics-dashboard .statistics-activity-empty i {
+  color: var(--stats-sand);
+}
+
+.statistics-dashboard .statistics-month-bar,
+.statistics-dashboard .director-progress-fill {
+  background: var(--stats-sand);
+  box-shadow: none;
+}
+
+.statistics-dashboard .statistics-month-bar { min-height: 0; }
+
+.statistics-dashboard .top-movie-item .movie-rank {
+  color: var(--text-2);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.statistics-dashboard .movie-user-rating {
+  color: var(--stats-rating);
+  background: transparent;
+  border-color: transparent;
+}
+
+.statistics-dashboard .director-item::before {
+  background: rgba(var(--stats-sand-rgb), 0.05);
+}
+
+.statistics-dashboard .director-item:hover {
+  border-color: rgba(var(--stats-sand-rgb), 0.2);
+}
+
+.statistics-dashboard .director-item:hover .director-photo-container {
+  border-color: rgba(var(--stats-sand-rgb), 0.38);
+  box-shadow: 0 0 16px rgba(var(--stats-sand-rgb), 0.12);
+}
+
+.top-movie-item,
+.director-item,
+.cineclub-member-item,
+.cineclub-top-film-item,
+.cineclub-visti-rating-row {
+  border-color: var(--border-1);
+  border-radius: 15px 26px 15px 26px;
+  background: rgba(var(--accent-soft-rgb), 0.03);
+}
+
+.director-progress-fill {
+  background: var(--gradient-accent);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.18);
+}
+
+/* ---------- Profilo e amici ---------- */
+
+.profile-container {
+  max-width: 940px;
+}
+
+.profile-header {
+  border-color: var(--border-1);
+  border-radius: 12px;
+  background: var(--bg-2);
+}
+
+.profile-avatar img {
+  border-color: var(--accent);
+  background: var(--bg-3);
+  box-shadow: none;
+}
+
+.profile-privacy {
+  border-radius: 12px;
+}
+
+.profile-performance {
+  border-radius: 12px;
+}
+
+.profile-account {
+  border-radius: 12px;
+}
+
+.privacy-item,
+.account-item {
+  border-color: var(--border-1);
+  border-radius: 8px;
+  background: rgba(var(--accent-soft-rgb), 0.035);
+}
+
+.account-info > i {
+  border: 1px solid var(--border-1);
+  border-radius: 8px;
+  background: rgba(var(--accent-soft-rgb), 0.06);
+  color: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-slider,
+.cineclub-toggle-input:checked + .cineclub-toggle-slider {
+  background: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-slider::before,
+.cineclub-toggle-input:checked + .cineclub-toggle-slider::before {
+  background: var(--text-on-accent);
+}
+
+.friendlist-layout {
+  gap: 20px;
+}
+
+.friends-lists-card {
+  border-radius: 12px;
+}
+
+#friendlist-page .friends-lists-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.friend-avatar {
+  background: rgba(var(--accent-soft-rgb), 0.12);
+  color: var(--accent-soft);
+}
+
+.cineclub-visti-modal-overlay {
+  background: rgba(1, 6, 8, 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.cineclub-visti-modal {
+  border-color: var(--border-2);
+  border-radius: 30px 62px 30px 62px;
+  background: rgba(5, 19, 23, 0.97);
+}
+
+/* ---------- Authentication ---------- */
+
+.auth-gate {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(var(--accent-rgb), 0.11), transparent 28rem),
+    radial-gradient(circle at 86% 82%, rgba(var(--sand-rgb), 0.055), transparent 30rem),
+    var(--bg-0);
+}
+
+.auth-gate-background {
+  opacity: 1;
+}
+
+.auth-gate-background::before,
+.auth-gate-background::after {
+  position: absolute;
+  bottom: -22%;
+  width: 40vw;
+  min-width: 360px;
+  height: 76vh;
+  min-height: 540px;
+  border: 1px solid rgba(var(--accent-soft-rgb), 0.08);
+  border-bottom: 0;
+  border-radius: 50% 50% 20px 20px;
+  content: '';
+}
+
+.auth-gate-background::before { left: -12vw; transform: rotate(8deg); }
+.auth-gate-background::after { right: -13vw; transform: rotate(-10deg); }
+
+.auth-float-poster {
+  width: 7px !important;
+  height: 7px !important;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft) !important;
+  box-shadow: 0 0 20px rgba(var(--accent-soft-rgb), 0.6);
+  opacity: 0.58;
+}
+
+.auth-gate-content {
+  width: min(490px, calc(100vw - 32px));
+  border-color: var(--border-2);
+  border-radius: 34px 68px 34px 68px;
+  background: rgba(4, 17, 21, 0.84);
+  box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.auth-gate-header .logo {
+  max-height: 138px;
+  overflow: hidden;
+}
+
+.auth-gate-tabs {
+  border-color: var(--border-1);
+  border-radius: 16px 28px 16px 28px;
+  background: rgba(var(--accent-soft-rgb), 0.035);
+}
+
+.auth-tab {
+  border-radius: 12px 24px 12px 24px;
+}
+
+.confirm-email-card {
+  padding: 28px;
+  border: 1px solid var(--border-1);
+  border-radius: 24px 44px 24px 44px;
+  background: rgba(var(--accent-soft-rgb), 0.035);
+}
+
+.reset-container {
+  width: min(460px, calc(100vw - 32px));
+  max-width: none;
+  padding: 38px;
+  border: 1px solid var(--border-2);
+  border-radius: 34px 66px 34px 66px;
+  background: rgba(4, 17, 21, 0.9);
+  box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
+  color: var(--text-1);
+  backdrop-filter: blur(22px);
+}
+
+.reset-container .logo {
+  max-height: 130px;
+  margin-bottom: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.reset-container .logo img {
+  width: min(340px, 100%);
+  margin-inline: auto;
+  mix-blend-mode: normal;
+  filter: contrast(1.08) saturate(0.78);
+}
+
+.reset-container .subtitle,
+.reset-container .password-requirements,
+.reset-container label,
+.reset-container .back-link {
+  color: var(--text-2);
+}
+
+.reset-container input {
+  border: 1px solid var(--border-1);
+  border-radius: 15px 25px 15px 25px;
+  background: rgba(var(--accent-soft-rgb), 0.04);
+  color: var(--text-1);
+}
+
+.reset-container input:focus {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.075);
+}
+
+.reset-container .btn {
+  border: 1px solid rgba(var(--accent-soft-rgb), 0.34);
+  border-radius: 15px 27px 15px 27px;
+  background: var(--accent-soft);
+  color: var(--text-on-accent);
+  box-shadow: var(--glow-accent-soft);
+}
+
+.reset-container .error-message,
+.reset-container .success-message {
+  border-radius: 15px 25px 15px 25px;
+}
+
+/* ---------- Modali ---------- */
+
+.modal-backdrop,
+.random-overlay-backdrop {
+  background: rgba(1, 6, 8, 0.82);
+  backdrop-filter: blur(14px) saturate(0.8);
+}
+
+.modal-content,
+.random-movie-card,
+.cineclub-date-conflict-card {
+  border-color: var(--border-2);
+  border-radius: 30px 64px 30px 64px;
+  background:
+    linear-gradient(145deg, rgba(11, 34, 39, 0.96), rgba(3, 14, 18, 0.98)),
+    var(--bg-2);
+  box-shadow: var(--shadow-3), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+/* Il ritorno alla vista precedente e una navigazione, non un pulsante di chiusura. */
+.modal-close.back-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: var(--text-2);
+  font-size: 1.2rem;
+  box-shadow: none;
+  transition: color var(--dur-2), transform var(--dur-2) var(--ease-out);
+}
+
+.modal-close.back-btn:hover {
+  background: transparent;
+  color: var(--accent-soft);
+  transform: translateX(-3px);
+}
+
+.modal-close.back-btn:active {
+  transform: translateX(-1px) scale(0.94);
+}
+
+.modal-close.back-btn:focus-visible {
+  border-radius: var(--r-sm);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.watched-form-content,
+.director-modal-content,
+.view-rating-content,
+.auth-modal-content,
+.bug-report-content {
+  border-radius: 28px 58px 28px 58px;
+}
+
+.watched-form-header,
+.director-modal-header,
+.view-rating-header,
+.modal-header {
+  border-color: var(--border-1);
+}
+
+.movie-poster-section img,
+.view-rating-poster,
+.director-modal-photo img {
+  border: 1px solid var(--border-1);
+  border-radius: 20px 20px 14px 34px;
+}
+
+.rating-display,
+.cineclub-watched-toggle-row,
+.cineclub-conflict-dates,
+.comment-section {
+  border-color: var(--border-1);
+  border-radius: 17px 28px 17px 28px;
+  background: rgba(var(--accent-soft-rgb), 0.04);
+}
+
+input[type='range'] {
+  background: linear-gradient(90deg, var(--accent) var(--fill, 70%), var(--bg-4) var(--fill, 70%));
+}
+
+input[type='range']::-webkit-slider-thumb {
+  border-color: var(--accent);
+  background: var(--text-on-accent);
+}
+
+.random-movie-card::before {
+  position: absolute;
+  inset: 18px;
+  z-index: -1;
+  border: 1px solid rgba(var(--accent-soft-rgb), 0.06);
+  border-radius: 24px 54px 24px 54px;
+  content: '';
+  pointer-events: none;
+}
+
+.dice {
+  filter: drop-shadow(0 8px 30px rgba(var(--accent-rgb), 0.28));
+}
+
+.random-movie-poster {
+  border-radius: 26px 26px 17px 44px;
+  box-shadow: var(--shadow-3), 0 0 68px rgba(var(--accent-rgb), 0.18);
+}
+
+/* ---------- Stati e feedback ---------- */
+
+.notification {
+  border-color: var(--border-2);
+  border-radius: 17px 29px 17px 29px;
+  background: rgba(3, 16, 20, 0.96);
+}
+
+.empty-state,
+.cineclub-stub-page,
+.cineclub-visti-empty,
+.cineclub-da-vedere-empty,
+.cineclub-utenti-empty {
+  border: 1px dashed var(--border-2);
+  border-radius: 26px 48px 26px 48px;
+  background: rgba(var(--accent-soft-rgb), 0.025);
+}
+
+.empty-state i,
+.cineclub-stub-page > i,
+.cineclub-visti-empty > i,
+.cineclub-da-vedere-empty > i {
+  color: var(--accent);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.spinner {
+  border-color: rgba(var(--accent-soft-rgb), 0.12);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent-soft);
+}
+
+.skeleton-card,
+.movie-card.skeleton,
+.director-card-skeleton {
+  border: 1px solid var(--border-1);
+  border-radius: 28px 28px 18px 44px;
+  background: var(--bg-2);
+}
+
+.skeleton-card::after,
+.movie-card.skeleton::after,
+.director-card-skeleton::after {
+  background: linear-gradient(100deg, transparent 30%, rgba(var(--accent-soft-rgb), 0.065) 50%, transparent 70%);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1180px) {
+  :root {
+    --content-pad: 24px;
+    --sidebar-w: 214px;
+  }
+
+  .stats-layout,
+  .friendlist-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --sidebar-w: 82px;
+    --content-pad: 18px;
+  }
+
+  #app {
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .cineclub-btn {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  #app {
+    display: block;
+    padding: 6px;
+  }
+
+  /* Nel CineClub la navigazione è affidata al pull-tab "Film".
+     Non riattivare come barra inferiore la sidebar già collassata. */
+
+  .language-switcher {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .language-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .language-btn .flag-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .search-results {
+    position: fixed;
+    top: 84px;
+    right: 13px;
+    left: 13px;
+    width: auto;
+    max-height: min(480px, calc(100vh - 170px));
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-controls {
+    width: 100%;
+  }
+
+  .list-search-container,
+  .list-search-input {
+    width: 100%;
+  }
+
+  .movie-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 13px;
+  }
+
+  .movie-title {
+    font-size: 0.9rem;
+  }
+
+  .form-row,
+  .watched-form-row-1,
+  .view-rating-body {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-header,
+  .account-item,
+  .privacy-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .account-btn,
+  .export-buttons {
+    width: 100%;
+  }
+
+  .export-buttons .account-btn {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .modal {
+    padding: 9px;
+  }
+
+  .modal-content,
+  .random-movie-card {
+    max-height: 94vh;
+    border-radius: 24px 42px 24px 42px;
+  }
+
+  .random-close-btn {
+    top: 12px;
+    right: 12px;
+  }
+
+  .movie-detail {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .movie-detail .movie-poster {
+    width: min(230px, 72%);
+    margin-inline: auto;
+  }
+}

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, tipi, test e build renderer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  supabase:
+    name: Migrazioni, RLS, Edge Functions e drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prepara chiavi provider fittizie per i test dei confini
+        run: cp supabase/functions/.env.example supabase/functions/.env
+      - run: npm run supabase:start
+      - run: npm run test:phase2:ci
+      - run: npm run supabase:db:diff:check
+      - name: Arresta Supabase locale
+        if: always()
+        run: npm run supabase:stop
+
+  package-windows:
+    name: Pacchetto Windows senza segreti
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run pack-win
+      - run: npm run verify:package
+      - run: npm run smoke:package:win

@@ -1,0 +1,237 @@
+/* ==========================================================================
+   MOTION — keyframes globali, supporto effects.js (aurora, breath, ripple),
+   rispetto di prefers-reduced-motion
+   ========================================================================== */
+
+/* ==========================================================================
+   AURORA ORBS (iniettati da effects.js injectAuroraOrbs)
+   ========================================================================== */
+
+.aurora-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.aurora-orb-1 {
+  width: 44vw;
+  height: 44vw;
+  left: -12vw;
+  top: -14vh;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.20) 0%, transparent 65%);
+  animation: orb-drift-1 26s var(--ease-in-out) infinite alternate;
+}
+.aurora-orb-2 {
+  width: 36vw;
+  height: 36vw;
+  right: -10vw;
+  top: 8vh;
+  background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.16) 0%, transparent 65%);
+  animation: orb-drift-2 32s var(--ease-in-out) infinite alternate;
+}
+.aurora-orb-3 {
+  width: 40vw;
+  height: 40vw;
+  left: 30vw;
+  bottom: -22vh;
+  background: radial-gradient(circle, rgba(var(--accent-bright-rgb), 0.10) 0%, transparent 65%);
+  animation: orb-drift-3 38s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes orb-drift-1 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(6vw, 5vh) scale(1.12); }
+}
+@keyframes orb-drift-2 {
+  from { transform: translate(0, 0) scale(1.05); }
+  to { transform: translate(-5vw, 7vh) scale(0.94); }
+}
+@keyframes orb-drift-3 {
+  from { transform: translate(0, 0) scale(0.96); }
+  to { transform: translate(4vw, -6vh) scale(1.1); }
+}
+
+/* ==========================================================================
+   BREATH LAYERS (effects.js injectBreathLayers) — opacity animata via CSS
+   ========================================================================== */
+
+.breath-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+.breath-layer-1 {
+  background: radial-gradient(50% 40% at 20% 15%, rgba(var(--accent-rgb), 0.10), transparent 70%);
+  animation: breathe 11s ease-in-out infinite;
+}
+.breath-layer-2 {
+  background: radial-gradient(42% 36% at 82% 20%, rgba(var(--accent-2-rgb), 0.09), transparent 70%);
+  animation: breathe 14s ease-in-out 2s infinite;
+}
+.breath-layer-3 {
+  background: radial-gradient(46% 40% at 75% 85%, rgba(var(--sand-rgb), 0.05), transparent 70%);
+  animation: breathe 17s ease-in-out 4s infinite;
+}
+.breath-layer-4 {
+  background: radial-gradient(38% 34% at 12% 82%, rgba(var(--accent-bright-rgb), 0.06), transparent 70%);
+  animation: breathe 13s ease-in-out 6s infinite;
+}
+.breath-layer-5 {
+  background: radial-gradient(34% 30% at 50% 50%, rgba(var(--accent-bright-rgb), 0.05), transparent 70%);
+  animation: breathe 19s ease-in-out 8s infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   SIDEBAR PARTICLES CANVAS (effects.js SidebarParticles)
+   ========================================================================== */
+
+#sidebar-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.sidebar > *:not(#sidebar-particle-canvas) { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   RIPPLE (effects.js attachRipple → .ripple-active)
+   ========================================================================== */
+
+.btn-primary, .btn-save, .auth-submit-btn,
+#bug-report-send, #send-friend-request,
+#confirmation-confirm, #watched-form-save {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.35) 0%, transparent 60%);
+  animation: ripple-wave 0.55s var(--ease-out);
+  pointer-events: none;
+}
+@keyframes ripple-wave {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* ==========================================================================
+   CONTATORI (effects.js animateCounter)
+   ========================================================================== */
+
+.stat-number.counting { color: var(--accent-soft); }
+.stat-number.count-done { animation: count-pop 0.4s var(--ease-spring); }
+@keyframes count-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   CLASSI GIOCOSE USATE DAL JS (pulse/glow su pulsanti)
+   ========================================================================== */
+
+.pulse-animation { animation: btn-pulse 0.6s var(--ease-spring); }
+@keyframes btn-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.glow-animation { animation: btn-glow 0.8s var(--ease-out); }
+@keyframes btn-glow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.055); opacity: 0.86; }
+}
+
+/* ==========================================================================
+   KEYFRAME UTILITY GLOBALI
+   ========================================================================== */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+/* ==========================================================================
+   MODALITÀ LITE — profilo persistente scelto dall'utente o dall'hardware
+   ========================================================================== */
+
+html.low-performance-mode {
+  scroll-behavior: auto;
+}
+
+html.low-performance-mode .aurora-orb,
+html.low-performance-mode .breath-layer,
+html.low-performance-mode #sidebar-particle-canvas,
+html.low-performance-mode body::before,
+html.low-performance-mode body::after {
+  display: none !important;
+  animation: none !important;
+}
+
+html.low-performance-mode :is(
+  .movie-card,
+  .movie-list-item,
+  .director-card,
+  .stats-card,
+  .modal,
+  .modal-content,
+  .sidebar,
+  .header,
+  .action-btn,
+  .skeleton,
+  .shimmer
+) {
+  animation: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+html.low-performance-mode .movie-card,
+html.low-performance-mode .director-card {
+  transform: none !important;
+}
+
+/* ==========================================================================
+   REDUCED MOTION — disattiva tutto il non essenziale
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  body::after { animation: none; }
+  .aurora-orb, .breath-layer { display: none; }
+  .movie-card.card-hidden, .director-card.card-hidden { opacity: 1; transform: none; }
+}

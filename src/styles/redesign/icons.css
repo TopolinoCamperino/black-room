@@ -1,0 +1,102 @@
+/* Generato da scripts/generate-icon-css.mjs. Non modificare a mano. */
+@import '@fortawesome/fontawesome-free/css/solid.min.css';
+
+.fa-solid,.fas,.fa {
+  --_fa-family: var(--fa-family, var(--fa-style-family, 'Font Awesome 7 Free'));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  display: var(--fa-display, inline-block);
+  font-family: var(--_fa-family);
+  font-feature-settings: normal;
+  font-style: normal;
+  font-synthesis: none;
+  font-variant: normal;
+  font-weight: var(--fa-style, 900);
+  line-height: 1;
+  text-align: center;
+  text-rendering: auto;
+  width: var(--fa-width, 1.25em);
+}
+
+:is(.fas,.fa-solid,.fa)::before { content: var(--fa)/""; }
+@supports not (content: ""/"") {
+  :is(.fas,.fa-solid,.fa)::before { content: var(--fa); }
+}
+
+.fa-spin { animation: fa-spin 2s infinite linear; }
+@keyframes fa-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .fa-spin { animation-duration: 2s !important; animation-iteration-count: infinite !important; }
+}
+
+.fa-arrow-left{--fa:"\f060"}
+.fa-arrow-right{--fa:"\f061"}
+.fa-bell{--fa:"\f0f3"}
+.fa-bookmark{--fa:"\f02e"}
+.fa-cake-candles{--fa:"\f1fd"}
+.fa-calendar-alt,.fa-calendar-days{--fa:"\f073"}
+.fa-calendar-check{--fa:"\f274"}
+.fa-calendar-plus{--fa:"\f271"}
+.fa-calendar-xmark{--fa:"\f273"}
+.fa-calendar{--fa:"\f133"}
+.fa-chart-bar{--fa:"\f080"}
+.fa-chart-column{--fa:"\e0e3"}
+.fa-chart-line{--fa:"\f201"}
+.fa-check-circle{--fa:"\f058"}
+.fa-check{--fa:"\f00c"}
+.fa-chevron-down{--fa:"\f078"}
+.fa-chevron-left{--fa:"\f053"}
+.fa-chevron-right{--fa:"\f054"}
+.fa-chevron-up{--fa:"\f077"}
+.fa-clapperboard{--fa:"\e131"}
+.fa-clock{--fa:"\f017"}
+.fa-comment{--fa:"\f075"}
+.fa-copy{--fa:"\f0c5"}
+.fa-dice{--fa:"\f522"}
+.fa-download{--fa:"\f019"}
+.fa-edit{--fa:"\f044"}
+.fa-ellipsis{--fa:"\f141"}
+.fa-envelope-open-text{--fa:"\f658"}
+.fa-envelope{--fa:"\f0e0"}
+.fa-exclamation-triangle,.fa-triangle-exclamation{--fa:"\f071"}
+.fa-eye{--fa:"\f06e"}
+.fa-file-code{--fa:"\f1c9"}
+.fa-file-csv{--fa:"\f6dd"}
+.fa-film{--fa:"\f008"}
+.fa-gauge-high{--fa:"\f625"}
+.fa-home{--fa:"\f015"}
+.fa-info-circle,.fa-circle-info{--fa:"\f05a"}
+.fa-key{--fa:"\f084"}
+.fa-layer-group{--fa:"\f5fd"}
+.fa-list{--fa:"\f03a"}
+.fa-location-dot,.fa-map-marker-alt{--fa:"\f3c5"}
+.fa-lock{--fa:"\f023"}
+.fa-paper-plane{--fa:"\f1d8"}
+.fa-pause{--fa:"\f04c"}
+.fa-play{--fa:"\f04b"}
+.fa-plus{--fa:"\+"}
+.fa-question-circle{--fa:"\f059"}
+.fa-redo{--fa:"\f01e"}
+.fa-rotate{--fa:"\f2f1"}
+.fa-search,.fa-magnifying-glass{--fa:"\f002"}
+.fa-sign-in-alt{--fa:"\f2f6"}
+.fa-sign-out-alt{--fa:"\f2f5"}
+.fa-solid{--_fa-family:var(--fa-family,var(--fa-style-family,"Font Awesome 7 Free"));-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:var(--fa-display,inline-block);font-family:var(--_fa-family);font-feature-settings:normal;font-style:normal;font-synthesis:none;font-variant:normal;font-weight:var(--fa-style,900);line-height:1;text-align:center;text-rendering:auto;width:var(--fa-width,1.25em)}
+.fa-spinner{--fa:"\f110"}
+.fa-star{--fa:"\f005"}
+.fa-thumbs-up{--fa:"\f164"}
+.fa-th{--fa:"\f00a"}
+.fa-times,.fa-xmark{--fa:"\f00d"}
+.fa-times-circle{--fa:"\f057"}
+.fa-trash-alt{--fa:"\f2ed"}
+.fa-trash{--fa:"\f1f8"}
+.fa-trophy{--fa:"\f091"}
+.fa-undo{--fa:"\f0e2"}
+.fa-up-right-from-square{--fa:"\f35d"}
+.fa-user-check{--fa:"\f4fc"}
+.fa-user-group{--fa:"\f500"}
+.fa-user-minus{--fa:"\f503"}
+.fa-user-plus{--fa:"\f234"}
+.fa-users{--fa:"\f0c0"}
+.fa-user{--fa:"\f007"}
+.fa-video{--fa:"\f03d"}

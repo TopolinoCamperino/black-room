@@ -1,0 +1,78 @@
+.personal-movie-list-page .collection-toolbar {
+    display: grid;
+    grid-template-columns: minmax(160px, 320px) 206px auto;
+    align-items: center;
+    justify-content: start;
+}
+.personal-movie-list-page .collection-toolbar--random {
+    grid-template-columns: minmax(160px, 320px) auto 206px auto;
+}
+.personal-movie-list-page .list-search-container {
+    width: 100%;
+    max-width: 320px;
+}
+.personal-movie-list-page .collection-empty {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 300px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.personal-movie-list-page .random-watchlist-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+    white-space: nowrap;
+    border: 1px solid var(--status-watchlist-border);
+    border-radius: 6px;
+    background: var(--status-watchlist-bg);
+    color: var(--status-watchlist-text);
+}
+.personal-movie-list-page .random-watchlist-btn:hover:not(:disabled) {
+    background: var(--status-watchlist-hover);
+    border-color: var(--status-watchlist);
+}
+.personal-movie-list-page .random-watchlist-btn:focus-visible {
+    outline: 2px solid var(--status-watchlist);
+    outline-offset: 3px;
+}
+.personal-movie-list-page .random-watchlist-btn:disabled {
+    cursor: not-allowed;
+}
+@media (max-width: 1000px) {
+    .personal-movie-list-page .collection-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+    .personal-movie-list-page .collection-toolbar:not(.collection-toolbar--random) .list-search-container { grid-column: 1 / -1; }
+    .personal-movie-list-page .collection-sort { width: 100%; }
+}
+@media (max-width: 600px) {
+    .personal-movie-list-page .list-search-container { min-width: 0; max-width: none; }
+    .personal-movie-list-page .collection-sort,
+    .personal-movie-list-page .view-controls { grid-column: 1 / -1; }
+    .personal-movie-list-page .view-toggle { display: flex; width: 100%; }
+    .personal-movie-list-page .view-btn { flex: 1; min-width: 0; }
+    .personal-movie-list-page .collection-empty { min-height: 240px; }
+}
+/* Keep the same independent list/inspector scrolling through the club wrappers. */
+.club-workspace:has(.cineclub-collection-page) > .club-identity {
+    min-height: 44px;
+    padding-block: 0;
+    margin-bottom: 20px;
+    border-bottom: 0;
+}
+.club-workspace:has(.cineclub-collection-page) .club-identity .club-identity-name h1 {
+    font: 800 20px/1.3 var(--font-body);
+}
+.club-workspace:has(.cineclub-collection-page) .club-identity .club-header-actions { flex-direction: row; }
+@media (min-width: 1181px) {
+    #app .page.active:has(.cineclub-collection-page .collection-body--list) :is(#cineclub-vue-root, [data-testid="cineclub-feature"], .club-workspace, .cineclub-dashboard-page, .cineclub-social-layout, .cineclub-program, #club-program-panel, .cineclub-page, .cineclub-da-vedere-container, .cineclub-visti-container) {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+    }
+    .club-workspace:has(.cineclub-collection-page) > .club-identity,
+    .cineclub-program:has(.cineclub-collection-page) > .cineclub-program-toolbar { flex-shrink: 0; }
+}

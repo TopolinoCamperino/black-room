@@ -1,0 +1,124 @@
+RIPROGETTAZIONE BLACK ROOM - ORDINE DI PRIORITA
+
+Premessa
+L'app e attualmente in sviluppo e gira soltanto sul PC locale. Conviene quindi
+procedere in modo incrementale, senza una riscrittura totale.
+
+1. Adottare ufficialmente un'architettura "Supabase-first" con cache locale leggera
+   - Usare Supabase/Postgres come unica fonte di verita per liste, voti,
+     recensioni, profili, amicizie e CineClub.
+   - Considerare login e connessione Internet requisiti normali per utilizzare
+     l'app.
+   - Usare una cache locale leggera soltanto per velocizzare avvio, letture e
+     contenuti recenti. La cache deve essere eliminabile e mai autorevole.
+   - Non implementare un motore di sincronizzazione offline, code di modifiche o
+     risoluzione dei conflitti tra SQLite e Supabase.
+   - Eseguire dal client solo le operazioni protette da RLS e spostare service key,
+     operazioni amministrative e segreti nelle Supabase Edge Functions.
+   - Documentare questa scelta e rimuovere dalle specifiche la promessa di un uso
+     completo senza Internet o senza login.
+
+2. Mettere in sicurezza il packaging prima della prima distribuzione
+   - Escludere .env, database locali, file JSON e dati di sviluppo dalla build.
+   - Mantenere nel client soltanto la chiave pubblica/publishable di Supabase,
+     protetta dalle policy RLS.
+   - Eliminare completamente la service key Supabase dall'app desktop.
+   - Spostare operazioni amministrative, service key e segreti di TMDb/OMDb nelle
+     Supabase Edge Functions.
+   - Non serve ruotare subito la service key se repository e build non hanno mai
+     lasciato il PC, ma va rimossa prima di qualsiasi condivisione.
+
+3. Creare una rete minima di test prima del refactoring
+   - Aggiungere lo script npm test.
+   - Testare almeno login, watchlist, film visti, rating, statistiche e CineClub.
+   - Aggiungere test di integrazione con uno stack Supabase locale per query, RLS,
+     migrazioni ed Edge Functions.
+   - Aggiungere 2-3 smoke test Electron end-to-end per avvio, login e flusso film.
+   - Conservare l'attuale comportamento come baseline.
+
+4. Eliminare progressivamente il server Express locale
+   - Usare il client Supabase nel renderer con chiave pubblica, sessione utente e
+     policy RLS per le normali operazioni sui dati.
+   - Usare Edge Functions autenticate per service key, operazioni amministrative,
+     proxy TMDb/OMDb e qualsiasi segreto.
+   - Rimuovere server HTTP localhost, porta fissa, CORS, route duplicate e proxy
+     locali quando tutte le funzioni sono state migrate.
+   - Limitare Electron main e preload a funzionalita realmente desktop: finestra,
+     deep link, dialog di sistema e lifecycle.
+   - Nel frattempo, limitare Express a 127.0.0.1 e rimuovere immediatamente
+     l'esposizione statica di /data.
+
+5. Separare chiaramente i livelli applicativi
+   - UI e componenti.
+   - Stato applicativo e sessione utente.
+   - Logica di dominio e casi d'uso: liste, rating, statistiche e CineClub.
+   - Repository Supabase come unico accesso ai dati persistenti.
+   - Client per Edge Functions e servizi TMDb/OMDb.
+   - Adapter di cache IndexedDB, limitato a dati di lettura eliminabili.
+   - Evitare che componenti e pagine eseguano direttamente query Supabase, fetch,
+     SQL o logica di invalidazione della cache.
+
+6. Introdurre TypeScript e Vite
+   - Partire dai modelli condivisi, dal data layer Supabase, dalle Edge Functions
+     e dai pochi contratti IPC realmente necessari.
+   - Tipizzare modelli come Movie, UserMovie, Rating, Friend e CineClubProposal.
+   - Generare i tipi TypeScript direttamente dallo schema Supabase.
+   - Migrare gradualmente i file JavaScript, senza bloccare lo sviluppo.
+
+7. Smontare app.js prima di aggiungere molte altre feature
+   - Estrarre navigazione, movie actions, rating, statistiche, amici e modali in
+     moduli autonomi.
+   - Trasformarlo da controller globale a semplice punto di composizione dell'app.
+   - Centralizzare sessione, errori, notifiche, query Supabase e invalidazione
+     della cache, eliminando le implementazioni duplicate.
+
+8. Introdurre Vue 3 progressivamente
+   - Cominciare da una feature isolata, per esempio CineClub o statistiche.
+   - Successivamente migrare card, modali, autenticazione e pagine principali.
+   - Usare Pinia solo per lo stato realmente condiviso, evitando un unico store
+     gigantesco.
+   - Non convertire tutto in una sola operazione.
+
+9. Formalizzare schema, migrazioni e policy Supabase
+   - Usare Supabase CLI con migrazioni timestampate e riproducibili.
+   - Usare supabase/migrations come unica fonte di verita dello schema remoto.
+   - Preparare uno stack Supabase locale con seed riproducibile per sviluppo e test.
+   - Versionare e testare tabelle, funzioni, trigger e policy RLS insieme.
+   - Generare nuovamente i tipi TypeScript dopo ogni modifica dello schema.
+   - Eliminare script manuali duplicati e script come "disable RLS temporarily".
+   - Dopo aver verificato che non contengano dati necessari, rimuovere schema e
+     adapter SQLite/JSON usati come database alternativi.
+
+10. Aggiornare Electron e le dipendenze
+    - Farlo dopo aver predisposto i test essenziali.
+    - Aggiornare Electron 27 per tappe controllate.
+    - Aggiornare Supabase, Electron Builder, Vite e Vitest.
+    - Rimuovere Express, CORS, body-parser, better-sqlite3, wait-on e altre
+      dipendenze locali quando la migrazione Supabase-first e completata.
+    - Verificare build, deep link, login, RLS, Edge Functions e cache dopo ogni
+      gruppo di aggiornamenti.
+
+11. Rafforzare il renderer
+    - Aggiungere una Content Security Policy.
+    - Installare localmente font, icone e librerie oggi caricate da CDN.
+    - Ridurre innerHTML e sanificare i contenuti esterni.
+    - Validare gli URL aperti esternamente e mittenti e argomenti IPC.
+    - Isolare la cache per utente, applicare TTL e invalidarla dopo mutazioni,
+      logout o cambio account.
+    - Non conservare service key o altri segreti in localStorage, IndexedDB o
+      configurazioni incluse nella build.
+
+12. Allineare documentazione e automazione
+    - Correggere README e specifiche indicando chiaramente che login e connessione
+      sono necessari e che Supabase e la fonte di verita.
+    - Documentare che la cache locale migliora le prestazioni ma non offre una
+      modalita offline completa.
+    - Aggiungere lint, type-check, test, verifica delle migrazioni e build in CI.
+    - Preparare una checklist di release che controlli l'assenza di .env, service
+      key, database e dati personali.
+
+Priorita immediata
+Le prime quattro attivita vanno completate prima di ampliare ulteriormente
+l'app. Vue e la riorganizzazione completa dell'interfaccia vengono dopo: prima
+occorre consolidare Supabase come unica fonte di verita, rendere sicura la futura
+distribuzione, creare test affidabili e rimuovere gradualmente il server locale.

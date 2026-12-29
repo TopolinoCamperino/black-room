@@ -1,0 +1,184 @@
+/* ==========================================================================
+   WATCH-TRACKER — DESIGN TOKENS
+   Mood: "Black Room" — camera cinematografica organica, nero petrolio,
+   luce sabbia morbida e superfici che emergono dal buio.
+   Unica fonte di verità per colori, spazi, raggi, ombre e motion.
+   ========================================================================== */
+
+:root {
+  /* ---------- Superfici (near-black bluastro) ---------- */
+  --bg-0: #010608;            /* profondità massima (backdrop, overlay) */
+  --bg-1: #020A0D;            /* base app */
+  --bg-2: #07161B;            /* surface: card, pannelli */
+  --bg-3: #0C2228;            /* elevated: hover, dropdown */
+  --bg-4: #12343B;            /* overlay: stati attivi */
+  --bg-glass: rgba(5, 19, 23, 0.72);
+  --bg-glass-strong: rgba(3, 13, 17, 0.94);
+
+  /* ---------- Palette Sabbia condivisa ---------- */
+  --sand: #C5AE89;
+  --sand-soft: #E4D4BC;
+  --sand-dark: #A98E69;
+  --sand-shadow: #6F5C41;
+  --sand-ivory: #F4EEE4;
+  --sand-rgb: 197, 174, 137;
+  --sand-soft-rgb: 228, 212, 188;
+  --sand-dark-rgb: 169, 142, 105;
+  --sand-ivory-rgb: 244, 238, 228;
+  --accent: var(--sand);
+  --accent-soft: var(--sand-soft);
+  --accent-2: var(--sand-dark);
+  --accent-3: var(--sand-ivory);
+  --accent-rgb: var(--sand-rgb);
+  --accent-soft-rgb: var(--sand-soft-rgb);
+  --accent-2-rgb: var(--sand-dark-rgb);
+  --accent-bright-rgb: var(--sand-ivory-rgb);
+  --gradient-accent: linear-gradient(125deg, var(--sand-ivory) 0%, var(--sand-soft) 46%, var(--sand) 100%);
+  --gradient-accent-soft: linear-gradient(135deg, rgba(var(--accent-soft-rgb), 0.13), rgba(var(--accent-2-rgb), 0.07));
+  --gradient-playful: linear-gradient(120deg, var(--sand-soft) 0%, var(--sand) 52%, var(--sand-ivory) 100%);
+
+  /* ---------- Azioni play / successo ---------- */
+  --play: var(--sand);
+  --play-dark: var(--sand-dark);
+  --play-glow: rgba(var(--sand-rgb), 0.28);
+
+  /* ---------- Semantici ---------- */
+  --amber: #F4BE62;           /* stelle, rating, preferiti */
+  --amber-soft: #FFD98D;
+  --danger: #FF7C8C;
+  --danger-dark: #D95166;
+  --info: var(--sand);
+
+  /* ---------- Stati lista (color-coded) ---------- */
+  --status-watchlist: #83A9D4;
+  --status-watchlist-bg: #1B2E46;
+  --status-watchlist-border: #54769F;
+  --status-watchlist-text: #D2E3F7;
+  --status-watchlist-hover: #263F60;
+  --status-watched: #85B59A;
+  --status-watched-bg: #1B3329;
+  --status-watched-border: #527D65;
+  --status-watched-text: #CEE8D7;
+  --status-watched-hover: #264638;
+  --status-favorite: #F4BE62;
+
+  /* Azioni secondarie: tinte contenute, riconoscibili anche a riposo. */
+  --action-club-bg: #30263C;
+  --action-club-border: #78628D;
+  --action-club-text: #DDCDEB;
+  --action-club-hover: #40314F;
+  --action-review-bg: #34301E;
+  --action-review-border: #827349;
+  --action-review-text: #F0D99C;
+  --action-remove-bg: #362125;
+  --action-remove-border: #86545B;
+  --action-remove-text: #E6BBC1;
+  --action-neutral-bg: #152C34;
+  --action-neutral-border: #365660;
+  --action-neutral-text: #D4E3E6;
+
+  /* Statistiche: palette Sabbia, neutri caldi e un solo accento per i dati. */
+  --stats-sand: var(--sand);
+  --stats-sand-rgb: var(--sand-rgb);
+  --stats-ivory: var(--sand-ivory);
+  --stats-rating: #E3C28D;
+
+  /* ---------- Testo (contrasti WCAG AA su --bg-1) ---------- */
+  --text-1: #F3FDFF;
+  --text-2: #BCD0D4;
+  --text-3: #829EA4;
+  --text-on-accent: #241D13;
+
+  /* ---------- Bordi ---------- */
+  --border-1: rgba(var(--accent-soft-rgb), 0.09);
+  --border-2: rgba(var(--accent-soft-rgb), 0.17);
+  --border-accent: rgba(var(--accent-soft-rgb), 0.42);
+
+  /* ---------- Raggi (organico, generoso) ---------- */
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --r-xl: 38px;
+  --r-pill: 999px;
+
+  /* ---------- Ombre & glow ---------- */
+  --shadow-1: 0 4px 18px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 16px 42px rgba(0, 0, 0, 0.42);
+  --shadow-3: 0 32px 90px rgba(0, 0, 0, 0.62);
+  --glow-accent: 0 14px 42px rgba(var(--accent-rgb), 0.24);
+  --glow-accent-soft: 0 6px 24px rgba(var(--accent-rgb), 0.14);
+  --glow-play: 0 10px 30px rgba(var(--sand-rgb), 0.22);
+  --glow-watchlist: 0 6px 20px rgba(131, 169, 212, 0.16);
+  --glow-watched: 0 6px 20px rgba(133, 181, 154, 0.16);
+  --glow-amber: 0 6px 22px rgba(244, 190, 98, 0.20);
+
+  /* ---------- Tipografia ---------- */
+  --font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-logo: 'RRR Climax', 'Fredoka', sans-serif;
+
+  --fs-xs: 0.72rem;
+  --fs-sm: 0.82rem;
+  --fs-md: 0.95rem;
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.45rem;
+  --fs-2xl: 2rem;
+  --fs-3xl: 2.9rem;
+
+  /* ---------- Spaziatura ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  /* ---------- Layout ---------- */
+  --sidebar-w: 238px;
+  --header-h: 88px;
+  --content-pad: 34px;
+
+  /* ---------- Motion ---------- */
+  --dur-1: 150ms;
+  --dur-2: 260ms;
+  --dur-3: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);   /* bounce giocoso */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---------- Z-index scale ---------- */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-sidebar: 40;
+  --z-dropdown: 50;
+  --z-modal: 100;
+  --z-overlay: 110;
+  --z-toast: 120;
+  --z-tooltip: 130;
+}
+
+/* Variabili legacy mappate sui nuovi token: permettono al markup
+   esistente (cineclub stub, inline style) di non rompersi. */
+:root {
+  --primary-purple: var(--accent);
+  --primary-purple-dark: var(--accent-2);
+  --primary-red: var(--danger);
+  --primary-red-dark: var(--danger-dark);
+  --bg-dark: var(--bg-1);
+  --bg-dark-secondary: var(--bg-2);
+  --bg-dark-tertiary: var(--bg-3);
+  --text-primary: var(--text-1);
+  --text-secondary: var(--text-2);
+  --text-muted: var(--text-3);
+  --border-color: var(--border-2);
+  --success-green: var(--play);
+  --warning-yellow: var(--amber);
+  --info-blue: var(--info);
+  --danger-color: var(--danger);
+  --card-bg: var(--bg-2);
+  --modal-bg: var(--bg-glass-strong);
+  --sidebar-bg: var(--bg-1);
+  --header-bg: var(--bg-1);
+}
