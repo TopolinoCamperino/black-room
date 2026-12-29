@@ -14,7 +14,7 @@ export class Database {
         // Request deduplication
         this.pendingRequests = new Map();
 
-        // Production logging control - safe fallback for Electron environment
+        // Production logging control - safe fallback when process is not defined
         this.isProduction = this.detectProductionMode();
 
         // Data caching
@@ -29,18 +29,6 @@ export class Database {
             // Check if process is defined and has NODE_ENV
             if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'production') {
                 return true;
-            }
-
-            // Check if we're in a packaged Electron app
-            if (typeof window !== 'undefined' && window.require) {
-                try {
-                    const { app } = window.require('electron').remote || window.require('@electron/remote') || {};
-                    if (app && app.isPackaged) {
-                        return true;
-                    }
-                } catch (e) {
-                    // Ignore errors accessing electron
-                }
             }
 
             // Default to development mode

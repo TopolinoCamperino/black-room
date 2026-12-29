@@ -1,20 +1,19 @@
 # AGENTS.md — Black Room
 
 > Il progetto si chiamava MovieTracker / WatchTracker. Questi nomi restano solo in
-> identificativi tecnici come il protocollo `watchtracker://`: non rinominarli.
-> Indice dei documenti: `docs/README.md`. Quanto si trova in `docs/archivio/` è
-> storico e non descrive lo stato attuale.
+> identificativi tecnici, come le chiavi in `localStorage`: non rinominarli.
+> Indice dei documenti: `docs/README.md`.
 
 ## Cos'è questo progetto
 
-App desktop **Electron** per catalogare film (visti / da vedere), con statistiche,
+**Webapp** per catalogare film (visti / da vedere), con statistiche,
 liste amici e CineClub. Architettura **Supabase-first**: Postgres, Auth, RLS,
 RPC ed Edge Functions; dati film da **TMDb/OMDb/YouTube API**.
 
-- Avvio dev: `npm run dev` (Vite :5173 + Electron, nessun server locale)
+- Avvio dev: `npm run dev` (Vite su `127.0.0.1:5173`, nessun altro server locale)
 - Controllo standard: `npm run check` (lint, tipi, test, build, smoke, audit)
 - Test Supabase locale: `npm run test:phase2` (richiede Docker)
-- Pacchetto Windows: `npm run pack-win`, poi `npm run verify:package`
+- Pubblicazione: ogni push su `main` aggiorna https://black-room.pages.dev
 
 ## Architettura frontend
 
@@ -116,8 +115,7 @@ Composizione delle pagine e comportamento dei componenti: `docs/DESIGN.md`.
    Per feature Vue modifica il relativo `.vue`; per feature legacy evita di
    aggiungere nuova logica monolitica ad `app.js`.
 4. **i18n**: `i18n.t()` ritorna la chiave stessa se mancante. Ogni stringa nuova
-   va aggiunta a `src/js/translations/{it,en}.js` (e per parità a
-   `src/js/utils/i18n-bundle.js`).
+   va aggiunta a `src/js/translations/{it,en}.js`.
 5. **Accesso dati**: componenti Vue e codice legacy usano i repository di
    `src/app/data/`; non aggiungere `fetch` diretti nella UI. Le scritture devono
    essere confermate da Supabase prima di invalidare o aggiornare la cache.
@@ -127,9 +125,9 @@ Composizione delle pagine e comportamento dei componenti: `docs/DESIGN.md`.
 7. **Animazioni**: solo `transform`/`opacity`. Rispettare sempre
    `prefers-reduced-motion` (già gestito in `motion.css` e nei guard JS).
 8. **Z-index**: usa la scala in `tokens.css` (`--z-*`).
-9. **Electron/IPC**: non ampliare preload, host esterni o navigazioni senza
-   aggiornare `electron-security.js`, i test di sicurezza e la verifica ASAR.
-10. **Segreti**: renderer e pacchetto contengono soltanto URL e chiave pubblica
+9. **CSP**: per usare un nuovo host esterno aggiorna la Content Security Policy
+   delle pagine e `tests/renderer-hardening.test.js`.
+10. **Segreti**: il sito contiene soltanto URL e chiave pubblica
     Supabase. Service role e provider key restano nelle Edge Function.
 
 ## File legacy rimossi (redesign 2026-07)
@@ -145,6 +143,5 @@ solo `redesign/`. Rimossi anche `index-classic.html`, `switch-theme.bat` e
 - Supabase locale: `npm run supabase:start`; reset solo locale con
   `npm run supabase:db:reset:local`.
 - Setup e rollback: `docs/guide/DEVELOPMENT.md` e `docs/guide/ROLLBACK.md`.
-- Segnalazioni npm: consultare la valutazione in `docs/security/electron-hardening.md`;
-  nei riepiloghi distinguere sempre l'esposizione del runtime da quella degli
+- Segnalazioni npm: nei riepiloghi distinguere sempre l'esposizione del runtime da quella degli
   strumenti di test/build, rispettando versioni e configurazione verificate.

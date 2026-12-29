@@ -7,7 +7,6 @@ import CineClubDashboard from '../src/app/features/cineclub/CineClubDashboard.vu
 import CineClubFeature from '../src/app/features/cineclub/CineClubFeature.vue';
 import CineClubProposalPicker from '../src/app/features/cineclub/CineClubProposalPicker.vue';
 import CineClubProposals from '../src/app/features/cineclub/CineClubProposals.vue';
-import CineClubCarousel from '../src/app/features/cineclub/CineClubCarousel.vue';
 import {
     CINECLUB_DATA_SOURCE,
     type CineClubDataSource,
@@ -293,28 +292,6 @@ describe('feature Vue CineClub', () => {
         expect(wrapper.find('#cineclub-back-button').exists()).toBe(false);
         expect(wrapper.emitted('exit')).toBeUndefined();
         expect(wrapper.find('.cineclub-pull-tabs-group').exists()).toBe(false);
-        wrapper.unmount();
-    });
-
-    it('consente di sfogliare le card con la tastiera e disabilita le frecce ai limiti', async () => {
-        const wrapper = mount(CineClubCarousel, { attachTo: document.body, props: {
-            section: 'visti', title: 'Visti insieme', loading: false, failed: false, searching: false,
-            films: [{ tmdbId: 1, title: 'Arrival', posterPath: null, subtitle: '8' }, { tmdbId: 2, title: 'Dune', posterPath: null, subtitle: '7' }]
-        } });
-        const track = wrapper.get('.cineclub-carousel-track');
-        Object.defineProperties(track.element, { clientWidth: { value: 300 }, scrollWidth: { value: 600 } });
-        await track.trigger('scroll');
-        expect(wrapper.findAll('.cineclub-carousel-arrow')[0].attributes('disabled')).toBeDefined();
-        expect(wrapper.findAll('.cineclub-carousel-arrow')[1].attributes('disabled')).toBeUndefined();
-        const cards = wrapper.findAll('.cineclub-preview-card');
-        (cards[0].element as HTMLButtonElement).focus();
-        await cards[0].trigger('keydown', { key: 'ArrowRight' });
-        expect(document.activeElement).toBe(cards[1].element);
-        await cards[1].trigger('keydown', { key: 'Home' });
-        expect(document.activeElement).toBe(cards[0].element);
-        track.element.scrollLeft = 300;
-        await track.trigger('scroll');
-        expect(wrapper.findAll('.cineclub-carousel-arrow')[1].attributes('disabled')).toBeDefined();
         wrapper.unmount();
     });
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 const source = path => readFileSync(resolve(process.cwd(), path), 'utf8');
 const pages = ['src/index.html', 'src/confirm-email.html', 'src/reset-password.html'];
 
-describe('hardening renderer ed Electron', () => {
+describe('hardening del renderer', () => {
     it('applica una CSP senza script inline a tutte le pagine', () => {
         for (const page of pages) {
             const html = source(page);
@@ -32,19 +32,6 @@ describe('hardening renderer ed Electron', () => {
         expect(source('src/js/features/feedback.js')).toContain("import('@emailjs/browser')");
     });
 
-    it('isola il renderer e valida permessi, navigazione e mittenti IPC', () => {
-        const main = source('electron-main.js');
-        expect(main).toContain('nodeIntegration: false');
-        expect(main).toContain('contextIsolation: true');
-        expect(main).toContain('sandbox: true');
-        expect(main).toContain('webSecurity: true');
-        expect(main).toContain('setPermissionRequestHandler');
-        expect(main).toContain('assertTrustedSender(event)');
-        expect(main).toContain('validateExternalUrl(url)');
-        expect(main).not.toContain("spawn('cmd'");
-        expect(main).not.toContain("contents.on('new-window'");
-    });
-
     it('sanifica i template legacy che incorporano dati remoti', () => {
         expect(source('src/js/utils/safe-dom.js')).toContain('DOMPurify.sanitize');
         for (const file of [
@@ -58,11 +45,5 @@ describe('hardening renderer ed Electron', () => {
         expect(directorCard).toContain('renderFilmographyCards(moviesGrid,');
         expect(directorCard).not.toMatch(/\.innerHTML\s*=/);
         expect(source('src/js/features/filmography-cards.js')).toContain('renderMovieCards(grid, movies');
-    });
-
-    it('impacchetta in asar anche il modulo delle policy Electron', () => {
-        const manifest = JSON.parse(source('package.json'));
-        expect(manifest.build.asar).toBe(true);
-        expect(manifest.build.files).toContain('electron-security.js');
     });
 });

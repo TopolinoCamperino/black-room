@@ -5,7 +5,7 @@ Le regole per chi modifica il codice sono in [AGENTS.md](../AGENTS.md).
 
 ## Guide
 
-- [Ambiente di sviluppo](guide/DEVELOPMENT.md): installazione, controlli, Supabase locale, pacchetto Windows
+- [Ambiente di sviluppo](guide/DEVELOPMENT.md): installazione, controlli, Supabase locale
 - [Deploy del sito](guide/DEPLOY_CLOUDFLARE.md): Cloudflare Pages e callback di Supabase Auth
 - [Checklist di release](guide/RELEASE_CHECKLIST.md)
 - [Rollback](guide/ROLLBACK.md)
@@ -28,19 +28,14 @@ Le regole per chi modifica il codice sono in [AGENTS.md](../AGENTS.md).
 4. [Renderer diretto su Supabase, senza Express](architecture/004-no-express-direct-supabase.md)
 5. [Migrazione incrementale a Vue](architecture/005-incremental-vue-features.md)
 6. [Budget prestazionali e runtime](architecture/006-performance-budgets-and-runtime.md)
+7. [Solo webapp, senza Electron](architecture/007-web-only.md)
 
 ## Sicurezza
 
-- [Hardening di Electron e del renderer](security/electron-hardening.md)
-
-## Archivio
-
-I documenti in [archivio/](archivio/README.md) sono storici e non descrivono lo
-stato attuale.
+- [Sicurezza del renderer](security/renderer-hardening.md)
 
 ## Dove mettere un nuovo documento
 
 - Istruzioni da seguire: `guide/`
 - Funzionamento di una parte dell'app: `funzioni/`
 - Scelta tecnica con le sue motivazioni: `architecture/`, con il numero successivo
-- Resoconto datato o piano concluso: `archivio/`

@@ -1,7 +1,6 @@
 # Deploy web gratuito: Cloudflare Pages + Supabase
 
-Il renderer Vite funziona come sito statico. Electron continua a funzionare con
-i deep link `watchtracker://`; nel browser i link Auth usano callback HTTPS.
+Il renderer Vite funziona come sito statico. I link Auth usano callback HTTPS.
 
 ## 1. Produzione
 

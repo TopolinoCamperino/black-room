@@ -3,6 +3,9 @@
 Data: 31 luglio 2026
 Stato: accettata e implementata
 
+> **Aggiornamento del 29 dicembre 2026:** l'app Electron è stata rimossa, vedi
+> [ADR 007](007-web-only.md). I riferimenti a Electron qui sotto sono storici.
+
 ## Decisione
 
 Black Room non avvia piu un backend Express sul PC. Il renderer Electron usa un

@@ -4,6 +4,9 @@
 - Data: 31 luglio 2026
 - Ambito: renderer Black Room
 
+> **Aggiornamento del 29 dicembre 2026:** l'app Electron è stata rimossa, vedi
+> [ADR 007](007-web-only.md). I riferimenti a Electron qui sotto sono storici.
+
 ## Contesto
 
 Il renderer legacy eseguiva richieste HTTP da `app.js`, dai componenti del

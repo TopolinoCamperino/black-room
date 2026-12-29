@@ -18,8 +18,8 @@ crea una contro-modifica tracciabile. Quando arriva su
 `main`, il sito viene ripubblicato.
 
 La cronologia di questo repository parte da dicembre 2026. I tag `checkpoint-*` e
-i branch `codex/*` citati nei documenti in `docs/archivio/` appartengono al
-precedente repository MovieTracker e qui non esistono.
+i branch `codex/*` appartengono al precedente repository MovieTracker e qui non
+esistono.
 
 ## Migrazioni Supabase
 
@@ -46,5 +46,4 @@ usare la cache per ripristinare scritture che il server non ha confermato.
 ## Verifica dopo il rollback
 
 Eseguire `npm run check`; se sono coinvolti schema o Edge Function eseguire anche
-`npm run test:phase2` e il controllo drift. Per Electron ricreare il pacchetto e
-rieseguire verifica ASAR e smoke Windows.
+`npm run test:phase2` e il controllo drift.

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     authCallbackParameters,
     authRedirectUrl,
     webPageUrl
 } from '../src/js/utils/runtime-urls.js';
-import { SupabaseElectronClient } from '../src/js/utils/supabase-electron.js';
+import { SupabaseAuthClient } from '../src/js/utils/supabase-auth-client.js';
 
 describe('URL runtime per Auth', () => {
     beforeEach(() => {
@@ -13,20 +13,16 @@ describe('URL runtime per Auth', () => {
         window.history.replaceState({}, '', '/');
     });
 
-    afterEach(() => {
-        delete window.electronAPI;
-    });
-
     it('genera callback HTTPS relative alla cartella del sito', () => {
         expect(webPageUrl('reset-password.html', 'https://black-room.pages.dev/index.html'))
             .toBe('https://black-room.pages.dev/reset-password.html');
         expect(authRedirectUrl('signup')).toMatch(/^http:\/\/localhost(?::\d+)?\/index\.html$/);
     });
 
-    it('mantiene i deep link nella versione Electron', () => {
-        window.electronAPI = {};
-        expect(authRedirectUrl('signup')).toBe('watchtracker://auth/callback');
-        expect(authRedirectUrl('recovery')).toBe('watchtracker://reset-password');
+    it('usa le pagine del sito per recupero password e cambio email', () => {
+        expect(authRedirectUrl('recovery')).toBe(webPageUrl('reset-password.html'));
+        expect(authRedirectUrl('emailChange')).toBe(webPageUrl('index.html'));
+        expect(() => authRedirectUrl('sconosciuto')).toThrow();
     });
 
     it('legge parametri Supabase sia dalla query sia dal frammento', () => {
@@ -43,7 +39,7 @@ describe('URL runtime per Auth', () => {
             ok: true,
             json: async () => ({ user: { id: 'user-1' }, session: null })
         });
-        const client = new SupabaseElectronClient({
+        const client = new SupabaseAuthClient({
             url: 'https://project.supabase.co',
             anonKey: 'public-key'
         });
@@ -56,7 +52,7 @@ describe('URL runtime per Auth', () => {
 
     it('blocca il nickname occupato prima di inviare la registrazione', async () => {
         vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => true });
-        const client = new SupabaseElectronClient({ url: 'https://project.supabase.co', anonKey: 'public-key' });
+        const client = new SupabaseAuthClient({ url: 'https://project.supabase.co', anonKey: 'public-key' });
         await expect(client.signUp({ email: 'new@example.test', password: 'password', options: {
             data: { display_name: ' Cinema ' }
         } })).rejects.toThrow('Display name already taken');
@@ -69,7 +65,7 @@ describe('URL runtime per Auth', () => {
             .mockResolvedValueOnce({ ok: true, json: async () => false })
             .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Database error saving new user' }) })
             .mockResolvedValueOnce({ ok: true, json: async () => true });
-        const client = new SupabaseElectronClient({ url: 'https://project.supabase.co', anonKey: 'public-key' });
+        const client = new SupabaseAuthClient({ url: 'https://project.supabase.co', anonKey: 'public-key' });
         const result = await client.signUp({ email: 'new@example.test', password: 'password', options: {
             data: { display_name: 'Cinema' }
         } });
@@ -89,7 +85,7 @@ describe('URL runtime per Auth', () => {
             ok: true,
             json: async () => ({ id: 'user-1', email: 'test@example.com' })
         });
-        const client = new SupabaseElectronClient({
+        const client = new SupabaseAuthClient({
             url: 'https://project.supabase.co',
             anonKey: 'public-key'
         });

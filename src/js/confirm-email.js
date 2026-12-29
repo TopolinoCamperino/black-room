@@ -1,4 +1,4 @@
-import { SupabaseElectronClient } from './utils/supabase-electron.js';
+import { SupabaseAuthClient } from './utils/supabase-auth-client.js';
 import './config/supabase.js';
 
 // Confirm Email Change Handler
@@ -13,7 +13,7 @@ class ConfirmEmailHandler {
             await this.waitForConfig();
             
             // Inizializza il client Supabase
-            this.supabaseClient = new SupabaseElectronClient(window.supabaseConfig);
+            this.supabaseClient = new SupabaseAuthClient(window.supabaseConfig);
             
             // Gestisce la conferma
             await this.handleEmailConfirmation();

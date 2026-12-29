@@ -1,7 +1,7 @@
 // Authentication Manager - Uses custom Supabase client only
 // Removed official client dependencies
 
-import { SupabaseElectronClient } from './supabase-electron.js';
+import { SupabaseAuthClient } from './supabase-auth-client.js';
 import { SESSION_STORAGE_KEYS } from '../../app/session/session-storage.ts';
 import { appDataLayer } from '../../app/data/app-data-layer.ts';
 
@@ -60,7 +60,7 @@ class AuthManager {
         }
 
         // Initialize custom client
-        this.supabaseClient = new SupabaseElectronClient(window.supabaseConfig);
+        this.supabaseClient = new SupabaseAuthClient(window.supabaseConfig);
         console.log('✅ Custom Supabase client initialized');
     }
 
@@ -127,7 +127,7 @@ class AuthManager {
             if (result.user) {
                 this.user = result.user;
                 appDataLayer.setCurrentUser(this.user.id);
-                // Listener notification is handled by SupabaseElectronClient callback
+                // Listener notification is handled by SupabaseAuthClient callback
                 // this.notifyListeners('login', this.user);
                 return { success: true, user: this.user };
             }

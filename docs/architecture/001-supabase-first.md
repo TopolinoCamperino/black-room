@@ -4,6 +4,9 @@
 - Data: 2026-07-31
 - Ambito: Black Room / MovieTracker
 
+> **Aggiornamento del 29 dicembre 2026:** l'app Electron è stata rimossa, vedi
+> [ADR 007](007-web-only.md). I riferimenti a Electron qui sotto sono storici.
+
 ## Contesto
 
 Black Room è un'applicazione Electron che richiede autenticazione e include dati

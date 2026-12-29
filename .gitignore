@@ -14,7 +14,6 @@ release/
 data/
 !/data/
 /data/*
-!/data/directors-database.json
 !/data/directors-summary.json
 !src/app/data/
 !src/app/data/**
@@ -64,8 +63,6 @@ tmp/
 temp/
 .tmp/
 
-# Electron builder output
-/dist_electron/
 build/
 
 # Hot reload
