@@ -155,9 +155,7 @@ MovieTracker/
 │   │   ├── components/       # Componenti legacy residui (es. directorCard)
 │   │   └── utils/            # Utility
 │   │       ├── effects.js    # Tilt 3D, reveal, particelle
-│   │       ├── celebrations.js # ★ Confetti e tocchi giocosi (redesign)
-│   │       ├── storage.js    # LocalStorage manager
-│   │       └── helpers.js    # Funzioni helper
+│   │       └── celebrations.js # ★ Confetti e tocchi giocosi (redesign)
 │   └── assets/                # Risorse statiche
 ├── supabase/                  # Migrazioni, test DB ed Edge Functions
 └── renderer-dist/             # Output Vite generato, non versionato
